@@ -390,6 +390,13 @@ public class ParticipantsController : HouseLeaderBaseController
         ViewBag.GenderGroups = new SelectList(
             new[] { DivisionType.Boys, DivisionType.Girls },
             DivisionType.Boys);
-        ViewBag.EventClasses = new SelectList(Enum.GetValues(typeof(EventClass)));
+        ViewBag.EventClasses = new SelectList(Enum.GetValues(typeof(EventClass))
+                .Cast<EventClass>()
+                .Select(c => new
+                {
+                    Id = c.ToString(),
+                    Name = c == EventClass.Open ? "Open" : $"Class {(int)c}"
+                }),
+            "Id", "Name");
     }
 }

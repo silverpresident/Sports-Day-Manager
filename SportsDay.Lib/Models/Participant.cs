@@ -42,17 +42,12 @@ public class Participant : BaseEntity
     [Required]
     public DivisionType GenderGroup { get; set; }
     
-    [NotMapped]
-    public DivisionType Division => GenderGroup;
-    
     public DateTime DateOfBirth { get; set; }
     public int AgeInYears { get; set; }
 
     [Required]
     [StringLength(50)]
     public string AgeGroup { get; set; } = string.Empty;
-    
-    public EventClass EventClassGroup { get; set; }
     
     /// <summary>
     /// The class group number (0-4) corresponding to the EventClass enum.

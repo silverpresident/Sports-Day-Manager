@@ -63,7 +63,14 @@ public class ParticipantController : Controller
         ViewBag.HouseLeader = houseLeader;
         ViewBag.ActiveTournament = activeTournament;
         ViewBag.GenderGroups = new SelectList(Enum.GetValues(typeof(DivisionType)));
-        ViewBag.EventClasses = new SelectList(Enum.GetValues(typeof(EventClass)));
+        ViewBag.EventClasses = new SelectList(Enum.GetValues(typeof(EventClass))
+                .Cast<EventClass>()
+                .Select(c => new
+                {
+                    Id = c.ToString(),
+                    Name = c == EventClass.Open ? "Open" : $"Class {(int)c}"
+                }),
+            "Id", "Name");
 
         return View(new Participant { HouseId = houseLeader.HouseId, TournamentId = activeTournament.Id });
     }
@@ -124,7 +131,14 @@ public class ParticipantController : Controller
             ViewBag.HouseLeader = houseLeader;
             ViewBag.ActiveTournament = activeTournament;
             ViewBag.GenderGroups = new SelectList(Enum.GetValues(typeof(DivisionType)));
-            ViewBag.EventClasses = new SelectList(Enum.GetValues(typeof(EventClass)));
+            ViewBag.EventClasses = new SelectList(Enum.GetValues(typeof(EventClass))
+                .Cast<EventClass>()
+                .Select(c => new
+                {
+                    Id = c.ToString(),
+                    Name = c == EventClass.Open ? "Open" : $"Class {(int)c}"
+                }),
+            "Id", "Name");
 
             return View(participant);
         }
@@ -162,7 +176,14 @@ public class ParticipantController : Controller
 
         ViewBag.HouseLeader = houseLeader;
         ViewBag.GenderGroups = new SelectList(Enum.GetValues(typeof(DivisionType)), participant.GenderGroup);
-        ViewBag.EventClasses = new SelectList(Enum.GetValues(typeof(EventClass)), participant.EventClassGroup);
+        ViewBag.EventClasses = new SelectList(Enum.GetValues(typeof(EventClass))
+                .Cast<EventClass>()
+                .Select(c => new
+                {
+                    Id = c.ToString(),
+                    Name = c == EventClass.Open ? "Open" : $"Class {(int)c}"
+                }),
+            "Id", "Name", participant.ClassGroupNumber.ToString());
 
         return View(participant);
     }
@@ -215,7 +236,14 @@ public class ParticipantController : Controller
             var houseLeader = await _houseLeaderService.GetByUserIdAsync(userId);
             ViewBag.HouseLeader = houseLeader;
             ViewBag.GenderGroups = new SelectList(Enum.GetValues(typeof(DivisionType)), participant.GenderGroup);
-            ViewBag.EventClasses = new SelectList(Enum.GetValues(typeof(EventClass)), participant.EventClassGroup);
+            ViewBag.EventClasses = new SelectList(Enum.GetValues(typeof(EventClass))
+                .Cast<EventClass>()
+                .Select(c => new
+                {
+                    Id = c.ToString(),
+                    Name = c == EventClass.Open ? "Open" : $"Class {(int)c}"
+                }),
+            "Id", "Name", participant.ClassGroupNumber.ToString());
 
             return View(participant);
         }

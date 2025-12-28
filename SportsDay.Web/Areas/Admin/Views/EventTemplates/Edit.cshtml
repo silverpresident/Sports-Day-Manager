@@ -83,20 +83,13 @@
                                 <span asp-validation-for="GenderGroup" class="text-danger"></span>
                             </div>
                             <div class="col-md-4">
-                                <label asp-for="ClassGroup" class="form-label">
+                                <label asp-for="ClassGroupNumber" class="form-label">
                                     <i class="bi bi-layers me-2"></i>Class Group <span class="text-danger">*</span>
                                 </label>
-                                <select asp-for="ClassGroup" asp-items="ViewBag.ClassGroups" class="form-select">
+                                <select asp-for="ClassGroupNumber" asp-items="ViewBag.ClassGroups" class="form-select">
                                     <option value="">Select Class</option>
                                 </select>
-                                <span asp-validation-for="ClassGroup" class="text-danger"></span>
-                            </div>
-                            <div class="col-md-4">
-                                <label asp-for="AgeGroup" class="form-label">
-                                    <i class="bi bi-calendar me-2"></i>Age Group <span class="text-danger">*</span>
-                                </label>
-                                <input asp-for="AgeGroup" class="form-control" placeholder="e.g., U14, U16, Open" />
-                                <span asp-validation-for="AgeGroup" class="text-danger"></span>
+                                <span asp-validation-for="ClassGroupNumber" class="text-danger"></span>
                             </div>
                         </div>
 

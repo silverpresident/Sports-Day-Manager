@@ -48,7 +48,7 @@ public class EventTemplatesController : Controller
         // Apply filters
         if (!string.IsNullOrEmpty(classFilter) && Enum.TryParse<EventClass>(classFilter, out var parsedClass))
         {
-            templates = templates.Where(t => t.ClassGroup == parsedClass);
+            templates = templates.Where(t => t.ClassGroupNumber == (int)parsedClass);
         }
 
         if (!string.IsNullOrEmpty(genderFilter) && Enum.TryParse<DivisionType>(genderFilter, out var parsedGender))
@@ -343,8 +343,7 @@ public class EventTemplatesController : Controller
             "Id", "Name");
 
         // Event classes
-        ViewBag.ClassGroups = new SelectList(
-            Enum.GetValues(typeof(EventClass))
+        ViewBag.ClassGroups = new SelectList( Enum.GetValues(typeof(EventClass))
                 .Cast<EventClass>()
                 .Select(c => new
                 {
@@ -364,7 +363,8 @@ public class EventTemplatesController : Controller
         ViewBag.Categories = new SelectList(new[]
         {
             new { Id = "Track", Name = "Track" },
-            new { Id = "Field", Name = "Field" }
+            new { Id = "Field", Name = "Field" },
+            new { Id = "Other", Name = "Other"}
         }, "Id", "Name");
 
         // Point systems
@@ -402,7 +402,8 @@ public class EventTemplatesController : Controller
         {
             new { Id = "", Name = "All Categories" },
             new { Id = "Track", Name = "Track" },
-            new { Id = "Field", Name = "Field" }
+            new { Id = "Field", Name = "Field" },
+            new { Id = "Other", Name = "Other"}
         }, "Id", "Name");
     }
 }

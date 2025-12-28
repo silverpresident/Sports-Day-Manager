@@ -118,9 +118,6 @@ public class SportsDayDbContext : IdentityDbContext
         modelBuilder.Entity<Participant>()
             .Property(r => r.GenderGroup)
             .HasConversion<string>();
-        modelBuilder.Entity<Participant>()
-            .Property(r => r.EventClassGroup)
-            .HasConversion<string>();
 
         // Event enum conversions
         modelBuilder.Entity<Event>()
@@ -134,9 +131,6 @@ public class SportsDayDbContext : IdentityDbContext
             .HasConversion<string>();
 
         // EventTemplate enum conversions
-        modelBuilder.Entity<EventTemplate>()
-            .Property(et => et.ClassGroup)
-            .HasConversion<string>();
         modelBuilder.Entity<EventTemplate>()
             .Property(et => et.GenderGroup)
             .HasConversion<string>();

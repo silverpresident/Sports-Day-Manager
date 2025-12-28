@@ -146,7 +146,7 @@ public class DeveloperService : IDeveloperService
                     DateOfBirth = dateOfBirth,
                     AgeInYears = age,
                     AgeGroup = GetAgeGroup(age),
-                    EventClassGroup = eventClass,
+                    ClassGroupNumber = (int)eventClass,
                     Points = 0,
                     CreatedAt = DateTime.Now,
                     CreatedBy = createdBy
@@ -208,7 +208,7 @@ public class DeveloperService : IDeveloperService
                         DateOfBirth = dateOfBirth,
                         AgeInYears = age,
                         AgeGroup = GetAgeGroup(age),
-                        EventClassGroup = eventClass,
+                        ClassGroupNumber = (int)eventClass,
                         Points = 0,
                         CreatedAt = DateTime.Now,
                         CreatedBy = createdBy

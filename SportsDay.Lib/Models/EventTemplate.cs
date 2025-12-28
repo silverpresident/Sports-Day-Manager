@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using SportsDay.Lib.Enums;
 
 namespace SportsDay.Lib.Models;
@@ -23,9 +25,6 @@ public class EventTemplate : BaseEntity
     [Display(Name = "Gender Group")]
     public DivisionType GenderGroup { get; set; }
 
-    [Required]
-    [Display(Name = "Class Group")]
-    public EventClass ClassGroup { get; set; }
 
     /// <summary>
     /// The class group number (0-4) corresponding to the EventClass enum.
@@ -33,10 +32,26 @@ public class EventTemplate : BaseEntity
     /// </summary>
     [Display(Name = "Class Group Number")]
     public int ClassGroupNumber { get; set; }
+    /// <summary>
+    /// The class group of the event.
+    /// </summary>
+    /// </summary>
+    [Display(Name = "Class Group")]
+    public string ClassGroupLabel
+    {
+        get
+        {
+            return (ClassGroupNumber == 0 ? "Open" : $"Class {ClassGroupNumber}");
+        }
+    }
+
 
     [Required]
     [StringLength(10)]
     [Display(Name = "Age Group")]
+    [ValidateNever]
+    [BindNever]
+    //TODO stop using this and removeit
     public string AgeGroup { get; set; } = string.Empty;
 
     [Display(Name = "Max Age")]

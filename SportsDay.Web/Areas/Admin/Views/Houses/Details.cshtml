@@ -160,9 +160,8 @@
                             <thead>
                                 <tr>
                                     <th>Name</th>
-                                    <th>Division</th>
-                                    <th>Class</th>
                                     <th>Gender</th>
+                                    <th>Class</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -172,11 +171,10 @@
                                     {
                                         <tr>
                                             <td>@participant.FullName</td>
-                                            <td>@participant.Division</td>
-                                            <td>
-                                                @(participant.ClassGroup == 0 ? "Open" : $"Class {participant.AgeGroup}")
-                                            </td>
                                             <td>@participant.GenderGroup</td>
+                                            <td>
+                                                @participant.ClassGroupLabel
+                                            </td>
                                         </tr>
                                     }
                                 }
@@ -225,7 +223,10 @@
                                     foreach (var result in Model.Results.OrderByDescending(r => r.Points).Take(10))
                                     {
                                         <tr>
-                                            <td>@(result.Event?.Name ?? "Unknown Event")</td>
+                                            <td>
+                                                @(result.Event?.Name ?? "Unknown Event")
+                                                @(result.Event?.ClassGroupLabel ?? "")
+                                            </td>
                                             <td>@(result.Participant?.FullName ?? "Unknown Participant")</td>
                                             <td>
                                                 @if (result.Placement.HasValue)

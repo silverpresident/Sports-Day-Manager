@@ -44,7 +44,7 @@
                     @if (summaries.Any())
                     {
                         var topParticipants = summaries.SelectMany(s => s.House?.Participants ?? Enumerable.Empty<Participant>())
-                                                      .Where(p => p.Division == division)
+                                                      .Where(p => p.GenderGroup == division)
                                                       .OrderByDescending(p => p.Points)
                                                       .Take(5)
                                                       .ToList();

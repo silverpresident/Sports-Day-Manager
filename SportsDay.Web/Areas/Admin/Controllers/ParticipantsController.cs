@@ -143,8 +143,6 @@ public class ParticipantsController : AdminBaseController
             if (participant.DateOfBirth.Date > today.AddYears(-age)) age--;
             participant.AgeInYears = age;
 
-            // Set ClassGroupNumber based on EventClassGroup
-            participant.ClassGroupNumber = (int)participant.EventClassGroup;
 
             await _participantService.CreateAsync(participant);
 
@@ -218,8 +216,6 @@ public class ParticipantsController : AdminBaseController
             if (participant.DateOfBirth.Date > today.AddYears(-age)) age--;
             participant.AgeInYears = age;
 
-            // Set ClassGroupNumber based on EventClassGroup
-            participant.ClassGroupNumber = (int)participant.EventClassGroup;
 
             await _participantService.UpdateAsync(participant);
 
@@ -307,6 +303,13 @@ public class ParticipantsController : AdminBaseController
         ViewBag.Tournaments = new SelectList(tournaments, "Id", "Name", selectedTournamentId);
         ViewBag.Houses = new SelectList(houses, "Id", "Name", selectedHouseId);
         ViewBag.GenderGroups = new SelectList(Enum.GetValues(typeof(DivisionType)));
-        ViewBag.EventClasses = new SelectList(Enum.GetValues(typeof(EventClass)));
+        ViewBag.EventClasses = new SelectList(Enum.GetValues(typeof(EventClass))
+                .Cast<EventClass>()
+                .Select(c => new
+                {
+                    Id = c.ToString(),
+                    Name = c == EventClass.Open ? "Open" : $"Class {(int)c}"
+                }),
+            "Id", "Name");
     }
 }

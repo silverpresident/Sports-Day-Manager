@@ -77,15 +77,9 @@
                                 <dt><i class="bi bi-layers me-2"></i>Class Group</dt>
                                 <dd>
                                     <span class="badge bg-primary fs-6">
-                                        @(Model.ClassGroup == EventClass.Open ? "Open" : $"Class {(int)Model.ClassGroup}")
+                                        @Model.ClassGroupLabel 
                                     </span>
                                 </dd>
-                            </dl>
-                        </div>
-                        <div class="col-md-4">
-                            <dl>
-                                <dt><i class="bi bi-calendar me-2"></i>Age Group</dt>
-                                <dd><span class="badge bg-secondary fs-6">@Model.AgeGroup</span></dd>
                             </dl>
                         </div>
                     </div>

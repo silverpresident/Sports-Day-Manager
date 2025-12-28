@@ -27,7 +27,7 @@ public class EventTemplateService : IEventTemplateService
         _logger.LogInformation("Getting all event templates");
         return await _context.EventTemplates
             .AsNoTracking()
-            .OrderBy(et => et.ClassGroup)
+            .OrderBy(et => et.ClassGroupNumber)
             .ThenBy(et => et.GenderGroup)
             .ThenBy(et => et.Name)
             .ToListAsync();
@@ -40,7 +40,7 @@ public class EventTemplateService : IEventTemplateService
         return await _context.EventTemplates
             .AsNoTracking()
             .Where(et => et.IsActive)
-            .OrderBy(et => et.ClassGroup)
+            .OrderBy(et => et.ClassGroupNumber)
             .ThenBy(et => et.GenderGroup)
             .ThenBy(et => et.Name)
             .ToListAsync();
@@ -61,7 +61,7 @@ public class EventTemplateService : IEventTemplateService
         _logger.LogInformation("Getting event templates for class group: {ClassGroup}", classGroup);
         return await _context.EventTemplates
             .AsNoTracking()
-            .Where(et => et.ClassGroup == classGroup && et.IsActive)
+            .Where(et => et.ClassGroupNumber == (int)classGroup && et.IsActive)
             .OrderBy(et => et.GenderGroup)
             .ThenBy(et => et.Name)
             .ToListAsync();
@@ -74,7 +74,7 @@ public class EventTemplateService : IEventTemplateService
         return await _context.EventTemplates
             .AsNoTracking()
             .Where(et => et.GenderGroup == genderGroup && et.IsActive)
-            .OrderBy(et => et.ClassGroup)
+            .OrderBy(et => et.ClassGroupNumber)
             .ThenBy(et => et.Name)
             .ToListAsync();
     }
@@ -86,7 +86,7 @@ public class EventTemplateService : IEventTemplateService
         return await _context.EventTemplates
             .AsNoTracking()
             .Where(et => et.Category == category && et.IsActive)
-            .OrderBy(et => et.ClassGroup)
+            .OrderBy(et => et.ClassGroupNumber)
             .ThenBy(et => et.GenderGroup)
             .ThenBy(et => et.Name)
             .ToListAsync();
@@ -121,7 +121,7 @@ public class EventTemplateService : IEventTemplateService
 
         existing.Name = template.Name;
         existing.GenderGroup = template.GenderGroup;
-        existing.ClassGroup = template.ClassGroup;
+        existing.ClassGroupNumber = template.ClassGroupNumber;
         existing.AgeGroup = template.AgeGroup;
         existing.ParticipantMaxAge = template.ParticipantMaxAge;
         existing.ParticipantLimit = template.ParticipantLimit;
@@ -203,7 +203,7 @@ public class EventTemplateService : IEventTemplateService
         
         var templates = await _context.EventTemplates
             .Where(et => et.IsActive)
-            .OrderBy(et => et.ClassGroup)
+            .OrderBy(et => et.ClassGroupNumber)
             .ThenBy(et => et.GenderGroup)
             .ThenBy(et => et.Name)
             .ToListAsync();
