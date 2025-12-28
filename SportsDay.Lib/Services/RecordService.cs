@@ -98,7 +98,7 @@ public class RecordService : IRecordService
                 .Where(e => e.TournamentId == activeTournament.Id && e.Record != null)
                 .OrderBy(e => e.Category)
                 .ThenBy(e => e.GenderGroup)
-                .ThenBy(e => e.ClassGroup)
+                .ThenBy(e => e.ClassGroupNumber)
                 .ThenBy(e => e.Name)
                 .AsNoTracking()
                 .ToListAsync();
@@ -109,7 +109,7 @@ public class RecordService : IRecordService
                 ResultId = null,
                 EventName = e.Name,
                 Division = e.GenderGroup,
-                ClassGroup = e.ClassGroup,
+                ClassGroupNumber = e.ClassGroupNumber,
                 Category = e.Category,
                 EventType = e.Type,
                 RecordValue = e.Record,
@@ -158,7 +158,7 @@ public class RecordService : IRecordService
                 ResultId = r.Id,
                 EventName = r.Event.Name,
                 Division = r.Event.GenderGroup,
-                ClassGroup = r.Event.ClassGroup,
+                ClassGroupNumber = r.Event.ClassGroupNumber,
                 Category = r.Event.Category,
                 EventType = r.Event.Type,
                 RecordValue = r.SpeedOrDistance,
@@ -242,7 +242,7 @@ public class RecordService : IRecordService
                     ResultId = newRecord.Id,
                     EventName = evt.Name,
                     Division = evt.GenderGroup,
-                    ClassGroup = evt.ClassGroup,
+                    ClassGroupNumber = evt.ClassGroupNumber,
                     Category = evt.Category,
                     EventType = evt.Type,
                     RecordValue = newRecord.SpeedOrDistance,
@@ -263,7 +263,7 @@ public class RecordService : IRecordService
                 ResultId = null,
                 EventName = evt.Name,
                 Division = evt.GenderGroup,
-                ClassGroup = evt.ClassGroup,
+                ClassGroupNumber = evt.ClassGroupNumber,
                 Category = evt.Category,
                 EventType = evt.Type,
                 RecordValue = evt.Record,
@@ -372,7 +372,8 @@ public class RecordService : IRecordService
 
         if (eventClass.HasValue)
         {
-            records = records.Where(r => r.ClassGroup == eventClass.Value);
+            var eventClassInt = (int)eventClass.Value;
+            records = records.Where(r => r.ClassGroupNumber == eventClassInt);
         }
 
         if (!string.IsNullOrEmpty(category))
@@ -398,7 +399,8 @@ public class RecordService : IRecordService
 
         if (eventClass.HasValue)
         {
-            records = records.Where(r => r.ClassGroup == eventClass.Value);
+            var eventClassInt = (int)eventClass.Value;
+            records = records.Where(r => r.ClassGroupNumber == eventClassInt);
         }
 
         if (!string.IsNullOrEmpty(category))

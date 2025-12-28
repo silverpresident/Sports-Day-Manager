@@ -21,14 +21,23 @@ public class Event : BaseEntity
     [Required]
     public DivisionType GenderGroup { get; set; }
 
-    [Required]
-    public EventClass ClassGroup { get; set; }
-
     /// <summary>
     /// The class group number (0-4) corresponding to the EventClass enum.
     /// 0 = Open, 1 = Class 1, 2 = Class 2, 3 = Class 3, 4 = Class 4
     /// </summary>
+
+    [Required]
     public int ClassGroupNumber { get; set; }
+    /// <summary>
+    /// The class group of the event.
+    /// </summary>
+    public string ClassGroupLabel
+    {
+        get
+        {
+            return (ClassGroupNumber == 0 ? "Open" : $"Class {ClassGroupNumber}");
+        }
+    }
 
     [Required]
     [StringLength(10)]

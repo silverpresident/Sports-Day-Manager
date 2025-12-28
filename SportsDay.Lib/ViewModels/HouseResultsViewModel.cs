@@ -19,7 +19,20 @@ public class ParticipantDetailsViewModel
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
     public DivisionType Division { get; set; }
-    public EventClass ClassGroup { get; set; }
+    /// <summary>
+    /// The class group of the event.
+    /// </summary>
+    public int ClassGroupNumber { get; set; }
+    /// <summary>
+    /// The class group of the event.
+    /// </summary>
+    public string ClassGroupLabel
+    {
+        get
+        {
+            return (ClassGroupNumber == 0 ? "Open" : $"Class {ClassGroupNumber}");
+        }
+    }
     public string AgeGroup { get; set; } = string.Empty;
     public int TotalPoints { get; set; }
     public int EventCount { get; set; }

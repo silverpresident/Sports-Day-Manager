@@ -101,7 +101,6 @@ public class EventTemplate : BaseEntity
             EventNumber = eventNumber,
             Name = Name,
             GenderGroup = GenderGroup,
-            ClassGroup = ClassGroup,
             ClassGroupNumber = ClassGroupNumber,
             AgeGroup = AgeGroup,
             ParticipantMaxAge = ParticipantMaxAge,

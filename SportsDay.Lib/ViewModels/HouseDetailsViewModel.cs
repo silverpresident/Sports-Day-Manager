@@ -22,7 +22,20 @@ public class HouseEventResultViewModel
     public string EventName { get; set; } = string.Empty;
     public int EventNumber { get; set; }
     public DivisionType Division { get; set; }
-    public EventClass ClassGroup { get; set; }
+    /// <summary>
+    /// The class group of the event.
+    /// </summary>
+    public int ClassGroupNumber { get; set; }
+    /// <summary>
+    /// The class group of the event.
+    /// </summary>
+    public string ClassGroupLabel
+    {
+        get
+        {
+            return (ClassGroupNumber == 0 ? "Open" : $"Class {ClassGroupNumber}");
+        }
+    }
     public int? Placement { get; set; }
     public int Points { get; set; }
     public string? ParticipantName { get; set; }

@@ -157,7 +157,9 @@ namespace SportsDay.Web.Areas.Admin.Controllers
                 TempData["Error"] = "Tournament not found.";
                 return RedirectToAction(nameof(Index));
             }
+            await _tournamentService.EmptySummariesAsync(tournament.Id);
 
+            var userName = User.Identity?.Name ?? "System";
             // Get all houses
             var houses = await _context.Houses.OrderBy(h => h.Name).ToListAsync();
 
@@ -182,7 +184,7 @@ namespace SportsDay.Web.Areas.Admin.Controllers
             sb.AppendLine();
 
             // Calculate points by house and division
-            var divisions = new[] { DivisionType.Boys, DivisionType.Girls, DivisionType.Open };
+            var divisions = new[] { DivisionType.Boys, DivisionType.Girls};
 
             foreach (var division in divisions)
             {
@@ -217,6 +219,7 @@ namespace SportsDay.Web.Areas.Admin.Controllers
                             _ => ""
                         };
                         sb.AppendLine($"| {medal} {position} | **{houseResult.House?.Name}** | {houseResult.TotalPoints} |");
+                        await _tournamentService.AddSummaryAsync(tournament.Id, division, 0, houseResult.HouseId, houseResult.TotalPoints, userName);
                         position++;
                     }
                 }
@@ -259,6 +262,7 @@ namespace SportsDay.Web.Areas.Admin.Controllers
                         _ => ""
                     };
                     sb.AppendLine($"| {medal} {position} | **{houseResult.House?.Name}** | {houseResult.TotalPoints} |");
+                    await _tournamentService.AddSummaryAsync(tournament.Id, DivisionType.Open, 0, houseResult.HouseId, houseResult.TotalPoints, userName);
                     position++;
                 }
             }

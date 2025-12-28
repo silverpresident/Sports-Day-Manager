@@ -121,9 +121,6 @@ public class SportsDayDbContext : IdentityDbContext
         modelBuilder.Entity<Participant>()
             .Property(r => r.EventClassGroup)
             .HasConversion<string>();
-        modelBuilder.Entity<Event>()
-            .Property(r => r.ClassGroup)
-            .HasConversion<string>();
 
         // Event enum conversions
         modelBuilder.Entity<Event>()

@@ -1,3 +1,4 @@
+using SportsDay.Lib.Enums;
 using SportsDay.Lib.Models;
 using System;
 using System.Collections.Generic;
@@ -16,5 +17,7 @@ namespace SportsDay.Lib.Services.Interfaces
         Task DeleteTournamentAsync(Guid id);
         Task SetActiveTournamentAsync(Guid id);
         Task<Tournament?> GetActiveTournamentAsync();
+        Task EmptySummariesAsync(Guid id);
+        Task AddSummaryAsync(Guid id, DivisionType division, int classGroupNumber, int houseId, int totalPoints, string createdBy);
     }
 }

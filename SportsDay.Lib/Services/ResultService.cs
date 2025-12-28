@@ -381,7 +381,7 @@ public class ResultService : IResultService
 
         if (eventClass.HasValue)
         {
-            query = query.Where(r => r.Event.ClassGroup == eventClass.Value);
+            query = query.Where(r => r.Event.ClassGroupNumber == (int)eventClass.Value);
         }
 
         if (!string.IsNullOrEmpty(category))
@@ -420,7 +420,7 @@ public class ResultService : IResultService
             ParticipantId = result.ParticipantId,
             ParticipantName = $"{result.Participant.FirstName} {result.Participant.LastName}",
             Division = result.Event.GenderGroup,
-            ClassGroup = result.Event.ClassGroup,
+            ClassGroupNumber = result.Event.ClassGroupNumber,
             Category = result.Event.Category,
             EventType = result.Event.Type,
             Placement = result.Placement,

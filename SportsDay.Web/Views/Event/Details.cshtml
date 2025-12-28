@@ -61,11 +61,8 @@
 
                         <dt class="col-sm-5">Class</dt>
                         <dd class="col-sm-7">
-                            @(Model.ClassGroup == EventClass.Open ? "Open" : $"Class {(int)Model.ClassGroup}")
+                            @Model.ClassGroupLabel
                         </dd>
-
-                        <dt class="col-sm-5">Age Group</dt>
-                        <dd class="col-sm-7">@(string.IsNullOrEmpty(Model.AgeGroup) || Model.AgeGroup == "0" ? "Open" : Model.AgeGroup)</dd>
 
                         <dt class="col-sm-5">Category</dt>
                         <dd class="col-sm-7">@Model.Category</dd>

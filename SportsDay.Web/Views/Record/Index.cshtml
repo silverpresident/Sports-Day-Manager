@@ -188,7 +188,7 @@
                                         </span>
                                     </td>
                                     <td>
-                                        @(record.ClassGroup == EventClass.Open ? "Open" : $"Class {(int)record.ClassGroup}")
+                                        @record.ClassGroupLabel
                                     </td>
                                     <td>
                                         <span class="badge bg-warning text-dark">
@@ -276,7 +276,7 @@
                                         </span>
                                     </td>
                                     <td>
-                                        @(record.ClassGroup == EventClass.Open ? "Open" : $"Class {(int)record.ClassGroup}")
+                                        @record.ClassGroupLabel
                                     </td>
                                     <td>
                                         @{

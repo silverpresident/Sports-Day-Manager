@@ -121,8 +121,9 @@ public class EventsController : AdminBaseController
             try
             {
                 // Set AgeGroup based on ClassGroup
-                evt.AgeGroup = evt.ClassGroup == EventClass.Open ? "0" : ((int)evt.ClassGroup).ToString();
-                
+                //evt.AgeGroup = evt.ClassGroup == EventClass.Open ? "0" : ((int)evt.ClassGroup).ToString();
+                //TODO fetch AgeGRoup from classgroup service
+                evt.AgeGroup = string.Empty;
                 evt.CreatedBy = User.Identity?.Name ?? "system";
                 var createdEvent = await _eventService.CreateAsync(evt);
                 
@@ -171,8 +172,10 @@ public class EventsController : AdminBaseController
             try
             {
                 // Set AgeGroup based on ClassGroup
-                evt.AgeGroup = evt.ClassGroup == EventClass.Open ? "0" : ((int)evt.ClassGroup).ToString();
-                
+                //evt.AgeGroup = evt.ClassGroup == EventClass.Open ? "0" : ((int)evt.ClassGroup).ToString();
+                //TODO fetch AgeGRoup from classgroup service
+                evt.AgeGroup = string.Empty;
+
                 evt.UpdatedBy = User.Identity?.Name ?? "system";
                 await _eventService.UpdateAsync(evt);
                 

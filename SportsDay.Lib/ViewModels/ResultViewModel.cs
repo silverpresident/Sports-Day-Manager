@@ -42,10 +42,21 @@ public class ResultViewModel
     /// </summary>
     public DivisionType Division { get; set; }
 
+
     /// <summary>
     /// The class group of the event.
     /// </summary>
-    public EventClass ClassGroup { get; set; }
+    public int ClassGroupNumber { get; set; }
+    /// <summary>
+    /// The class group of the event.
+    /// </summary>
+    public string ClassGroupLabel
+    {
+        get
+        {
+            return (ClassGroupNumber == 0 ? "Open" : $"Class {ClassGroupNumber}");
+        }
+    }
 
     /// <summary>
     /// The category of the event (Track or Field).

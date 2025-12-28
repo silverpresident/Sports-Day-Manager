@@ -18,7 +18,7 @@ namespace SportsDay.Lib.Models
             HouseId = house.Id;
         }
 
-        protected TournamentHouseSummary() { } // For EF Core
+        public TournamentHouseSummary() { } // For EF Core
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

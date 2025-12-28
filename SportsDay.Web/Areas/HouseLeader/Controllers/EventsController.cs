@@ -197,7 +197,7 @@ public class EventsController : HouseLeaderBaseController
         // Filter to eligible participants (matching gender and class)
         var eligibleParticipants = allHouseParticipants
             .Where(p => p.GenderGroup == evt.GenderGroup || evt.GenderGroup == Lib.Enums.DivisionType.Open)
-            .Where(p => p.EventClassGroup == evt.ClassGroup || evt.ClassGroup == Lib.Enums.EventClass.Open)
+            .Where(p => p.ClassGroupNumber == evt.ClassGroupNumber || evt.ClassGroupNumber == (int)Lib.Enums.EventClass.Open)
             .ToList();
 
         // Get available participants (not already registered)

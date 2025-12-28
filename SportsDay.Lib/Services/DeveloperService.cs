@@ -254,7 +254,7 @@ public class DeveloperService : IDeveloperService
             // Find eligible participants based on gender and class
             var eligibleParticipants = participants
                 .Where(p => (evt.GenderGroup == DivisionType.Open || p.GenderGroup == evt.GenderGroup) &&
-                           (evt.ClassGroup == EventClass.Open || p.EventClassGroup == evt.ClassGroup))
+                           (evt.ClassGroupNumber == (int)EventClass.Open || p.ClassGroupNumber == evt.ClassGroupNumber))
                 .ToList();
 
             // Randomly select up to 6 participants per event (or all if fewer)

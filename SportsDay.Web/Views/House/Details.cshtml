@@ -269,7 +269,7 @@
                                                 @result.Division
                                             </td>
                                             <td>
-                                                @(result.ClassGroup == EventClass.Open ? "Open" : $"Class {(int)result.ClassGroup}")
+                                                @result.ClassGroupLabel
                                             </td>
                                             <td>@(result.ParticipantName ?? "-")</td>
                                             <td class="text-center">

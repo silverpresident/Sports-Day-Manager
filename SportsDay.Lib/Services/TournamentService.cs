@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SportsDay.Lib.Data;
+using SportsDay.Lib.Enums;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
 using System;
@@ -67,6 +68,31 @@ namespace SportsDay.Lib.Services
         public async Task<Tournament?> GetActiveTournamentAsync()
         {
             return await _context.Tournaments.FirstOrDefaultAsync(t => t.IsActive);
+        }
+
+        public async Task EmptySummariesAsync(Guid id)
+        {
+            await _context.TournamentHouseSummaries
+                .Where(s => s.TournamentId == id)
+                .ExecuteDeleteAsync();
+        }
+
+        public async Task AddSummaryAsync(Guid id, DivisionType division, int classGroupNumber, int houseId, int totalPoints, string createdBy)
+        {
+            await _context.TournamentHouseSummaries.AddAsync(new TournamentHouseSummary
+            {
+                TournamentId = id,
+                Division = division,
+                HouseId = houseId,
+                Points = totalPoints,
+                ClassGroupNumber = classGroupNumber,
+                CreatedAt = DateTime.Now,
+                UpdatedAt = DateTime.Now,
+                CreatedBy = createdBy,
+                UpdatedBy = createdBy
+            });
+            _context.SaveChangesAsync();
+            return;
         }
     }
 }

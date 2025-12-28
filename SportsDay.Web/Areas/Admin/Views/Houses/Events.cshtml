@@ -125,14 +125,7 @@
                                         }
                                     </td>
                                     <td>
-                                        @if (evt.ClassGroup == SportsDay.Lib.Enums.EventClass.Open)
-                                        {
-                                            <span class="badge bg-secondary">Open</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-secondary">Class @evt.ClassGroupNumber</span>
-                                        }
+                                        <span class="badge bg-secondary">@evt.ClassGroupLabel</span>
                                     </td>
                                     <td>@evt.Category</td>
                                     <td>

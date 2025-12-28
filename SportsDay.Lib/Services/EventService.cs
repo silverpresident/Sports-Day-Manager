@@ -319,10 +319,10 @@ public class EventService : IEventService
                 .Where(p => p.TournamentId == evt.TournamentId);
 
             // For Open class events, all participants are eligible
-            if (evt.ClassGroup != EventClass.Open)
+            if (evt.ClassGroupNumber != (int)EventClass.Open)
             {
                 // For specific class events, match the class
-                query = query.Where(p => p.EventClassGroup == evt.ClassGroup);
+                query = query.Where(p => p.ClassGroupNumber == evt.ClassGroupNumber);
             }
 
             // Match division (gender) unless it's Open division
