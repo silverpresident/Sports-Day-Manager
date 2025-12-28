@@ -74,11 +74,51 @@
                             </div>
                         </div>
 
+                        <!-- Result Status Selection -->
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-flag me-2"></i>Result Status
+                            </label>
+                            <div class="btn-group w-100" role="group" aria-label="Result status">
+                                <input type="radio" class="btn-check" name="resultStatus" id="statusNormal" value="normal"
+                                       checked="@(string.IsNullOrEmpty(Model.ResultLabel) && !Model.IsDisqualified ? "checked" : null)">
+                                <label class="btn btn-outline-success" for="statusNormal">
+                                    <i class="bi bi-check-circle me-1"></i>Normal Result
+                                </label>
+
+                                <input type="radio" class="btn-check" name="resultStatus" id="statusDNF" value="DNF"
+                                       checked="@(Model.ResultLabel == "DNF" ? "checked" : null)">
+                                <label class="btn btn-outline-warning" for="statusDNF">
+                                    <i class="bi bi-dash-circle me-1"></i>DNF
+                                </label>
+
+                                <input type="radio" class="btn-check" name="resultStatus" id="statusDNS" value="DNS"
+                                       checked="@(Model.ResultLabel == "DNS" ? "checked" : null)">
+                                <label class="btn btn-outline-secondary" for="statusDNS">
+                                    <i class="bi bi-x-circle me-1"></i>DNS
+                                </label>
+
+                                <input type="radio" class="btn-check" name="resultStatus" id="statusDQ" value="DQ"
+                                       checked="@(Model.IsDisqualified || Model.ResultLabel == "DQ" ? "checked" : null)">
+                                <label class="btn btn-outline-danger" for="statusDQ">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>DQ
+                                </label>
+                            </div>
+                            <div class="form-text">
+                                <strong>DNF:</strong> Did Not Finish |
+                                <strong>DNS:</strong> Did Not Start |
+                                <strong>DQ:</strong> Disqualified
+                            </div>
+                        </div>
+
+                        <input type="hidden" asp-for="ResultLabel" id="resultLabelInput" />
+                        <input type="hidden" asp-for="IsDisqualified" id="isDisqualifiedInput" />
+
                         <div id="resultInputs">
                             @if (Model.Event.Type == EventType.Distance || Model.Event.Type == EventType.Speed)
                             {
                                 <!-- Speed/Distance input -->
-                                <div class="mb-4">
+                                <div class="mb-4" id="speedDistanceInput">
                                     <label asp-for="SpeedOrDistance" class="form-label">
                                         <i class="bi bi-speedometer2 me-2"></i>@Model.Event.Type
                                     </label>
@@ -90,7 +130,7 @@
                             else
                             {
                                 <!-- Placement input -->
-                                <div class="mb-4">
+                                <div class="mb-4" id="placementInput">
                                     <label asp-for="Placement" class="form-label">
                                         <i class="bi bi-trophy me-2"></i>Placement
                                     </label>
@@ -197,5 +237,58 @@
                 }
             });
         });
+
+        // Handle result status changes
+        const resultStatusRadios = document.querySelectorAll('input[name="resultStatus"]');
+        const resultInputsDiv = document.getElementById('resultInputs');
+        const resultLabelInput = document.getElementById('resultLabelInput');
+        const isDisqualifiedInput = document.getElementById('isDisqualifiedInput');
+        const placementInput = document.querySelector('input[name="Placement"]');
+        const speedDistanceInput = document.querySelector('input[name="SpeedOrDistance"]');
+
+        function updateResultInputs() {
+            const selectedStatus = document.querySelector('input[name="resultStatus"]:checked').value;
+            
+            if (selectedStatus === 'normal') {
+                // Normal result - show input fields
+                resultInputsDiv.style.display = 'block';
+                resultLabelInput.value = '';
+                isDisqualifiedInput.value = 'false';
+                
+                // Make inputs required
+                if (placementInput) placementInput.required = true;
+                if (speedDistanceInput) speedDistanceInput.required = false; // Optional for speed/distance
+            } else {
+                // DNF, DNS, or DQ - hide input fields and clear values
+                resultInputsDiv.style.display = 'none';
+                
+                // Set appropriate values
+                if (selectedStatus === 'DQ') {
+                    resultLabelInput.value = 'DQ';
+                    isDisqualifiedInput.value = 'true';
+                } else {
+                    resultLabelInput.value = selectedStatus;
+                    isDisqualifiedInput.value = 'false';
+                }
+                
+                // Clear and make inputs optional
+                if (placementInput) {
+                    placementInput.value = '';
+                    placementInput.required = false;
+                }
+                if (speedDistanceInput) {
+                    speedDistanceInput.value = '';
+                    speedDistanceInput.required = false;
+                }
+            }
+        }
+
+        // Add event listeners to all radio buttons
+        resultStatusRadios.forEach(radio => {
+            radio.addEventListener('change', updateResultInputs);
+        });
+
+        // Initialize on page load
+        updateResultInputs();
     </script>
 }

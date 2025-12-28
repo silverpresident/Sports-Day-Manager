@@ -79,58 +79,89 @@ public class ResultsController : Controller
             }
 
             result.Id = Guid.NewGuid();
-            result.CreatedBy = "system";
-            result.CreatedAt = DateTime.UtcNow;
+            result.CreatedBy = User.Identity?.Name ?? "system";
+            result.CreatedAt = DateTime.Now;
 
-            // Check if this is a new record
             var recordHolder = await _context.Participants.FindAsync(result.ParticipantId);
-            if (evt.Type == EventType.Distance && result.SpeedOrDistance > (evt.Record ?? 0m))
-            {
-                result.IsNewRecord = true;
-                evt.Record = result.SpeedOrDistance;
-                evt.RecordHolder = recordHolder?.FullName;
-            }
-            else if (evt.Type == EventType.Speed && result.SpeedOrDistance < (evt.Record ?? decimal.MaxValue))
-            {
-                result.IsNewRecord = true;
-                evt.Record = result.SpeedOrDistance;
-                evt.RecordHolder = recordHolder?.FullName;
-            }
 
-            // Calculate points based on placement
-            if (result.Placement.HasValue)
+            // Handle special result statuses (DQ, DNF, DNS)
+            if (!string.IsNullOrEmpty(result.ResultLabel))
             {
-                var points = evt.PointSystem.Split(',')
-                    .Select(int.Parse)
-                    .ToList();
+                // For DQ, DNF, DNS - no points awarded, clear placement and speed/distance
+                result.Points = 0;
+                result.Placement = null;
+                result.SpeedOrDistance = null;
+                result.IsNewRecord = false;
                 
-                result.Points = result.Placement.Value <= points.Count 
-                    ? points[result.Placement.Value - 1] 
-                    : 0;
+                // Set IsDisqualified flag for DQ
+                if (result.ResultLabel == "DQ")
+                {
+                    result.IsDisqualified = true;
+                }
+            }
+            else
+            {
+                // Normal result - check for records and calculate points
+                result.IsDisqualified = false;
+                
+                // Check if this is a new record
+                if (evt.Type == EventType.Distance && result.SpeedOrDistance > (evt.Record ?? 0m))
+                {
+                    result.IsNewRecord = true;
+                    evt.Record = result.SpeedOrDistance;
+                    evt.RecordHolder = recordHolder?.FullName;
+                }
+                else if (evt.Type == EventType.Speed && result.SpeedOrDistance < (evt.Record ?? decimal.MaxValue))
+                {
+                    result.IsNewRecord = true;
+                    evt.Record = result.SpeedOrDistance;
+                    evt.RecordHolder = recordHolder?.FullName;
+                }
+
+                // Calculate points based on placement
+                if (result.Placement.HasValue)
+                {
+                    var points = evt.PointSystem.Split(',')
+                        .Select(int.Parse)
+                        .ToList();
+                    
+                    result.Points = result.Placement.Value <= points.Count
+                        ? points[result.Placement.Value - 1]
+                        : 0;
+                }
             }
 
             _context.Results.Add(result);
             await _context.SaveChangesAsync();
 
             // Create event update
+            var updateMessage = !string.IsNullOrEmpty(result.ResultLabel)
+                ? $"{recordHolder?.FullName} - {result.ResultLabel} in {evt.Name}"
+                : result.IsNewRecord
+                    ? $"New record set in {evt.Name}!"
+                    : $"New result recorded for {evt.Name}";
+
             var update = new EventUpdate
             {
                 Id = Guid.NewGuid(),
                 EventId = evt.Id,
                 TournamentId = evt.TournamentId,
-                Message = result.IsNewRecord
-                    ? $"New record set in {evt.Name}!"
-                    : $"New result recorded for {evt.Name}",
+                Message = updateMessage,
                 CreatedAt = DateTime.Now
             };
             _context.EventUpdates.Add(update);
             await _context.SaveChangesAsync();
 
             // Send real-time updates
-            await _hubContext.Clients.All.SendAsync("ReceiveResult", evt.Name, 
-                recordHolder?.FullName, 
-                result.Placement?.ToString() ?? result.SpeedOrDistance?.ToString());
+            var resultDisplay = !string.IsNullOrEmpty(result.ResultLabel)
+                ? result.ResultLabel
+                : (result.Placement?.ToString() ?? result.SpeedOrDistance?.ToString());
+            
+            await _hubContext.Clients.All.SendAsync("ReceiveResult", evt.Name,
+                recordHolder?.FullName,
+                resultDisplay);
 
+            TempData["Success"] = "Result recorded successfully.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -174,29 +205,58 @@ public class ResultsController : Controller
                     return NotFound();
                 }
 
-                // Recalculate points based on placement
-                if (result.Placement.HasValue)
+                // Handle special result statuses (DQ, DNF, DNS)
+                if (!string.IsNullOrEmpty(result.ResultLabel))
                 {
-                    var points = evt.PointSystem.Split(',')
-                        .Select(int.Parse)
-                        .ToList();
+                    // For DQ, DNF, DNS - no points awarded, clear placement and speed/distance
+                    result.Points = 0;
+                    result.Placement = null;
+                    result.SpeedOrDistance = null;
+                    result.IsNewRecord = false;
                     
-                    result.Points = result.Placement.Value <= points.Count 
-                        ? points[result.Placement.Value - 1] 
-                        : 0;
+                    // Set IsDisqualified flag for DQ
+                    if (result.ResultLabel == "DQ")
+                    {
+                        result.IsDisqualified = true;
+                    }
+                }
+                else
+                {
+                    // Normal result - calculate points based on placement
+                    result.IsDisqualified = false;
+                    
+                    if (result.Placement.HasValue)
+                    {
+                        var points = evt.PointSystem.Split(',')
+                            .Select(int.Parse)
+                            .ToList();
+                        
+                        result.Points = result.Placement.Value <= points.Count
+                            ? points[result.Placement.Value - 1]
+                            : 0;
+                    }
+                    else
+                    {
+                        result.Points = 0;
+                    }
                 }
 
-                result.UpdatedBy = "system";
-                result.UpdatedAt = DateTime.UtcNow;
+                result.UpdatedBy = User.Identity?.Name ?? "system";
+                result.UpdatedAt = DateTime.Now;
                 _context.Update(result);
                 await _context.SaveChangesAsync();
 
                 // Send real-time update
                 var resultParticipant = await _context.Participants.FindAsync(result.ParticipantId);
-                await _hubContext.Clients.All.SendAsync("ReceiveResult", evt.Name, 
-                    resultParticipant?.FullName, 
-                    result.Placement?.ToString() ?? result.SpeedOrDistance?.ToString());
+                var resultDisplay = !string.IsNullOrEmpty(result.ResultLabel)
+                    ? result.ResultLabel
+                    : (result.Placement?.ToString() ?? result.SpeedOrDistance?.ToString());
+                
+                await _hubContext.Clients.All.SendAsync("ReceiveResult", evt.Name,
+                    resultParticipant?.FullName,
+                    resultDisplay);
 
+                TempData["Success"] = "Result updated successfully.";
                 return RedirectToAction(nameof(Index));
             }
             catch (DbUpdateConcurrencyException)
