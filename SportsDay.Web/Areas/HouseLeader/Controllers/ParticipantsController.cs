@@ -158,6 +158,7 @@ public class ParticipantsController : HouseLeaderBaseController
             var age = today.Year - viewModel.Participant.DateOfBirth.Year;
             if (viewModel.Participant.DateOfBirth.Date > today.AddYears(-age)) age--;
             viewModel.Participant.AgeInYears = age;
+            //TODO set age group and class based on age
 
             await _participantService.CreateAsync(viewModel.Participant);
 
@@ -269,6 +270,7 @@ public class ParticipantsController : HouseLeaderBaseController
             var age = today.Year - viewModel.Participant.DateOfBirth.Year;
             if (viewModel.Participant.DateOfBirth.Date > today.AddYears(-age)) age--;
             viewModel.Participant.AgeInYears = age;
+            //TODO set age group and class based on age
 
             viewModel.Participant.UpdatedBy = userId;
             await _participantService.UpdateAsync(viewModel.Participant);

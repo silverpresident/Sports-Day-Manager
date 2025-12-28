@@ -36,6 +36,7 @@ public class Participant : BaseEntity
     public int Points { get; set; }
 
     [StringLength(500)]
+    //THIS NOTE IS PUBLIC (e.g. form class)
     public string? Notes { get; set; }
     
     [Required]
@@ -58,9 +59,16 @@ public class Participant : BaseEntity
     /// 0 = Open, 1 = Class 1, 2 = Class 2, 3 = Class 3, 4 = Class 4
     /// </summary>
     public int ClassGroupNumber { get; set; }
-    
-    [NotMapped]
-    public EventClass ClassGroup => EventClassGroup;
+    /// <summary>
+    /// The class group of the event.
+    /// </summary>
+    public string ClassGroupLabel
+    {
+        get
+        {
+            return (ClassGroupNumber == 0 ? "Open" : $"Class {ClassGroupNumber}");
+        }
+    } 
 
 
     public virtual ICollection<Result> Results { get; set; } = new List<Result>();

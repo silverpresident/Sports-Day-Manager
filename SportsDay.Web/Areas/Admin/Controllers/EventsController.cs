@@ -123,6 +123,7 @@ public class EventsController : AdminBaseController
                 // Set AgeGroup based on ClassGroup
                 //evt.AgeGroup = evt.ClassGroup == EventClass.Open ? "0" : ((int)evt.ClassGroup).ToString();
                 //TODO fetch AgeGRoup from classgroup service
+                //TODO generate unique event number within tournament
                 evt.AgeGroup = string.Empty;
                 evt.CreatedBy = User.Identity?.Name ?? "system";
                 var createdEvent = await _eventService.CreateAsync(evt);

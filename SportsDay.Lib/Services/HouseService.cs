@@ -340,6 +340,7 @@ public class HouseService : IHouseService
                             EventId = r.EventId,
                             EventName = r.Event?.Name ?? "Unknown",
                             EventNumber = r.Event?.EventNumber ?? 0,
+                            ClassGroupLabel = r.Event?.ClassGroupLabel ?? "Open",
                             Placement = r.Placement,
                             Points = r.Points,
                             IsNewRecord = r.IsNewRecord,
