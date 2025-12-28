@@ -1,0 +1,21 @@
+@model SportsDay.Lib.Enums.EventType
+
+@{
+    var badgeClass = Model switch
+    {
+        SportsDay.Lib.Enums.EventType.Distance => "bg-primary",
+        SportsDay.Lib.Enums.EventType.Speed => "bg-success",
+        _ => "bg-secondary"
+    };
+
+    var icon = Model switch
+    {
+        SportsDay.Lib.Enums.EventType.Distance => "bi-arrow-up-right",
+        SportsDay.Lib.Enums.EventType.Speed => "bi-lightning-fill",
+        _ => "bi-question-circle"
+    };
+}
+
+<span class="badge @badgeClass">
+    <i class="bi @icon"></i> @Model.ToString()
+</span>

@@ -85,3 +85,15 @@ Create views to list, add, edit, delete participants.
 Create a "Publish Points Standing" action on the tournament controller which generate an announcement with the pointstanding for each house in each division as the content.
 Put a link on the admin home page.
 ===
+Generate DisplayTemplates for 
+DivisionType Enum
+EventClass Enum
+EventStatus Enum
+EventType Enum
+===
+update Admin/Results/Edit to account for DQ,DNF, DNS
+===
+add an AgeDate field to Tournament (date at which participant age is calculated)
+Update the Tournament views to include this field.
+generate the sql to update the database
+===

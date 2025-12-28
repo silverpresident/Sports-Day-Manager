@@ -1,0 +1,49 @@
+@model SportsDay.Lib.Enums.EventStatus
+
+@{
+    var displayText = Model switch
+    {
+        SportsDay.Lib.Enums.EventStatus.Registering => "Registering",
+        SportsDay.Lib.Enums.EventStatus.Closed => "Closed",
+        SportsDay.Lib.Enums.EventStatus.CalledToMarshall => "Called to Marshall",
+        SportsDay.Lib.Enums.EventStatus.Marshalling => "Marshalling",
+        SportsDay.Lib.Enums.EventStatus.Marshalled => "Marshalled",
+        SportsDay.Lib.Enums.EventStatus.Scheduled => "Scheduled",
+        SportsDay.Lib.Enums.EventStatus.InProgress => "In Progress",
+        SportsDay.Lib.Enums.EventStatus.Completed => "Completed",
+        SportsDay.Lib.Enums.EventStatus.Cancelled => "Cancelled",
+        _ => Model.ToString()
+    };
+
+    var badgeClass = Model switch
+    {
+        SportsDay.Lib.Enums.EventStatus.Registering => "bg-info",
+        SportsDay.Lib.Enums.EventStatus.Closed => "bg-secondary",
+        SportsDay.Lib.Enums.EventStatus.CalledToMarshall => "bg-warning text-dark",
+        SportsDay.Lib.Enums.EventStatus.Marshalling => "bg-warning text-dark",
+        SportsDay.Lib.Enums.EventStatus.Marshalled => "bg-primary",
+        SportsDay.Lib.Enums.EventStatus.Scheduled => "bg-primary",
+        SportsDay.Lib.Enums.EventStatus.InProgress => "bg-success",
+        SportsDay.Lib.Enums.EventStatus.Completed => "bg-dark",
+        SportsDay.Lib.Enums.EventStatus.Cancelled => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    var icon = Model switch
+    {
+        SportsDay.Lib.Enums.EventStatus.Registering => "bi-pencil-square",
+        SportsDay.Lib.Enums.EventStatus.Closed => "bi-lock-fill",
+        SportsDay.Lib.Enums.EventStatus.CalledToMarshall => "bi-megaphone-fill",
+        SportsDay.Lib.Enums.EventStatus.Marshalling => "bi-people-fill",
+        SportsDay.Lib.Enums.EventStatus.Marshalled => "bi-check-circle-fill",
+        SportsDay.Lib.Enums.EventStatus.Scheduled => "bi-calendar-check",
+        SportsDay.Lib.Enums.EventStatus.InProgress => "bi-play-circle-fill",
+        SportsDay.Lib.Enums.EventStatus.Completed => "bi-check-circle-fill",
+        SportsDay.Lib.Enums.EventStatus.Cancelled => "bi-x-circle-fill",
+        _ => "bi-question-circle"
+    };
+}
+
+<span class="badge @badgeClass">
+    <i class="bi @icon"></i> @displayText
+</span>

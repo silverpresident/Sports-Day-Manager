@@ -1,0 +1,27 @@
+@model SportsDay.Lib.Enums.EventClass
+
+@{
+    var displayText = Model switch
+    {
+        SportsDay.Lib.Enums.EventClass.Open => "Open",
+        SportsDay.Lib.Enums.EventClass.Class1 => "Class 1",
+        SportsDay.Lib.Enums.EventClass.Class2 => "Class 2",
+        SportsDay.Lib.Enums.EventClass.Class3 => "Class 3",
+        SportsDay.Lib.Enums.EventClass.Class4 => "Class 4",
+        _ => Model.ToString()
+    };
+
+    var badgeClass = Model switch
+    {
+        SportsDay.Lib.Enums.EventClass.Open => "bg-dark",
+        SportsDay.Lib.Enums.EventClass.Class1 => "bg-info",
+        SportsDay.Lib.Enums.EventClass.Class2 => "bg-primary",
+        SportsDay.Lib.Enums.EventClass.Class3 => "bg-warning text-dark",
+        SportsDay.Lib.Enums.EventClass.Class4 => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
+
+<span class="badge @badgeClass">
+    <i class="bi bi-mortarboard-fill"></i> @displayText
+</span>
