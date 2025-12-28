@@ -153,10 +153,10 @@ public class ParticipantsController : HouseLeaderBaseController
             viewModel.Participant.TournamentId = activeTournament.Id;
             viewModel.Participant.CreatedBy = userId;
 
-            // Calculate age
-            var today = DateTime.Today;
-            var age = today.Year - viewModel.Participant.DateOfBirth.Year;
-            if (viewModel.Participant.DateOfBirth.Date > today.AddYears(-age)) age--;
+            // Calculate age using tournament's AgeDate
+            var ageDate = activeTournament.AgeDate;
+            var age = ageDate.Year - viewModel.Participant.DateOfBirth.Year;
+            if (viewModel.Participant.DateOfBirth.Date > ageDate.AddYears(-age)) age--;
             viewModel.Participant.AgeInYears = age;
             //TODO set age group and class based on age
 
@@ -265,10 +265,18 @@ public class ParticipantsController : HouseLeaderBaseController
                 return RedirectToAction(nameof(Index));
             }
 
-            // Calculate age
-            var today = DateTime.Today;
-            var age = today.Year - viewModel.Participant.DateOfBirth.Year;
-            if (viewModel.Participant.DateOfBirth.Date > today.AddYears(-age)) age--;
+            // Get active tournament to use its AgeDate for age calculation
+            var activeTournament = await _tournamentService.GetActiveTournamentAsync();
+            if (activeTournament == null)
+            {
+                TempData["Error"] = "No active tournament found.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Calculate age using tournament's AgeDate
+            var ageDate = activeTournament.AgeDate;
+            var age = ageDate.Year - viewModel.Participant.DateOfBirth.Year;
+            if (viewModel.Participant.DateOfBirth.Date > ageDate.AddYears(-age)) age--;
             viewModel.Participant.AgeInYears = age;
             //TODO set age group and class based on age
 

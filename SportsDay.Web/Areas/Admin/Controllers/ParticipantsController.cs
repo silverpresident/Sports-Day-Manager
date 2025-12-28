@@ -137,12 +137,20 @@ public class ParticipantsController : AdminBaseController
             // Set audit fields
             participant.CreatedBy = User.Identity?.Name ?? "Admin";
 
-            // Calculate age
-            var today = DateTime.Today;
-            var age = today.Year - participant.DateOfBirth.Year;
-            if (participant.DateOfBirth.Date > today.AddYears(-age)) age--;
-            participant.AgeInYears = age;
+            // Get tournament to use its AgeDate for age calculation
+            var tournament = await _tournamentService.GetTournamentByIdAsync(participant.TournamentId);
+            if (tournament == null)
+            {
+                ModelState.AddModelError("", "Selected tournament not found.");
+                await SetupViewBagAsync(participant.TournamentId, participant.HouseId);
+                return View(participant);
+            }
 
+            // Calculate age using tournament's AgeDate
+            var ageDate = tournament.AgeDate;
+            var age = ageDate.Year - participant.DateOfBirth.Year;
+            if (participant.DateOfBirth.Date > ageDate.AddYears(-age)) age--;
+            participant.AgeInYears = age;
 
             await _participantService.CreateAsync(participant);
 
@@ -210,12 +218,20 @@ public class ParticipantsController : AdminBaseController
             // Set audit fields
             participant.UpdatedBy = User.Identity?.Name ?? "Admin";
 
-            // Recalculate age
-            var today = DateTime.Today;
-            var age = today.Year - participant.DateOfBirth.Year;
-            if (participant.DateOfBirth.Date > today.AddYears(-age)) age--;
-            participant.AgeInYears = age;
+            // Get tournament to use its AgeDate for age calculation
+            var tournament = await _tournamentService.GetTournamentByIdAsync(participant.TournamentId);
+            if (tournament == null)
+            {
+                ModelState.AddModelError("", "Selected tournament not found.");
+                await SetupViewBagAsync(participant.TournamentId, participant.HouseId);
+                return View(participant);
+            }
 
+            // Recalculate age using tournament's AgeDate
+            var ageDate = tournament.AgeDate;
+            var age = ageDate.Year - participant.DateOfBirth.Year;
+            if (participant.DateOfBirth.Date > ageDate.AddYears(-age)) age--;
+            participant.AgeInYears = age;
 
             await _participantService.UpdateAsync(participant);
 

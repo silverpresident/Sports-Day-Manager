@@ -17,13 +17,16 @@ namespace SportsDay.Lib.Models
 
         [Required]
         public DateTime TournamentDate { get; set; }
-
+    
+        [Required]
+        public DateTime AgeDate { get; set; }
+    
         [NotMapped]
         public DateTime StartDate => TournamentDate;
-
+    
         [NotMapped]
         public DateTime EndDate => TournamentDate;
-
+    
         public bool IsActive { get; set; }
 
         // Navigation properties

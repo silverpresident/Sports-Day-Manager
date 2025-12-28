@@ -117,17 +117,24 @@ public class ParticipantService : IParticipantService
         {
             participant.CreatedAt = DateTime.Now;
             
-            // Calculate age in years
-            var today = DateTime.Now;
-            var age = today.Year - participant.DateOfBirth.Year;
-            if (participant.DateOfBirth.Date > today.AddYears(-age)) age--;
+            // Get tournament to use its AgeDate for age calculation
+            var tournament = await _context.Tournaments.FindAsync(participant.TournamentId);
+            if (tournament == null)
+            {
+                throw new InvalidOperationException($"Tournament {participant.TournamentId} not found");
+            }
+
+            // Calculate age in years using tournament's AgeDate
+            var ageDate = tournament.AgeDate;
+            var age = ageDate.Year - participant.DateOfBirth.Year;
+            if (participant.DateOfBirth.Date > ageDate.AddYears(-age)) age--;
             participant.AgeInYears = age;
 
             _context.Participants.Add(participant);
             await _context.SaveChangesAsync();
 
-            _logger.LogInformation("Participant {FullName} created for tournament {TournamentId} and house {HouseId}", 
-                participant.FullName, participant.TournamentId, participant.HouseId);
+            _logger.LogInformation("Participant {FullName} created for tournament {TournamentId} and house {HouseId} with age {Age} calculated as of {AgeDate}",
+                participant.FullName, participant.TournamentId, participant.HouseId, age, ageDate);
 
             return participant;
         }
@@ -144,16 +151,23 @@ public class ParticipantService : IParticipantService
         {
             participant.UpdatedAt = DateTime.Now;
             
-            // Recalculate age in years
-            var today = DateTime.Now;
-            var age = today.Year - participant.DateOfBirth.Year;
-            if (participant.DateOfBirth.Date > today.AddYears(-age)) age--;
+            // Get tournament to use its AgeDate for age calculation
+            var tournament = await _context.Tournaments.FindAsync(participant.TournamentId);
+            if (tournament == null)
+            {
+                throw new InvalidOperationException($"Tournament {participant.TournamentId} not found");
+            }
+
+            // Recalculate age in years using tournament's AgeDate
+            var ageDate = tournament.AgeDate;
+            var age = ageDate.Year - participant.DateOfBirth.Year;
+            if (participant.DateOfBirth.Date > ageDate.AddYears(-age)) age--;
             participant.AgeInYears = age;
 
             _context.Participants.Update(participant);
             await _context.SaveChangesAsync();
 
-            _logger.LogInformation("Participant {Id} updated", participant.Id);
+            _logger.LogInformation("Participant {Id} updated with age {Age} calculated as of {AgeDate}", participant.Id, age, ageDate);
         }
         catch (Exception ex)
         {
