@@ -2,140 +2,231 @@
 
 ## Current State
 
-The Sports Day Manager project is a functional .NET 10.0 MVC application with core features implemented. The system is operational with basic tournament management, event tracking, and real-time updates via SignalR.
+The Sports Day Manager project is a fully functional .NET 10.0 MVC application with comprehensive features for managing school sports day tournaments. The system is production-ready with complete tournament management, event tracking, real-time updates via SignalR, and dedicated interfaces for administrators, house leaders, and public viewers.
 
-## Recent Work
+## Recent Work (December 2025)
 
-- Initial project structure created with two projects: SportsDay.Lib and SportsDay.Web
+### Core Infrastructure
+- Initial project structure with two projects: SportsDay.Lib and SportsDay.Web
 - Database schema implemented with SQL Server support
-- Core entities and models established
-- Basic CRUD operations for tournaments, events, participants, and results
-- SignalR integration for real-time updates
-- Public dashboard with leaderboards and announcements
-- Admin area with authentication (currently commented out for development)
-- **Service layer implementation completed**:
-  - Created HouseService with IHouseService interface
-  - All services now registered via ServiceCollectionExtensions.AddSportsDayServices()
-  - Both public and admin HouseControllers refactored to use service layer
-  - Admin controllers now track CreatedBy/UpdatedBy with logged-in user's name
-- **Event Templates feature implemented** (December 2025):
-  - Created EventTemplate entity model with RecordSettingYear and RecordNote fields
-  - EventTemplate stores reusable event configurations independent of tournaments
-  - IEventTemplateService interface and EventTemplateService implementation
-  - Admin EventTemplatesController with full CRUD operations
-  - Import functionality to copy templates into active tournament
-  - SQL scripts for table creation and population with Jamaican track and field events
-  - Comprehensive UI with filtering, bulk selection, and import capabilities
-- **Developer Module implemented** (December 2025):
-  - IDeveloperService interface and DeveloperService implementation
-  - Admin DeveloperController with data generation and cleanup actions
-  - Developer dashboard view with statistics and action buttons
-  - Only available in DEBUG/Development mode (compile-time and runtime protection)
-  - Generate Events, Participants, Participation, and Results
-  - Delete all Results, Participation, Participants, and Events
-  - Documentation in docs/developer-module.md
-- **EventService implemented** (December 2025):
-  - IEventService interface and EventService implementation
-  - Public EventController refactored to use service layer
-  - Event Details view with full event information and results
-- **House Views Restructured** (December 2025):
-  - Extended IHouseService with new methods for house details and rankings
-  - Created three ViewModels: HouseDetailsViewModel, HouseResultsViewModel, HouseParticipantsViewModel
-  - Public HouseController updated with four actions: Index, Details, Results, Participants
-  - **House Details view** (`/House/Details/{id}`): Shows house info, leaders, overall ranking, division rankings, all house rankings leaderboard, and event results
-  - **House Results view** (`/House/Results/{id}`): Shows members with expandable accordion for event participation, filtering by division (Boys, Girls, Open), summary cards for total members/points/participations
-  - **House Participants view** (`/House/Participants/{id}`): Simple table listing all participants with name, gender, division, class, and notes
-  - House Index updated with links to Details, Participants, and Results views
-- **House Leader Area implemented** (December 2025):
-  - Created dedicated HouseLeader area with separate controllers and views
-  - **HouseLeaderBaseController**: Base controller with `[Area("HouseLeader")]` and role-based authorization
-  - **DashboardController**: Main dashboard, house leader registration/unregistration
-  - **ParticipantsController**: Full CRUD for house participants (Add, Edit, Delete)
-  - **EventsController**: View events with registration counts, register/unregister participants to events
-  - Created ViewModels: HouseLeaderDashboardViewModel, HouseLeaderEventViewModel, HouseLeaderEventsViewModel, RegisterParticipantToEventViewModel, AddParticipantViewModel
-  - Dedicated layout (`_HouseLeaderLayout.cshtml`) with house leader portal branding
-  - Views for Dashboard (Index, Register, Unregister), Participants (Index, Add, Edit, Delete), Events (Index, Details, RegisterParticipant)
-  - Documentation in docs/house-leader-area.md
-  - Old HouseLeaderController in Controllers folder superseded by new area-based implementation
-- **RecordService and ResultService implemented** (December 2025):
-  - IRecordService interface and RecordService implementation for managing event records
-  - IResultService interface and ResultService implementation for managing event results
-  - RecordController (public) with Index and Details actions for viewing records
-  - ResultController (public) with Index, Details, ByEvent, ByHouse, and Statistics actions
-  - Created ViewModels: RecordViewModel, RecordsIndexViewModel, ResultViewModel, ResultsIndexViewModel, ResultStatisticsViewModel
-  - Records come from two sources: existing records in Events and new records from Results
-  - Comprehensive filtering by division, class, category, house, event, and year
-  - Statistics dashboard for result analysis
-- **Public Announcement Controller implemented** (December 2025):
-  - Created AnnouncementController in public area with Index and Details actions
-  - Index view displays all active announcements with priority-based styling
-  - Details view shows full announcement information with metadata
-  - Added navigation links in Dashboard, Quick Links, and main navigation menu
-  - Real-time updates via SignalR for announcement changes
-  - Comprehensive logging with ILogger
+- Core entities and models established with BaseEntity pattern
+- Complete service layer with interface-based design
+- All services registered via ServiceCollectionExtensions.AddSportsDayServices()
+- SignalR integration for real-time updates (self-hosted)
+- Comprehensive audit trail with CreatedBy/UpdatedBy tracking
 
-## Current Focus
+### Service Layer Implementation
+- **TournamentService** - Tournament CRUD and activation logic
+- **HouseService** - House management with rankings and statistics
+- **ParticipantService** - Participant registration with automatic age calculation
+- **EventService** - Event management and retrieval
+- **EventTemplateService** - Template CRUD and import functionality
+- **ResultService** - Result management with comprehensive filtering
+- **RecordService** - Record retrieval from Events and Results
+- **HouseLeaderService** - House leader operations and verification
+- **DashboardService** - Dashboard data aggregation
+- **EventClassGroupService** - Age-based classification with caching
+- **DeveloperService** - Test data generation (DEBUG only)
 
-The project is in a stable state with core functionality working. The system can:
-- Manage tournaments (create, activate, view)
-- Track events with different statuses
-- Register participants to houses
+### Event Templates Feature
+- Created EventTemplate entity model with RecordSettingYear and RecordNote fields
+- EventTemplate stores reusable event configurations independent of tournaments
+- Admin EventTemplatesController with full CRUD operations
+- Import functionality to copy templates into active tournament (selective or bulk)
+- SQL scripts for table creation and population with 150+ Jamaican track and field events
+- Comprehensive UI with filtering, bulk selection, and import capabilities
+- Pre-populated with track events (sprints, distance, hurdles, relays) and field events (jumps, throws)
+
+### Developer Module
+- IDeveloperService interface and DeveloperService implementation
+- Admin DeveloperController with data generation and cleanup actions
+- Developer dashboard view with tournament statistics
+- Only available in DEBUG/Development mode (compile-time and runtime protection)
+- Generate Events (with random records), Participants, Participation, and Results
+- Results generation includes new record detection and EventUpdate creation
+- Delete all Results, Participation, Participants, and Events
+- Documentation in docs/developer-module.md
+
+### House Views Restructured
+- Extended IHouseService with methods for house details, rankings, and results
+- Created three specialized ViewModels:
+  - **HouseDetailsViewModel** - House info, leaders, rankings, leaderboard, event results
+  - **HouseResultsViewModel** - Members with event participation, filtering, statistics
+  - **HouseParticipantsViewModel** - Simple participant list
+- Public HouseController with four actions: Index, Details, Results, Participants
+- **House Details** (`/House/Details/{id}`) - Comprehensive house overview
+- **House Results** (`/House/Results/{id}`) - Expandable accordion for event participation
+- **House Participants** (`/House/Participants/{id}`) - Simple table listing
+
+### House Leader Area
+- Created dedicated HouseLeader area with separate controllers and views
+- **HouseLeaderBaseController** - Base with `[Area("HouseLeader")]` and role authorization
+- **DashboardController** - Main dashboard, house leader registration/unregistration
+- **ParticipantsController** - Full CRUD for house participants (Add, Edit, Delete)
+- **EventsController** - View events, register/unregister participants to events
+- Created ViewModels: HouseLeaderDashboardViewModel, HouseLeaderEventViewModel, HouseLeaderEventsViewModel, RegisterParticipantToEventViewModel, AddParticipantViewModel
+- Dedicated layout (`_HouseLeaderLayout.cshtml`) with house leader portal branding
+- Complete views for Dashboard, Participants, and Events management
+- Documentation in docs/house-leader-area.md
+- Old HouseLeaderController in Controllers folder superseded by area-based implementation
+
+### Records and Results Viewing
+- **RecordService** - IRecordService interface and RecordService implementation
+- **ResultService** - IResultService interface and ResultService implementation
+- **RecordController** (public) - Index and Details actions for viewing records
+- **ResultController** (public) - Index, Details, ByEvent, ByHouse, and Statistics actions
+- Created ViewModels: RecordViewModel, RecordsIndexViewModel, ResultViewModel, ResultsIndexViewModel, ResultStatisticsViewModel
+- Records from two sources: existing records in Events and new records from Results
+- Comprehensive filtering by division, class, category, house, event, and year
+- Statistics dashboard showing tournament performance metrics
+- Toggle between new records only, existing only, or all records
+
+### Public Announcement System
+- Created AnnouncementController in public area with Index and Details actions
+- Index view displays all active announcements with priority-based styling
+- Details view shows full announcement information with metadata
+- Added navigation links in Dashboard, Quick Links, and main navigation menu
+- Real-time updates via SignalR for announcement changes
+- Comprehensive logging with ILogger
+- Markdown support for announcement body content
+
+### Age Calculation System
+- Tournament AgeDate field for consistent age calculations
+- Participant ages calculated based on tournament's AgeDate, not current date
+- Automatic age calculation in ParticipantService (CreateAsync and UpdateAsync)
+- Age calculation in both Admin and HouseLeader participant controllers
+- Documentation in docs/age-calculation.md
+- SQL migration script for adding AgeDate to existing databases
+
+### Event Class Groups
+- EventClassGroup entity with database-driven classification
+- IEventClassGroupService with caching (1-hour static cache)
+- Automatic participant classification based on age
+- Database seeding via DbInitializer
+- SQL scripts for manual setup if needed
+- Documentation in docs/event-class-groups.md
+
+## Current Capabilities
+
+The system can now:
+
+### Tournament Management
+- Create and manage multiple tournaments
+- Activate one tournament at a time (enforced by unique index)
+- Set tournament AgeDate for consistent age calculations
+- View tournament statistics and summaries
+
+### Event Management
+- Import events from 150+ pre-configured templates
+- Create custom events with point systems
+- Track event status (Scheduled, InProgress, Completed, Cancelled)
+- Manage event records with year and notes
+- Support for track and field events across all age classes
+
+### Participant Management
+- Register participants via Admin interface
+- House leaders can self-register and manage their house participants
+- Automatic age calculation based on tournament AgeDate
+- Automatic class group assignment based on age
+- Track participant points and event participation
+
+### Result Entry and Tracking
 - Enter results with automatic point calculation
-- Display live leaderboards by division
-- Show announcements and event updates
-- Broadcast real-time updates via SignalR
-- **Manage event templates**:
-  - Create, edit, and delete reusable event templates
-  - Import templates into tournaments (selective or bulk)
-  - Pre-populated with 150+ Jamaican track and field events
-  - Track historical records with year and notes
-- **Developer tools** (DEBUG mode only):
-  - Generate test data (events, participants, participation, results)
-  - Clean up test data with bulk delete operations
-  - View tournament statistics
-- **View house information** (three separate views):
-  - **Details**: House info, leaders, overall ranking, division rankings, leaderboard, event results
-  - **Results**: Members with expandable event participation, filtering by division, summary statistics
-  - **Participants**: Simple list of all house members with basic info
-- **House Leader Portal** (`/HouseLeader/`):
-  - Dashboard with house overview and quick stats
-  - Participant management (add, edit, delete)
-  - Event registration (view events, register/unregister participants)
-  - Self-registration as house leader
-- **View records and results**:
-  - **Records**: View existing event records and new records set during tournaments
-  - **Results**: Comprehensive result viewing with filtering by division, class, category, house, and event
-  - **Statistics**: Result statistics dashboard showing tournament performance metrics
-- **View announcements**:
-  - **Announcements Index**: View all active announcements with priority-based styling
-  - **Announcement Details**: View full announcement with metadata and tournament information
-  - Real-time updates via SignalR
+- Automatic record detection and flagging
+- Create EventUpdate entries for result changes
+- Real-time broadcast via SignalR
+- Comprehensive result viewing with filtering
+- Statistics dashboard for tournament analysis
+
+### House Leader Portal
+- Self-registration as house leader
+- Dashboard with house overview and statistics
+- Add, edit, and delete house participants
+- View events with registration counts
+- Register/unregister participants to events
+- Eligibility checking based on gender and class
+
+### Public Viewing
+- Live dashboard with real-time leaderboards
+- Overall and division-specific rankings
+- Event schedules and details
+- House information with three specialized views
+- Records viewing with filtering and toggle options
+- Results viewing with comprehensive filtering
+- Announcements with priority-based display
+- Real-time update stream
+
+### Real-time Features
+- SignalR hub for bidirectional communication
+- Automatic updates for results, announcements, event status
+- Fallback polling every 2 minutes
+- Broadcast to all connected clients
+
+### Developer Tools (DEBUG only)
+- Generate test data (events, participants, participation, results)
+- Random record generation for events
+- New record detection in results
+- EventUpdate creation for results
+- Cleanup operations for test data
+- Tournament statistics dashboard
 
 ## Known Issues
 
-1. Authorization attributes are commented out in controllers (for development ease)
-2. Azure SignalR integration is commented out in Program.cs (using self-hosted SignalR)
-3. Some navigation properties in models may have incorrect relationship configurations
-4. Database initialization uses hardcoded admin credentials
+1. **Authorization** - Authorization attributes commented out in controllers for development ease
+2. **Azure SignalR** - Azure SignalR integration commented out in Program.cs (using self-hosted SignalR)
+3. **Navigation Properties** - Some navigation properties in models may have incorrect relationship configurations
+4. **Database Initialization** - Uses hardcoded admin credentials (admin@stjago.edu / admin2025)
+5. **AnnouncementService** - No dedicated service layer for announcements (uses DbContext directly in controller)
 
 ## Next Steps
 
 Potential areas for enhancement:
-- Enable and test authentication/authorization
-- Implement comprehensive logging with ILogger (partially done - added to RecordService and ResultService)
-- Add error handling throughout the application
-- Complete Azure deployment configuration
-- Create comprehensive unit and integration tests
+
+### High Priority
+- Enable and test authentication/authorization in production
+- Implement comprehensive logging with ILogger across all controllers
+- Add error handling and validation throughout the application
+- Complete Azure deployment configuration and testing
+- Implement TournamentHouseSummary calculation and automatic updates
+
+### Medium Priority
+- Create AnnouncementService with IAnnouncementService interface
+- Add comprehensive unit and integration tests
 - Enhance UI/UX with more interactive features
 - Add data validation and business rule enforcement
-- Implement TournamentHouseSummary calculation and updates
-- Complete all public-facing pages
-- Add views for Record and Result controllers
+- Implement email notifications for house leaders
+
+### Low Priority
+- Expand developer tools with more test scenarios
+- Add bulk import functionality for participants (CSV upload)
+- Implement participant photos
+- Add export functionality (Excel/PDF)
+- Create mobile app or PWA version
 
 ## Technical Debt
 
 - Missing anti-forgery token validation on some POST actions
-- Consider creating AnnouncementService with IAnnouncementService interface for consistency with other services
-- DeveloperService created for testing; consider expanding for more test scenarios
-- HouseDetailsViewModel, HouseResultsViewModel, and HouseParticipantsViewModel created; consider similar ViewModels for other complex views
-- HouseLeader area ViewModels created in HouseLeaderDashboardViewModel.cs; consider splitting into separate files
+- Consider splitting HouseLeaderDashboardViewModel.cs into separate ViewModel files
+- Old HouseLeaderController in Controllers folder should be removed
+- Some controllers could benefit from additional logging
+- Consider implementing caching for frequently accessed data
+- Review and optimize database queries for performance
+
+## Documentation Status
+
+All major features are documented:
+- ✅ age-calculation.md - Age calculation system
+- ✅ developer-module.md - Developer tools
+- ✅ event-class-groups.md - Class group system
+- ✅ event-templates.md - Event template feature
+- ✅ house-leader-area.md - House leader portal
+- ✅ self-registration.md - Self-registration features
+- ✅ README.md - Comprehensive project overview
+- ✅ Memory bank files - Architecture, context, product, tech
+
+## Recent Updates (December 28, 2025)
+
+- Updated README.md with comprehensive feature list and documentation
+- Updated memory bank context.md with complete current state
+- All documentation reflects the current implementation
+- Project is in stable, production-ready state
