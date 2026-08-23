@@ -1,4 +1,4 @@
-# .clinerules for the SportsDay Manager project
+# Rules for the SportsDay Manager project
 # This file contains a set of rules for code analysis.
 # The format is inspired by .editorconfig.
 
@@ -218,3 +218,12 @@ await _signalRService.SendMatchUpdateAsync(matchId, "Score updated");
 - Match updates should trigger immediate SignalR notifications
 - The theme colour of the project is green and gold.
 - Use DateTime.Now instead of DateTime.UtcNow
+
+## Memory File Rules
+- Maintain cross-project knowledge in root `MEMORY.md`.
+- Maintain project-specific knowledge in:
+  - `SportsDay.Web/MEMORY.md`
+  - `SportsDay.Lib/MEMORY.md`
+- Write knowledge to the most specific memory file possible.
+- Keep memory entries short, factual, and reusable.
+- Remove stale or duplicate memory entries.
