@@ -28,7 +28,7 @@ namespace SportsDay.Lib.Data
                 }
                 catch (Exception ex)
                 {
-                    var logger = scope.ServiceProvider.GetRequiredService<ILogger>();
+                    var logger = scope.ServiceProvider.GetRequiredService<ILogger<SportsDayDbContext>>();
                     logger.LogError(ex, "An error occurred while seeding the database.");
                 }
 
@@ -49,7 +49,7 @@ namespace SportsDay.Lib.Data
                 }
                 catch (Exception ex)
                 {
-                    var logger = scope.ServiceProvider.GetRequiredService<ILogger>();
+                    var logger = scope.ServiceProvider.GetRequiredService<ILogger<SportsDayDbContext>>();
                     logger.LogError(ex, "An error occurred while seeding the database.");
                 }
             }
@@ -144,6 +144,7 @@ namespace SportsDay.Lib.Data
             var userManager = serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
         
             var defaultUsers = config.GetSection("DefaultUsers").Get<DefaultUser[]>();
+            if (defaultUsers == null) return;
             foreach (var defaultUser in defaultUsers)
             {
                 if (string.IsNullOrEmpty(defaultUser.Email))

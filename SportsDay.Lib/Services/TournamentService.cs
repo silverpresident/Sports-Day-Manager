@@ -20,7 +20,7 @@ namespace SportsDay.Lib.Services
 
         public async Task<List<Tournament>> GetTournamentsAsync()
         {
-            return await _context.Tournaments.ToListAsync();
+            return await _context.Tournaments.AsNoTracking().ToListAsync();
         }
 
         public async Task<Tournament?> GetTournamentByIdAsync(Guid id)
@@ -67,7 +67,7 @@ namespace SportsDay.Lib.Services
 
         public async Task<Tournament?> GetActiveTournamentAsync()
         {
-            return await _context.Tournaments.FirstOrDefaultAsync(t => t.IsActive);
+            return await _context.Tournaments.AsNoTracking().FirstOrDefaultAsync(t => t.IsActive);
         }
 
         public async Task EmptySummariesAsync(Guid id)
@@ -91,7 +91,7 @@ namespace SportsDay.Lib.Services
                 CreatedBy = createdBy,
                 UpdatedBy = createdBy
             });
-            _context.SaveChangesAsync();
+            await _context.SaveChangesAsync();
             return;
         }
     }
