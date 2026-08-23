@@ -167,7 +167,7 @@ using (var scope = app.Services.CreateScope())
     try
     {
         var context = services.GetRequiredService<SportsDayDbContext>();
-        //await context.Database.MigrateAsync();
+        await context.Database.MigrateAsync();
         await DbInitializer.Initialize(services);
     }
     catch (Exception ex)
