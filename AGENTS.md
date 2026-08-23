@@ -93,6 +93,11 @@ This is a .NET 10.0 volleyball tournament management system with three main proj
 - Use `ActionResult<T>` for typed responses
 - Include error handling with try-catch blocks
 - Return JSON responses for all API endpoints
+
+### MCP Tools & MCP Server
+- MCP tools must be provided for all system functions across all services.
+- Group related MCP tools into separate classes and files inside the `McpTools` folder.
+- MCP server must require OAuth 2.0 / JWT authentication and carry out actions on behalf of the authenticated user.
  
 
 ### Configuration Management

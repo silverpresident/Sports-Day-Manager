@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.Azure.SignalR;
+using System.Text;
 using SportsDay.Lib.Data;
 using SportsDay.Lib.Extensions;
 using SportsDay.Web.Hubs;
@@ -33,8 +36,23 @@ builder.Services.AddSignalR();
 // Add memory caching for dashboard and other services
 builder.Services.AddMemoryCache();
 
+// Add HttpContextAccessor and MCP User Context
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<SportsDay.Web.McpTools.McpUserContext>();
+
 // Add custom services
 builder.Services.AddSportsDayServices();
+
+// Add McpServer & Tools
+builder.Services.AddMcpServer()
+    .WithTools<SportsDay.Web.McpTools.TournamentMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.EventMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.ParticipantMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.ResultMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.HouseMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.RecordMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.EventTemplateMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.DashboardMcpTools>();
 
 // Register filters
 builder.Services.AddScoped<HouseLeaderHouseFilter>();
@@ -71,8 +89,29 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
-// Configure Google authentication
-builder.Services.AddAuthentication()
+// Configure JWT authentication and OAuth
+var jwtSecret = builder.Configuration["Jwt:Secret"] ?? "SportsDaySecretKey_SuperSecret_1234567890!";
+var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "SportsDayServer";
+var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "SportsDayMcpClient";
+
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = IdentityConstants.ApplicationScheme;
+        options.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
+    })
+    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
+        };
+    })
     .AddGoogle(options =>
     {
         var googleAuthSection = builder.Configuration.GetSection("Authentication:Google");
@@ -110,6 +149,13 @@ app.MapControllerRoute(
     pattern: "{controller=Dashboard}/{action=Index}/{id?}");
 
 app.MapRazorPages();
+
+// Map MCP Endpoint secured with JWT / Identity authentication
+app.MapMcp("/mcp")
+   .RequireAuthorization(new Microsoft.AspNetCore.Authorization.AuthorizeAttribute
+   {
+       AuthenticationSchemes = $"{JwtBearerDefaults.AuthenticationScheme},{IdentityConstants.ApplicationScheme}"
+   });
 
 // Map SignalR hub
 app.MapHub<SportsHub>("/SportsHub");
