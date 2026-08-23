@@ -24,6 +24,18 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
 
 builder.Services.AddControllersWithViews();
 
+// Add Swagger / OpenAPI API documentation
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.OpenApiInfo
+    {
+        Title = "SportsDay Management API & OAuth Endpoint",
+        Version = "v1",
+        Description = "APIs for SportsDay management and OAuth 2.0 Token issuance"
+    });
+});
+
 // Add SignalR
 builder.Services.AddSignalR();
 /*.AddAzureSignalR(options =>
@@ -134,6 +146,13 @@ else
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+app.UseSwagger();
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "SportsDay API v1");
+    c.RoutePrefix = "swagger";
+});
 
 app.UseRouting();
 

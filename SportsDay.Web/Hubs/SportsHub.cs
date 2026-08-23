@@ -14,6 +14,11 @@ public class SportsHub : Hub
         await Clients.All.SendAsync("ReceiveResult", eventName, participantName, result);
     }
 
+    public async Task SendLeaderboardUpdate()
+    {
+        await Clients.All.SendAsync("ReceiveLeaderboardUpdate");
+    }
+
     public async Task SendAnnouncement()
     {
         await Clients.All.SendAsync("ReceiveAnnouncement");

@@ -137,5 +137,15 @@ public class SportsDayDbContext : IdentityDbContext
         modelBuilder.Entity<EventTemplate>()
             .Property(et => et.Type)
             .HasConversion<string>();
+
+        // Indexes for Query Performance
+        modelBuilder.Entity<Participant>()
+            .HasIndex(p => new { p.TournamentId, p.HouseId });
+
+        modelBuilder.Entity<Event>()
+            .HasIndex(e => new { e.TournamentId, e.EventNumber });
+
+        modelBuilder.Entity<Result>()
+            .HasIndex(r => new { r.EventId, r.ParticipantId });
     }
 }

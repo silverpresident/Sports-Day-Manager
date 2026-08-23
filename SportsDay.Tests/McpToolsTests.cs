@@ -1,0 +1,122 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Moq;
+using SportsDay.Lib.Enums;
+using SportsDay.Lib.Models;
+using SportsDay.Lib.Services.Interfaces;
+using SportsDay.Web.McpTools;
+using Xunit;
+
+namespace SportsDay.Tests
+{
+    public class McpToolsTests
+    {
+        private Mock<UserManager<IdentityUser>> GetMockUserManager()
+        {
+            var store = new Mock<IUserStore<IdentityUser>>();
+            return new Mock<UserManager<IdentityUser>>(store.Object, null!, null!, null!, null!, null!, null!, null!, null!);
+        }
+
+        private McpUserContext CreateAdminUserContext()
+        {
+            var userManagerMock = GetMockUserManager();
+            var claims = new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, "admin-123"),
+                new Claim(ClaimTypes.Name, "admin@sportsday.com"),
+                new Claim(ClaimTypes.Role, "Administrator")
+            };
+            var identity = new ClaimsIdentity(claims, "TestAuth");
+            var claimsPrincipal = new ClaimsPrincipal(identity);
+
+            var httpContext = new DefaultHttpContext { User = claimsPrincipal };
+            var httpContextAccessorMock = new Mock<IHttpContextAccessor>();
+            httpContextAccessorMock.Setup(x => x.HttpContext).Returns(httpContext);
+
+            return new McpUserContext(httpContextAccessorMock.Object, userManagerMock.Object);
+        }
+
+        [Fact]
+        public async Task TournamentMcpTools_GetActiveTournament_ReturnsActiveTournament()
+        {
+            // Arrange
+            var tournamentServiceMock = new Mock<ITournamentService>();
+            var expected = new Tournament { Id = Guid.NewGuid(), Name = "Sports Day 2026", IsActive = true };
+            tournamentServiceMock.Setup(s => s.GetActiveTournamentAsync()).ReturnsAsync(expected);
+
+            var userContext = CreateAdminUserContext();
+            var tools = new TournamentMcpTools(tournamentServiceMock.Object, userContext);
+
+            // Act
+            var result = await tools.GetActiveTournamentAsync();
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal("Sports Day 2026", result!.Name);
+            Assert.True(result.IsActive);
+        }
+
+        [Fact]
+        public async Task TournamentMcpTools_CreateTournament_AdminUser_Succeeds()
+        {
+            // Arrange
+            var tournamentServiceMock = new Mock<ITournamentService>();
+            var userContext = CreateAdminUserContext();
+            var tools = new TournamentMcpTools(tournamentServiceMock.Object, userContext);
+
+            // Act
+            var tournament = await tools.CreateTournamentAsync("Annual Sports Meet", DateTime.Now);
+
+            // Assert
+            Assert.NotNull(tournament);
+            Assert.Equal("Annual Sports Meet", tournament.Name);
+            Assert.Equal("admin@sportsday.com", tournament.CreatedBy);
+            tournamentServiceMock.Verify(s => s.CreateTournamentAsync(It.IsAny<Tournament>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task EventMcpTools_GetEventsInActiveTournament_ReturnsList()
+        {
+            // Arrange
+            var eventServiceMock = new Mock<IEventService>();
+            var events = new List<Event>
+            {
+                new Event { Id = Guid.NewGuid(), Name = "100m Dash", EventNumber = 1 }
+            };
+            eventServiceMock.Setup(s => s.GetByActiveTournamentAsync()).ReturnsAsync(events);
+
+            var userContext = CreateAdminUserContext();
+            var tools = new EventMcpTools(eventServiceMock.Object, userContext);
+
+            // Act
+            var result = await tools.GetEventsInActiveTournamentAsync();
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Single(result);
+        }
+
+        [Fact]
+        public async Task ParticipantMcpTools_ListAllParticipants_ReturnsParticipants()
+        {
+            // Arrange
+            var participantServiceMock = new Mock<IParticipantService>();
+            var participants = new List<Participant>
+            {
+                new Participant { Id = Guid.NewGuid(), FirstName = "John", LastName = "Doe", HouseId = 1 }
+            };
+            participantServiceMock.Setup(s => s.GetAllAsync()).ReturnsAsync(participants);
+
+            var userContext = CreateAdminUserContext();
+            var tools = new ParticipantMcpTools(participantServiceMock.Object, userContext);
+
+            // Act
+            var result = await tools.ListAllParticipantsAsync();
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Single(result);
+        }
+    }
+}
