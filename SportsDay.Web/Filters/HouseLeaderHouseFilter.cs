@@ -11,13 +11,16 @@ namespace SportsDay.Web.Filters;
 public class HouseLeaderHouseFilter : IAsyncActionFilter
 {
     private readonly IHouseLeaderService _houseLeaderService;
+    private readonly IHouseAuthorizationService _houseAuthorizationService;
     private readonly ILogger<HouseLeaderHouseFilter> _logger;
 
     public HouseLeaderHouseFilter(
         IHouseLeaderService houseLeaderService,
+        IHouseAuthorizationService houseAuthorizationService,
         ILogger<HouseLeaderHouseFilter> logger)
     {
         _houseLeaderService = houseLeaderService;
+        _houseAuthorizationService = houseAuthorizationService;
         _logger = logger;
     }
 
@@ -48,11 +51,20 @@ public class HouseLeaderHouseFilter : IAsyncActionFilter
         // Check if HouseLeaderHouseId claim exists
         var houseIdClaim = user.FindFirstValue("HouseLeaderHouseId");
 
-        if (!string.IsNullOrEmpty(houseIdClaim))
+        if (int.TryParse(houseIdClaim, out var selectedHouseId))
         {
-            // Claim exists, proceed with the action
-            await next();
-            return;
+            try
+            {
+                await _houseAuthorizationService.EnsureCanManageHouseAsync(userId, user.IsInRole("Administrator"), selectedHouseId);
+                await next();
+                return;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                _logger.LogWarning("User {UserId} attempted to use an unauthorized selected house {HouseId}", userId, selectedHouseId);
+                context.Result = new RedirectToActionResult("NotAllowed", "Dashboard", new { area = "HouseLeader" });
+                return;
+            }
         }
 
         // No claim found, check if user is an administrator or has house leader records

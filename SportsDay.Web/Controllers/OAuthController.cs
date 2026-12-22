@@ -47,12 +47,14 @@ namespace SportsDay.Web.Controllers
             string redirect_uri,
             string code_challenge,
             string code_challenge_method,
+            string? scope = null,
             string? state = null)
         {
             if (!string.Equals(response_type, "code", StringComparison.Ordinal) ||
                 !string.Equals(code_challenge_method, "S256", StringComparison.Ordinal) ||
                 string.IsNullOrWhiteSpace(code_challenge) ||
-                !IsAuthorizationClientValid(client_id, redirect_uri))
+                !IsAuthorizationClientValid(client_id, redirect_uri) ||
+                !AreRequestedScopesValid(scope, "OAuth:AuthorizationCode:Scopes"))
             {
                 return BadRequest(new { error = "invalid_request", error_description = "Invalid authorization-code request." });
             }
@@ -64,7 +66,7 @@ namespace SportsDay.Web.Controllers
             }
 
             var code = CreateRandomToken();
-            _cache.Set(GetAuthorizationCodeCacheKey(code), new AuthorizationCodeGrant(userId, client_id, redirect_uri, code_challenge), TimeSpan.FromMinutes(5));
+            _cache.Set(GetAuthorizationCodeCacheKey(code), new AuthorizationCodeGrant(userId, client_id, redirect_uri, code_challenge, NormalizeScopes(scope)), TimeSpan.FromMinutes(5));
             _logger.LogInformation("Authorization code issued for client {ClientId} and user {UserId}", client_id, userId);
 
             var separator = redirect_uri.Contains('?') ? "&" : "?";
@@ -124,7 +126,7 @@ namespace SportsDay.Web.Controllers
                     {
                         return BadRequest(new { error = "invalid_grant", error_description = "Authorization-code user no longer exists." });
                     }
-                    var tokenResponse = await GenerateJwtTokenAsync(user);
+                    var tokenResponse = await GenerateJwtTokenAsync(user, grant.ClientId, grant.Scopes);
                     return Ok(tokenResponse);
                 }
                 else if (grantType == "client_credentials")
@@ -132,10 +134,11 @@ namespace SportsDay.Web.Controllers
                     var configuredClientId = _configuration["OAuth:ClientCredentials:ClientId"];
                     var configuredSecret = _configuration["OAuth:ClientCredentials:ClientSecret"];
                     var configuredUserId = _configuration["OAuth:ClientCredentials:UserId"];
+                    var configuredScopes = NormalizeScopes(_configuration["OAuth:ClientCredentials:Scopes"]);
                     if (string.IsNullOrWhiteSpace(configuredClientId) ||
                         string.IsNullOrWhiteSpace(configuredSecret) ||
                         !string.Equals(clientId, configuredClientId, StringComparison.Ordinal) ||
-                        !string.Equals(clientSecret, configuredSecret, StringComparison.Ordinal))
+                        !FixedTimeEquals(clientSecret, configuredSecret))
                     {
                         return BadRequest(new { error = "invalid_client", error_description = "Invalid client credentials" });
                     }
@@ -153,7 +156,7 @@ namespace SportsDay.Web.Controllers
                         return BadRequest(new { error = "invalid_client", error_description = "System user not found" });
                     }
 
-                    var tokenResponse = await GenerateJwtTokenAsync(user);
+                    var tokenResponse = await GenerateJwtTokenAsync(user, configuredClientId, configuredScopes);
                     return Ok(tokenResponse);
                 }
                 else
@@ -204,7 +207,7 @@ namespace SportsDay.Web.Controllers
             });
         }
 
-        private async Task<TokenResponseModel> GenerateJwtTokenAsync(IdentityUser user)
+        private async Task<TokenResponseModel> GenerateJwtTokenAsync(IdentityUser user, string clientId, string scopes)
         {
             var jwtSecret = _configuration["Jwt:Secret"]
                 ?? throw new InvalidOperationException("Jwt:Secret must be configured.");
@@ -224,6 +227,8 @@ namespace SportsDay.Web.Controllers
                 new Claim(ClaimTypes.NameIdentifier, user.Id),
                 new Claim(ClaimTypes.Name, user.UserName ?? user.Email ?? string.Empty),
                 new Claim(ClaimTypes.Email, user.Email ?? string.Empty),
+                new Claim("azp", clientId),
+                new Claim("scope", scopes),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
 
@@ -273,9 +278,21 @@ namespace SportsDay.Web.Controllers
         private static string CreateCodeChallenge(string verifier) => Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
 
         private static string Base64UrlEncode(byte[] bytes) => Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+
+        private bool AreRequestedScopesValid(string? requestedScopes, string configurationPath)
+        {
+            var allowedScopes = _configuration.GetSection(configurationPath).Get<string[]>() ?? ["mcp"];
+            return NormalizeScopes(requestedScopes).Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .All(scope => allowedScopes.Contains(scope, StringComparer.Ordinal));
+        }
+
+        private static string NormalizeScopes(string? scopes) => string.Join(' ', (scopes ?? "mcp").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal));
+
+        private static bool FixedTimeEquals(string suppliedSecret, string configuredSecret) =>
+            CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(suppliedSecret), Encoding.UTF8.GetBytes(configuredSecret));
     }
 
-    internal sealed record AuthorizationCodeGrant(string UserId, string ClientId, string RedirectUri, string CodeChallenge);
+    internal sealed record AuthorizationCodeGrant(string UserId, string ClientId, string RedirectUri, string CodeChallenge, string Scopes);
 
     public class TokenRequestForm
     {

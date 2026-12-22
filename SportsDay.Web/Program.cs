@@ -9,6 +9,7 @@ using SportsDay.Lib.Data;
 using SportsDay.Lib.Extensions;
 using SportsDay.Web.Hubs;
 using SportsDay.Web.Filters;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -47,6 +48,32 @@ builder.Services.AddSignalR();
 
 // Add memory caching for dashboard and other services
 builder.Services.AddMemoryCache();
+builder.Services.AddRateLimiter(options =>
+{
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+    {
+        var path = context.Request.Path;
+        var isSensitivePath = path.StartsWithSegments("/connect") ||
+                              path.StartsWithSegments("/mcp") ||
+                              path.StartsWithSegments("/Account/Login");
+        var key = isSensitivePath ? $"{path}:{context.Connection.RemoteIpAddress}" : "general";
+        return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = isSensitivePath ? 30 : 1_000,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+            AutoReplenishment = true
+        });
+    });
+    options.OnRejected = (context, _) =>
+    {
+        context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>()
+            .CreateLogger("RateLimiting")
+            .LogWarning("Rate limit exceeded for {Path} from {RemoteIpAddress}", context.HttpContext.Request.Path, context.HttpContext.Connection.RemoteIpAddress);
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        return ValueTask.CompletedTask;
+    };
+});
 
 // Add HttpContextAccessor and MCP User Context
 builder.Services.AddHttpContextAccessor();
@@ -116,7 +143,7 @@ if (jwtSecret.Length < 32)
     throw new InvalidOperationException("Jwt:Secret must contain at least 32 characters.");
 }
 
-builder.Services.AddAuthentication(options =>
+var authenticationBuilder = builder.Services.AddAuthentication(options =>
     {
         options.DefaultAuthenticateScheme = IdentityConstants.ApplicationScheme;
         options.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
@@ -186,19 +213,29 @@ builder.Services.AddAuthentication(options =>
             }
         };
 
-    })
-    .AddGoogle(options =>
-    {
-        var googleAuthSection = builder.Configuration.GetSection("Authentication:Google");
-        options.ClientId = googleAuthSection["ClientId"] ?? string.Empty;
-        options.ClientSecret = googleAuthSection["ClientSecret"] ?? string.Empty;
-    })
-    .AddMicrosoftAccount(options =>
-    {
-        var microsoftAuthSection = builder.Configuration.GetSection("Authentication:Microsoft");
-        options.ClientId = microsoftAuthSection["ClientId"] ?? string.Empty;
-        options.ClientSecret = microsoftAuthSection["ClientSecret"] ?? string.Empty;
     });
+
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+{
+    authenticationBuilder.AddGoogle(options =>
+    {
+        options.ClientId = googleClientId;
+        options.ClientSecret = googleClientSecret;
+    });
+}
+
+var microsoftClientId = builder.Configuration["Authentication:Microsoft:ClientId"];
+var microsoftClientSecret = builder.Configuration["Authentication:Microsoft:ClientSecret"];
+if (!string.IsNullOrWhiteSpace(microsoftClientId) && !string.IsNullOrWhiteSpace(microsoftClientSecret))
+{
+    authenticationBuilder.AddMicrosoftAccount(options =>
+    {
+        options.ClientId = microsoftClientId;
+        options.ClientSecret = microsoftClientSecret;
+    });
+}
 
 builder.Services.AddAuthorization(options =>
 {
@@ -210,6 +247,9 @@ builder.Services.AddAuthorization(options =>
         policy.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme, IdentityConstants.ApplicationScheme);
         policy.RequireAuthenticatedUser();
         policy.RequireRole("Administrator", "Judge", "Scorekeeper", "HouseLeader");
+        policy.RequireAssertion(context =>
+            context.User.Identities.Any(identity => identity.AuthenticationType == IdentityConstants.ApplicationScheme) ||
+            context.User.FindAll("scope").Any(claim => claim.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries).Contains("mcp", StringComparer.Ordinal)));
     });
 });
 
@@ -238,6 +278,7 @@ app.UseSwaggerUI(c =>
 
 app.UseRouting();
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

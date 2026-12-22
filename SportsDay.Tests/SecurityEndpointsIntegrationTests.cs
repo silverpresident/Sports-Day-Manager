@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -44,6 +45,28 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
         var response = await _client.PostAsync("/SportsHub/negotiate?negotiateVersion=1", null);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task AdminSportsHub_RejectsAnonymousPublishConnection()
+    {
+        var response = await _client.PostAsync("/SportsHub/admin/negotiate?negotiateVersion=1", null);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task TokenEndpoint_RejectsRemovedPasswordGrant()
+    {
+        var response = await _client.PostAsync("/connect/token", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["grant_type"] = "password",
+            ["username"] = "user@example.com",
+            ["password"] = "not-used"
+        }));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("unsupported_grant_type", await response.Content.ReadAsStringAsync());
     }
 
     public sealed class TestApplicationFactory : WebApplicationFactory<Program>
