@@ -123,6 +123,59 @@ builder.Services.AddAuthentication(options =>
             ValidAudience = jwtAudience,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
         };
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = context =>
+            {
+                var logger = context.HttpContext.RequestServices
+                .GetRequiredService<ILoggerFactory>()
+                .CreateLogger("JWT");
+                logger.LogInformation("JWT token validated for user: {0}", context.Principal.Identity.Name);
+                return Task.CompletedTask;
+            },
+            OnChallenge = context =>
+            {
+
+                var logger = context.HttpContext.RequestServices
+                    .GetRequiredService<ILoggerFactory>()
+                    .CreateLogger("JWT");
+
+                logger.LogWarning("JWT authentication challenge triggered. Error: {Error}, Description: {Description}",
+                    context.Error, context.ErrorDescription);
+
+                context.HandleResponse();
+                context.Response.StatusCode = 401;
+                var metadata = $"{context.Request.Scheme}://{context.Request.Host}/.well-known/oauth-protected-resource";
+                context.Response.Headers.WWWAuthenticate = $"Bearer resource_metadata=\"{metadata}\", scope=\"mcp\"";
+                return Task.CompletedTask;
+            },
+            OnAuthenticationFailed = (context) =>
+            {
+                var logger = context.HttpContext.RequestServices
+                .GetRequiredService<ILoggerFactory>()
+                .CreateLogger("JWT");
+
+                logger.LogError(context.Exception, "JWT authentication failed");
+
+                // Optional: return extra info in development
+                /*
+                TODO: get this Environment from services?? 
+                if (builder.Environment.IsDevelopment())
+                {
+                    context.Response.StatusCode = 401;
+                    context.Response.ContentType = "application/json";
+                    return context.Response.WriteAsync(new
+                    {
+                        error = "Authentication failed",
+                        details = context.Exception.Message
+                    }.ToString()!);
+                }*/
+
+                context.Response.StatusCode = 401;
+                return Task.CompletedTask;
+            }
+        };
+
     })
     .AddGoogle(options =>
     {

@@ -15,6 +15,7 @@ The MCP implementation exposes domain-specific tools for tournaments, events, pa
 - Added Swagger UI and MCP unit tests in `SportsDay.Tests/McpToolsTests.cs`.
 - Added startup database migration before `DbInitializer.Initialize`.
 - Updated README and MCP documentation to describe the authenticated endpoint and configuration requirements.
+- Added `Jwt` placeholder settings (`Secret`, `Issuer`, `Audience`, and `ExpiryMinutes`) to `SportsDay.Web/appsettings.Example.json`.
 - Verified `dotnet build SportsDay.sln --no-restore` succeeds with 0 errors on December 22, 2026. Existing dependency-vulnerability, redundant-package, and nullable-reference warnings remain.
 
 ## Earlier Work (December 2025)
