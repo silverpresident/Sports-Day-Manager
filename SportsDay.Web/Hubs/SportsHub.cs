@@ -4,6 +4,14 @@ namespace SportsDay.Web.Hubs;
 
 public class SportsHub : Hub
 {
+}
+
+/// <summary>
+/// Privileged hub for staff-initiated broadcast commands. Public clients subscribe only to <see cref="SportsHub"/>.
+/// </summary>
+[Microsoft.AspNetCore.Authorization.Authorize(Policy = "McpAccess")]
+public class AdminSportsHub : Hub
+{
     public async Task SendEventUpdate(string eventName, string status)
     {
         await Clients.All.SendAsync("ReceiveEventUpdate", eventName, status);

@@ -1,12 +1,14 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace SportsDay.Web.Controllers
 {
@@ -18,56 +20,110 @@ namespace SportsDay.Web.Controllers
         private readonly SignInManager<IdentityUser> _signInManager;
         private readonly IConfiguration _configuration;
         private readonly ILogger<OAuthController> _logger;
+        private readonly IMemoryCache _cache;
 
         public OAuthController(
             UserManager<IdentityUser> userManager,
             SignInManager<IdentityUser> signInManager,
             IConfiguration configuration,
-            ILogger<OAuthController> logger)
+            ILogger<OAuthController> logger,
+            IMemoryCache cache)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _configuration = configuration;
             _logger = logger;
+            _cache = cache;
+        }
+
+        /// <summary>
+        /// OAuth 2.0 authorization endpoint for authorization-code clients using PKCE.
+        /// </summary>
+        [HttpGet("authorize")]
+        [Authorize]
+        public async Task<IActionResult> Authorize(
+            string response_type,
+            string client_id,
+            string redirect_uri,
+            string code_challenge,
+            string code_challenge_method,
+            string? state = null)
+        {
+            if (!string.Equals(response_type, "code", StringComparison.Ordinal) ||
+                !string.Equals(code_challenge_method, "S256", StringComparison.Ordinal) ||
+                string.IsNullOrWhiteSpace(code_challenge) ||
+                !IsAuthorizationClientValid(client_id, redirect_uri))
+            {
+                return BadRequest(new { error = "invalid_request", error_description = "Invalid authorization-code request." });
+            }
+
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Challenge();
+            }
+
+            var code = CreateRandomToken();
+            _cache.Set(GetAuthorizationCodeCacheKey(code), new AuthorizationCodeGrant(userId, client_id, redirect_uri, code_challenge), TimeSpan.FromMinutes(5));
+            _logger.LogInformation("Authorization code issued for client {ClientId} and user {UserId}", client_id, userId);
+
+            var separator = redirect_uri.Contains('?') ? "&" : "?";
+            var location = $"{redirect_uri}{separator}code={Uri.EscapeDataString(code)}";
+            if (!string.IsNullOrEmpty(state))
+            {
+                location += $"&state={Uri.EscapeDataString(state)}";
+            }
+
+            return Redirect(location);
         }
 
         /// <summary>
         /// OAuth 2.0 Token Endpoint
-        /// Supports grant_type=password and grant_type=client_credentials
+        /// Supports grant_type=authorization_code with PKCE and grant_type=client_credentials.
         /// </summary>
         [HttpPost("token")]
-        [Consumes("application/x-www-form-urlencoded", "application/json")]
+        [AllowAnonymous]
+        [Consumes("application/x-www-form-urlencoded")]
         public async Task<IActionResult> Token([FromForm] TokenRequestForm? formModel)
         {
             try
             {
-                string? grantType = formModel?.grant_type ?? Request.Form["grant_type"].FirstOrDefault();
-                string? username = formModel?.username ?? Request.Form["username"].FirstOrDefault();
-                string? password = formModel?.password ?? Request.Form["password"].FirstOrDefault();
-                string? clientId = formModel?.client_id ?? Request.Form["client_id"].FirstOrDefault();
-                string? clientSecret = formModel?.client_secret ?? Request.Form["client_secret"].FirstOrDefault();
+                string? grantType = formModel?.grant_type;
+                string? clientId = formModel?.client_id;
+                string? clientSecret = formModel?.client_secret;
 
                 _logger.LogInformation("OAuth token requested with grant_type: {GrantType}", grantType);
 
-                if (grantType == "password")
+                if (grantType == "authorization_code")
                 {
-                    if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
+                    if (string.IsNullOrWhiteSpace(formModel?.code) ||
+                        string.IsNullOrWhiteSpace(formModel.code_verifier) ||
+                        !IsAuthorizationClientValid(clientId, formModel.redirect_uri))
                     {
-                        return BadRequest(new { error = "invalid_request", error_description = "username and password are required" });
+                        return BadRequest(new { error = "invalid_request", error_description = "Invalid authorization-code request." });
                     }
 
-                    var user = await _userManager.FindByEmailAsync(username) ?? await _userManager.FindByNameAsync(username);
+                    var cacheKey = GetAuthorizationCodeCacheKey(formModel.code);
+                    if (!_cache.TryGetValue(cacheKey, out AuthorizationCodeGrant? grant))
+                    {
+                        return BadRequest(new { error = "invalid_grant", error_description = "Authorization code is invalid or expired." });
+                    }
+                    _cache.Remove(cacheKey);
+
+                    if (!string.Equals(grant.ClientId, clientId, StringComparison.Ordinal) ||
+                        !string.Equals(grant.RedirectUri, formModel.redirect_uri, StringComparison.Ordinal) ||
+                        !CryptographicOperations.FixedTimeEquals(
+                            Encoding.ASCII.GetBytes(grant.CodeChallenge),
+                            Encoding.ASCII.GetBytes(CreateCodeChallenge(formModel.code_verifier))))
+                    {
+                        return BadRequest(new { error = "invalid_grant", error_description = "Authorization code validation failed." });
+                    }
+
+                    var user = await _userManager.FindByIdAsync(grant.UserId);
                     if (user == null)
                     {
-                        return BadRequest(new { error = "invalid_grant", error_description = "Invalid credentials" });
+                        return BadRequest(new { error = "invalid_grant", error_description = "Authorization-code user no longer exists." });
                     }
-
-                    var result = await _signInManager.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
-                    if (!result.Succeeded)
-                    {
-                        return BadRequest(new { error = "invalid_grant", error_description = "Invalid credentials" });
-                    }
-
                     var tokenResponse = await GenerateJwtTokenAsync(user);
                     return Ok(tokenResponse);
                 }
@@ -199,15 +255,36 @@ namespace SportsDay.Web.Controllers
                 roles = roles
             };
         }
+
+        private bool IsAuthorizationClientValid(string? clientId, string? redirectUri)
+        {
+            var configuredClientId = _configuration["OAuth:AuthorizationCode:ClientId"];
+            var redirectUris = _configuration.GetSection("OAuth:AuthorizationCode:RedirectUris").Get<string[]>() ?? [];
+            return !string.IsNullOrWhiteSpace(configuredClientId) &&
+                   string.Equals(clientId, configuredClientId, StringComparison.Ordinal) &&
+                   !string.IsNullOrWhiteSpace(redirectUri) &&
+                   redirectUris.Contains(redirectUri, StringComparer.Ordinal);
+        }
+
+        private static string GetAuthorizationCodeCacheKey(string code) => $"oauth:authorization-code:{code}";
+
+        private static string CreateRandomToken() => Base64UrlEncode(RandomNumberGenerator.GetBytes(32));
+
+        private static string CreateCodeChallenge(string verifier) => Base64UrlEncode(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
+
+        private static string Base64UrlEncode(byte[] bytes) => Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
     }
+
+    internal sealed record AuthorizationCodeGrant(string UserId, string ClientId, string RedirectUri, string CodeChallenge);
 
     public class TokenRequestForm
     {
         public string? grant_type { get; set; }
-        public string? username { get; set; }
-        public string? password { get; set; }
         public string? client_id { get; set; }
         public string? client_secret { get; set; }
+        public string? code { get; set; }
+        public string? redirect_uri { get; set; }
+        public string? code_verifier { get; set; }
     }
 
     public class TokenResponseModel

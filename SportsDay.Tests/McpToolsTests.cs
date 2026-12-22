@@ -42,7 +42,7 @@ namespace SportsDay.Tests
         {
             return new McpAuthorizationService(
                 userContext,
-                new Mock<IHouseLeaderService>().Object,
+                new Mock<IHouseAuthorizationService>().Object,
                 NullLogger<McpAuthorizationService>.Instance);
         }
 

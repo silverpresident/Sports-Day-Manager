@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using SportsDay.Lib.Services.Interfaces;
 using SportsDay.Lib.ViewModels;
 
 namespace SportsDay.Web.Controllers
 {
-    public class HouseController : Controller
+[AllowAnonymous]
+public class HouseController : Controller
     {
         private readonly ITournamentService _tournamentService;
         private readonly IHouseService _houseService;

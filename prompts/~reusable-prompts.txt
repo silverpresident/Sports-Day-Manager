@@ -1,5 +1,8 @@
 Update the docs and README
 Update the memory bank
-
+Check the implementation of the MCP.
+Check the authentication and authorization flows
 
 Build the project and fix any errors
+
+Update vulnerable packages reported by dotnet test, then rerun the security scan and test suite.

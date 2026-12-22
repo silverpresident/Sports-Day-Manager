@@ -8,7 +8,7 @@ namespace SportsDay.Web.McpTools;
 public class McpAuthorizationService
 {
     private readonly McpUserContext _userContext;
-    private readonly IHouseLeaderService _houseLeaderService;
+    private readonly IHouseAuthorizationService _houseAuthorizationService;
     private readonly ILogger<McpAuthorizationService> _logger;
 
     /// <summary>
@@ -16,11 +16,11 @@ public class McpAuthorizationService
     /// </summary>
     public McpAuthorizationService(
         McpUserContext userContext,
-        IHouseLeaderService houseLeaderService,
+        IHouseAuthorizationService houseAuthorizationService,
         ILogger<McpAuthorizationService> logger)
     {
         _userContext = userContext;
-        _houseLeaderService = houseLeaderService;
+        _houseAuthorizationService = houseAuthorizationService;
         _logger = logger;
     }
 
@@ -50,14 +50,16 @@ public class McpAuthorizationService
             return;
         }
 
-        if (!string.IsNullOrEmpty(_userContext.UserId) &&
-            await _houseLeaderService.IsUserHouseLeaderForHouseAsync(_userContext.UserId, houseId))
+        try
         {
+            await _houseAuthorizationService.EnsureCanManageHouseAsync(_userContext.UserId, false, houseId);
             _logger.LogInformation("MCP operation {Operation} authorized for house leader {UserId} on house {HouseId}", operation, _userContext.UserId, houseId);
             return;
         }
-
-        _logger.LogWarning("MCP operation {Operation} denied for user {UserId} on house {HouseId}", operation, _userContext.UserId, houseId);
-        throw new UnauthorizedAccessException("You are not authorized to manage this house.");
+        catch (UnauthorizedAccessException)
+        {
+            _logger.LogWarning("MCP operation {Operation} denied for user {UserId} on house {HouseId}", operation, _userContext.UserId, houseId);
+            throw;
+        }
     }
 }

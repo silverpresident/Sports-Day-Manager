@@ -58,6 +58,7 @@ builder.Services.AddSportsDayServices();
 
 // Add McpServer & Tools
 builder.Services.AddMcpServer()
+    .WithHttpTransport()
     .WithTools<SportsDay.Web.McpTools.TournamentMcpTools>()
     .WithTools<SportsDay.Web.McpTools.EventMcpTools>()
     .WithTools<SportsDay.Web.McpTools.ParticipantMcpTools>()
@@ -201,6 +202,9 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization(options =>
 {
+    options.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
     options.AddPolicy("McpAccess", policy =>
     {
         policy.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme, IdentityConstants.ApplicationScheme);
@@ -252,7 +256,8 @@ app.MapMcp("/mcp")
    .RequireAuthorization("McpAccess");
 
 // Map SignalR hub
-app.MapHub<SportsHub>("/SportsHub").RequireAuthorization("McpAccess");
+app.MapHub<SportsHub>("/SportsHub").AllowAnonymous();
+app.MapHub<AdminSportsHub>("/SportsHub/admin").RequireAuthorization("McpAccess");
 
 // Initialize the database
 using (var scope = app.Services.CreateScope())
@@ -272,3 +277,7 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.Run();
+
+public partial class Program
+{
+}

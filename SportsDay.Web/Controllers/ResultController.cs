@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
 using SportsDay.Lib.Enums;
 using SportsDay.Lib.Services.Interfaces;
@@ -9,6 +10,7 @@ namespace SportsDay.Web.Controllers;
 /// Controller for displaying event results.
 /// Results represent participant placements and scores in events.
 /// </summary>
+[AllowAnonymous]
 public class ResultController : Controller
 {
     private readonly IResultService _resultService;

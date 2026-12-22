@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
@@ -8,6 +9,7 @@ using SportsDay.Web.Models;
 
 namespace SportsDay.Web.Controllers;
 
+[AllowAnonymous]
 public class DashboardController : Controller
 {
     private readonly ILogger<DashboardController> _logger;

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
 using SportsDay.Lib.Enums;
 using SportsDay.Lib.Services.Interfaces;
@@ -11,6 +12,7 @@ namespace SportsDay.Web.Controllers;
 /// 1. Existing records stored in Events (historical records)
 /// 2. New records from Results where IsNewRecord = true
 /// </summary>
+[AllowAnonymous]
 public class RecordController : Controller
 {
     private readonly IRecordService _recordService;

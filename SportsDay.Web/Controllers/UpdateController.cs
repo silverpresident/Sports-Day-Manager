@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using SportsDay.Lib.Data;
 using SportsDay.Lib.Models;
@@ -6,6 +7,7 @@ using SportsDay.Lib.Services.Interfaces;
 
 namespace SportsDay.Web.Controllers;
 
+[AllowAnonymous]
 public class UpdateController : Controller
 {
     private readonly ILogger<UpdateController> _logger;

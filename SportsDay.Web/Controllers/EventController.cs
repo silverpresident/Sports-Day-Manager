@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
 
 namespace SportsDay.Web.Controllers
 {
-    public class EventController : Controller
+[AllowAnonymous]
+public class EventController : Controller
     {
         private readonly IEventService _eventService;
         private readonly ITournamentService _tournamentService;

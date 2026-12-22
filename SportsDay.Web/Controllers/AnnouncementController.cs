@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SportsDay.Lib.Data;
@@ -7,6 +8,7 @@ using SportsDay.Lib.Services.Interfaces;
 
 namespace SportsDay.Web.Controllers;
 
+[AllowAnonymous]
 public class AnnouncementController : Controller
 {
     private readonly SportsDayDbContext _context;
