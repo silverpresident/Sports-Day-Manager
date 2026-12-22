@@ -51,6 +51,7 @@ builder.Services.AddMemoryCache();
 // Add HttpContextAccessor and MCP User Context
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<SportsDay.Web.McpTools.McpUserContext>();
+builder.Services.AddScoped<SportsDay.Web.McpTools.McpAuthorizationService>();
 
 // Add custom services
 builder.Services.AddSportsDayServices();
@@ -102,9 +103,17 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 // Configure JWT authentication and OAuth
-var jwtSecret = builder.Configuration["Jwt:Secret"] ?? "SportsDaySecretKey_SuperSecret_1234567890!";
-var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "SportsDayServer";
-var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "SportsDayMcpClient";
+var jwtSecret = builder.Configuration["Jwt:Secret"]
+    ?? throw new InvalidOperationException("Jwt:Secret must be configured.");
+var jwtIssuer = builder.Configuration["Jwt:Issuer"]
+    ?? throw new InvalidOperationException("Jwt:Issuer must be configured.");
+var jwtAudience = builder.Configuration["Jwt:Audience"]
+    ?? throw new InvalidOperationException("Jwt:Audience must be configured.");
+
+if (jwtSecret.Length < 32)
+{
+    throw new InvalidOperationException("Jwt:Secret must contain at least 32 characters.");
+}
 
 builder.Services.AddAuthentication(options =>
     {
@@ -182,7 +191,23 @@ builder.Services.AddAuthentication(options =>
         var googleAuthSection = builder.Configuration.GetSection("Authentication:Google");
         options.ClientId = googleAuthSection["ClientId"] ?? string.Empty;
         options.ClientSecret = googleAuthSection["ClientSecret"] ?? string.Empty;
+    })
+    .AddMicrosoftAccount(options =>
+    {
+        var microsoftAuthSection = builder.Configuration.GetSection("Authentication:Microsoft");
+        options.ClientId = microsoftAuthSection["ClientId"] ?? string.Empty;
+        options.ClientSecret = microsoftAuthSection["ClientSecret"] ?? string.Empty;
     });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("McpAccess", policy =>
+    {
+        policy.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme, IdentityConstants.ApplicationScheme);
+        policy.RequireAuthenticatedUser();
+        policy.RequireRole("Administrator", "Judge", "Scorekeeper", "HouseLeader");
+    });
+});
 
 var app = builder.Build();
 
@@ -224,13 +249,10 @@ app.MapRazorPages();
 
 // Map MCP Endpoint secured with JWT / Identity authentication
 app.MapMcp("/mcp")
-   .RequireAuthorization(new Microsoft.AspNetCore.Authorization.AuthorizeAttribute
-   {
-       AuthenticationSchemes = $"{JwtBearerDefaults.AuthenticationScheme},{IdentityConstants.ApplicationScheme}"
-   });
+   .RequireAuthorization("McpAccess");
 
 // Map SignalR hub
-app.MapHub<SportsHub>("/SportsHub");
+app.MapHub<SportsHub>("/SportsHub").RequireAuthorization("McpAccess");
 
 // Initialize the database
 using (var scope = app.Services.CreateScope())

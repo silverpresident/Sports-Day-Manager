@@ -10,12 +10,20 @@ namespace SportsDay.Web.McpTools
     public class EventMcpTools
     {
         private readonly IEventService _eventService;
+        private readonly IParticipantService _participantService;
         private readonly McpUserContext _userContext;
+        private readonly McpAuthorizationService _authorizationService;
 
-        public EventMcpTools(IEventService eventService, McpUserContext userContext)
+        public EventMcpTools(
+            IEventService eventService,
+            IParticipantService participantService,
+            McpUserContext userContext,
+            McpAuthorizationService authorizationService)
         {
             _eventService = eventService;
+            _participantService = participantService;
             _userContext = userContext;
+            _authorizationService = authorizationService;
         }
 
         [McpServerTool(Name = "list_active_tournament_events")]
@@ -46,10 +54,7 @@ namespace SportsDay.Web.McpTools
             decimal? record = null,
             string? recordHolder = null)
         {
-            if (!_userContext.IsAdmin)
-            {
-                throw new UnauthorizedAccessException("Only Administrators can create events.");
-            }
+            _authorizationService.RequireAdministrator("create_event");
 
             var evt = new Event
             {
@@ -82,6 +87,16 @@ namespace SportsDay.Web.McpTools
         [Description("Registers/assigns a participant to an event. Actions taken on behalf of authenticated user.")]
         public async Task<Result> AddParticipantToEventAsync(Guid eventId, Guid participantId)
         {
+            var participant = await _participantService.GetByIdAsync(participantId)
+                ?? throw new KeyNotFoundException("Participant not found.");
+            var evt = await _eventService.GetByIdAsync(eventId)
+                ?? throw new KeyNotFoundException("Event not found.");
+            if (evt.TournamentId != participant.TournamentId)
+            {
+                throw new InvalidOperationException("The participant and event must belong to the same tournament.");
+            }
+
+            await _authorizationService.RequireHouseManagementAsync(participant.HouseId, "add_participant_to_event");
             return await _eventService.AddParticipantToEventAsync(eventId, participantId, _userContext.UserName);
         }
 
@@ -89,6 +104,16 @@ namespace SportsDay.Web.McpTools
         [Description("Removes a participant from an event.")]
         public async Task<string> RemoveParticipantFromEventAsync(Guid eventId, Guid participantId)
         {
+            var participant = await _participantService.GetByIdAsync(participantId)
+                ?? throw new KeyNotFoundException("Participant not found.");
+            var evt = await _eventService.GetByIdAsync(eventId)
+                ?? throw new KeyNotFoundException("Event not found.");
+            if (evt.TournamentId != participant.TournamentId)
+            {
+                throw new InvalidOperationException("The participant and event must belong to the same tournament.");
+            }
+
+            await _authorizationService.RequireHouseManagementAsync(participant.HouseId, "remove_participant_from_event");
             await _eventService.RemoveParticipantFromEventAsync(eventId, participantId);
             return $"Participant {participantId} removed from event {eventId}.";
         }

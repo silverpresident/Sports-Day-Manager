@@ -7,7 +7,7 @@ namespace SportsDay.Web.Areas.Admin.Controllers;
 
 [Area("Admin")]
 //[Authorize(Roles = "Administrator")]
-public class DashboardController : Controller
+public class DashboardController : AdminBaseController
 {
     private readonly IDashboardService _dashboardService;
     private readonly ILogger<DashboardController> _logger;

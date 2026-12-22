@@ -14,7 +14,7 @@ namespace SportsDay.Web.Areas.Admin.Controllers;
 
 [Area("Admin")]
 //[Authorize(Roles = "Administrator")]
-public class ResultsController : Controller
+public class ResultsController : AdminBaseController
 {
     private readonly SportsDayDbContext _context;
     private readonly ITournamentService _tournamentService;

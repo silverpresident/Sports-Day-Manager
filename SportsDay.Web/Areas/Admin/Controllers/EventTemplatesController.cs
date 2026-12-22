@@ -16,7 +16,7 @@ namespace SportsDay.Web.Areas.Admin.Controllers;
 /// </summary>
 [Area("Admin")]
 //[Authorize(Roles = "Administrator")]
-public class EventTemplatesController : Controller
+public class EventTemplatesController : AdminBaseController
 {
     private readonly IEventTemplateService _eventTemplateService;
     private readonly ITournamentService _tournamentService;

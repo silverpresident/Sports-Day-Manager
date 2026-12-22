@@ -10,17 +10,23 @@ namespace SportsDay.Web.McpTools
     {
         private readonly IDashboardService _dashboardService;
         private readonly McpUserContext _userContext;
+        private readonly McpAuthorizationService _authorizationService;
 
-        public DashboardMcpTools(IDashboardService dashboardService, McpUserContext userContext)
+        public DashboardMcpTools(
+            IDashboardService dashboardService,
+            McpUserContext userContext,
+            McpAuthorizationService authorizationService)
         {
             _dashboardService = dashboardService;
             _userContext = userContext;
+            _authorizationService = authorizationService;
         }
 
         [McpServerTool(Name = "get_admin_dashboard_summary")]
         [Description("Gets admin dashboard summary including tournament status and key metrics.")]
         public async Task<AdminDashboardViewModel> GetAdminDashboardSummaryAsync()
         {
+            _authorizationService.RequireAdministrator("get_admin_dashboard_summary");
             return await _dashboardService.GetAdminDashboardAsync();
         }
 

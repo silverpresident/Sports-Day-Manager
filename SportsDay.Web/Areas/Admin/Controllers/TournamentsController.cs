@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 namespace SportsDay.Web.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    public class TournamentsController : Controller
+    public class TournamentsController : AdminBaseController
     {
         private readonly ITournamentService _tournamentService;
         private readonly SportsDayDbContext _context;

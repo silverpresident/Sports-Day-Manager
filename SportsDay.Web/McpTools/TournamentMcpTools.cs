@@ -10,11 +10,16 @@ namespace SportsDay.Web.McpTools
     {
         private readonly ITournamentService _tournamentService;
         private readonly McpUserContext _userContext;
+        private readonly McpAuthorizationService _authorizationService;
 
-        public TournamentMcpTools(ITournamentService tournamentService, McpUserContext userContext)
+        public TournamentMcpTools(
+            ITournamentService tournamentService,
+            McpUserContext userContext,
+            McpAuthorizationService authorizationService)
         {
             _tournamentService = tournamentService;
             _userContext = userContext;
+            _authorizationService = authorizationService;
         }
 
         [McpServerTool(Name = "get_active_tournament")]
@@ -42,10 +47,7 @@ namespace SportsDay.Web.McpTools
         [Description("Creates a new tournament. Requires Administrator role.")]
         public async Task<Tournament> CreateTournamentAsync(string name, DateTime tournamentDate, DateTime? ageDate = null)
         {
-            if (!_userContext.IsAdmin)
-            {
-                throw new UnauthorizedAccessException("Only Administrators can create tournaments.");
-            }
+            _authorizationService.RequireAdministrator("create_tournament");
 
             var tournament = new Tournament
             {
@@ -66,10 +68,7 @@ namespace SportsDay.Web.McpTools
         [Description("Sets the specified tournament as active. Requires Administrator role.")]
         public async Task<string> SetActiveTournamentAsync(Guid id)
         {
-            if (!_userContext.IsAdmin)
-            {
-                throw new UnauthorizedAccessException("Only Administrators can set the active tournament.");
-            }
+            _authorizationService.RequireAdministrator("set_active_tournament");
 
             await _tournamentService.SetActiveTournamentAsync(id);
             return $"Tournament {id} is now set to active.";

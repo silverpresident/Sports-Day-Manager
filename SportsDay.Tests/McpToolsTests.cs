@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using SportsDay.Lib.Enums;
 using SportsDay.Lib.Models;
@@ -37,6 +38,39 @@ namespace SportsDay.Tests
             return new McpUserContext(httpContextAccessorMock.Object, userManagerMock.Object);
         }
 
+        private McpAuthorizationService CreateAuthorizationService(McpUserContext userContext)
+        {
+            return new McpAuthorizationService(
+                userContext,
+                new Mock<IHouseLeaderService>().Object,
+                NullLogger<McpAuthorizationService>.Instance);
+        }
+
+        private McpUserContext CreateViewerUserContext()
+        {
+            var claims = new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, "viewer-123"),
+                new Claim(ClaimTypes.Name, "viewer@sportsday.com"),
+                new Claim(ClaimTypes.Role, "Viewer")
+            };
+            var httpContextAccessorMock = new Mock<IHttpContextAccessor>();
+            httpContextAccessorMock
+                .Setup(x => x.HttpContext)
+                .Returns(new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "TestAuth")) });
+
+            return new McpUserContext(httpContextAccessorMock.Object, GetMockUserManager().Object);
+        }
+
+        [Fact]
+        public void McpAuthorizationService_ViewerCannotPerformAdministratorOperation()
+        {
+            var userContext = CreateViewerUserContext();
+
+            Assert.Throws<UnauthorizedAccessException>(
+                () => CreateAuthorizationService(userContext).RequireAdministrator("create_tournament"));
+        }
+
         [Fact]
         public async Task TournamentMcpTools_GetActiveTournament_ReturnsActiveTournament()
         {
@@ -46,7 +80,7 @@ namespace SportsDay.Tests
             tournamentServiceMock.Setup(s => s.GetActiveTournamentAsync()).ReturnsAsync(expected);
 
             var userContext = CreateAdminUserContext();
-            var tools = new TournamentMcpTools(tournamentServiceMock.Object, userContext);
+            var tools = new TournamentMcpTools(tournamentServiceMock.Object, userContext, CreateAuthorizationService(userContext));
 
             // Act
             var result = await tools.GetActiveTournamentAsync();
@@ -63,7 +97,7 @@ namespace SportsDay.Tests
             // Arrange
             var tournamentServiceMock = new Mock<ITournamentService>();
             var userContext = CreateAdminUserContext();
-            var tools = new TournamentMcpTools(tournamentServiceMock.Object, userContext);
+            var tools = new TournamentMcpTools(tournamentServiceMock.Object, userContext, CreateAuthorizationService(userContext));
 
             // Act
             var tournament = await tools.CreateTournamentAsync("Annual Sports Meet", DateTime.Now);
@@ -87,7 +121,11 @@ namespace SportsDay.Tests
             eventServiceMock.Setup(s => s.GetByActiveTournamentAsync()).ReturnsAsync(events);
 
             var userContext = CreateAdminUserContext();
-            var tools = new EventMcpTools(eventServiceMock.Object, userContext);
+            var tools = new EventMcpTools(
+                eventServiceMock.Object,
+                new Mock<IParticipantService>().Object,
+                userContext,
+                CreateAuthorizationService(userContext));
 
             // Act
             var result = await tools.GetEventsInActiveTournamentAsync();
@@ -109,7 +147,10 @@ namespace SportsDay.Tests
             participantServiceMock.Setup(s => s.GetAllAsync()).ReturnsAsync(participants);
 
             var userContext = CreateAdminUserContext();
-            var tools = new ParticipantMcpTools(participantServiceMock.Object, userContext);
+            var tools = new ParticipantMcpTools(
+                participantServiceMock.Object,
+                userContext,
+                CreateAuthorizationService(userContext));
 
             // Act
             var result = await tools.ListAllParticipantsAsync();

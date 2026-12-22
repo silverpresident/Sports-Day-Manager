@@ -129,7 +129,7 @@ namespace SportsDay.Lib.Data
             var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
             // Create default roles if they don't exist
-            string[] roles = { "Administrator", "Judge", "Announcer", "HouseLeader", "Viewer" };
+            string[] roles = { "Administrator", "Judge", "Scorekeeper", "Announcer", "HouseLeader", "Viewer" };
             foreach (var role in roles)
             {
                 if (!await roleManager.RoleExistsAsync(role))

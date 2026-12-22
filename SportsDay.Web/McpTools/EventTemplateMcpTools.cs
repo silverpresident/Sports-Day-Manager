@@ -11,11 +11,16 @@ namespace SportsDay.Web.McpTools
     {
         private readonly IEventTemplateService _templateService;
         private readonly McpUserContext _userContext;
+        private readonly McpAuthorizationService _authorizationService;
 
-        public EventTemplateMcpTools(IEventTemplateService templateService, McpUserContext userContext)
+        public EventTemplateMcpTools(
+            IEventTemplateService templateService,
+            McpUserContext userContext,
+            McpAuthorizationService authorizationService)
         {
             _templateService = templateService;
             _userContext = userContext;
+            _authorizationService = authorizationService;
         }
 
         [McpServerTool(Name = "list_event_templates")]
@@ -34,10 +39,7 @@ namespace SportsDay.Web.McpTools
             string category,
             EventType type)
         {
-            if (!_userContext.IsAdmin)
-            {
-                throw new UnauthorizedAccessException("Only Administrators can create event templates.");
-            }
+            _authorizationService.RequireAdministrator("create_event_template");
 
             var template = new EventTemplate
             {
@@ -59,10 +61,7 @@ namespace SportsDay.Web.McpTools
         [Description("Imports active templates into a tournament as events. Requires Administrator role.")]
         public async Task<IEnumerable<Event>> ImportTemplatesAsync(Guid tournamentId)
         {
-            if (!_userContext.IsAdmin)
-            {
-                throw new UnauthorizedAccessException("Only Administrators can import templates.");
-            }
+            _authorizationService.RequireAdministrator("import_templates_to_tournament");
 
             return await _templateService.ImportAllToTournamentAsync(tournamentId, _userContext.UserName);
         }

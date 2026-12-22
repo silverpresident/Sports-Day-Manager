@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace SportsDay.Web.Areas.Admin.Controllers;
 
 [Area("Admin")]
-[Authorize]
+[Authorize(Roles = "Administrator")]
 public abstract class AdminBaseController : Controller
 {
 }

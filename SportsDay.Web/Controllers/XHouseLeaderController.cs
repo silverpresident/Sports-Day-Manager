@@ -9,7 +9,7 @@ using SportsDay.Lib.Services.Interfaces;
 
 namespace SportsDay.Web.Controllers;
 
-//TODO [Authorize] Role=HouseLeader
+[Authorize(Roles = "Administrator")]
 public class XHouseLeaderController : Controller
 {
     private readonly IHouseLeaderService _houseLeaderService;

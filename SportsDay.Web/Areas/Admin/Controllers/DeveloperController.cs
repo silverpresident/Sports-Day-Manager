@@ -12,7 +12,7 @@ namespace SportsDay.Web.Areas.Admin.Controllers;
 /// </summary>
 [Area("Admin")]
 //[Authorize(Roles = "Administrator")]
-public class DeveloperController : Controller
+public class DeveloperController : AdminBaseController
 {
     private readonly ITournamentService _tournamentService;
     private readonly IDeveloperService _developerService;

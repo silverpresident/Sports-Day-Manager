@@ -2,6 +2,8 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -71,16 +73,24 @@ namespace SportsDay.Web.Controllers
                 }
                 else if (grantType == "client_credentials")
                 {
-                    // Allow service/client credentials mapping to default system or configured user
-                    var configuredSecret = _configuration["Jwt:Secret"] ?? "SportsDaySecretKey_SuperSecret_1234567890!";
-                    if (string.IsNullOrEmpty(clientSecret) || clientSecret != configuredSecret)
+                    var configuredClientId = _configuration["OAuth:ClientCredentials:ClientId"];
+                    var configuredSecret = _configuration["OAuth:ClientCredentials:ClientSecret"];
+                    var configuredUserId = _configuration["OAuth:ClientCredentials:UserId"];
+                    if (string.IsNullOrWhiteSpace(configuredClientId) ||
+                        string.IsNullOrWhiteSpace(configuredSecret) ||
+                        !string.Equals(clientId, configuredClientId, StringComparison.Ordinal) ||
+                        !string.Equals(clientSecret, configuredSecret, StringComparison.Ordinal))
                     {
                         return BadRequest(new { error = "invalid_client", error_description = "Invalid client credentials" });
                     }
 
-                    var user = await _userManager.FindByEmailAsync(username ?? "admin@sportsday.com")
-                               ?? (await _userManager.GetUsersInRoleAsync("Administrator")).FirstOrDefault()
-                               ?? await _userManager.Users.FirstOrDefaultAsync();
+                    if (string.IsNullOrWhiteSpace(configuredUserId))
+                    {
+                        _logger.LogError("OAuth client credentials user identity is not configured.");
+                        return StatusCode(500, new { error = "server_error", error_description = "Service identity is not configured" });
+                    }
+
+                    var user = await _userManager.FindByIdAsync(configuredUserId);
 
                     if (user == null)
                     {
@@ -106,6 +116,7 @@ namespace SportsDay.Web.Controllers
         /// OAuth 2.0 UserInfo Endpoint
         /// </summary>
         [HttpGet("userinfo")]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
         public async Task<IActionResult> UserInfo()
         {
             if (User.Identity?.IsAuthenticated != true)
@@ -139,9 +150,12 @@ namespace SportsDay.Web.Controllers
 
         private async Task<TokenResponseModel> GenerateJwtTokenAsync(IdentityUser user)
         {
-            var jwtSecret = _configuration["Jwt:Secret"] ?? "SportsDaySecretKey_SuperSecret_1234567890!";
-            var jwtIssuer = _configuration["Jwt:Issuer"] ?? "SportsDayServer";
-            var jwtAudience = _configuration["Jwt:Audience"] ?? "SportsDayMcpClient";
+            var jwtSecret = _configuration["Jwt:Secret"]
+                ?? throw new InvalidOperationException("Jwt:Secret must be configured.");
+            var jwtIssuer = _configuration["Jwt:Issuer"]
+                ?? throw new InvalidOperationException("Jwt:Issuer must be configured.");
+            var jwtAudience = _configuration["Jwt:Audience"]
+                ?? throw new InvalidOperationException("Jwt:Audience must be configured.");
             var expiryMinutes = double.TryParse(_configuration["Jwt:ExpiryMinutes"], out var exp) ? exp : 480;
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret));

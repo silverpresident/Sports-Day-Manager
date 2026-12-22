@@ -9,7 +9,7 @@ namespace SportsDay.Web.Areas.Admin.Controllers;
 
 [Area("Admin")]
 //[Authorize(Roles = "Administrator")]
-public class HousesController : Controller
+public class HousesController : AdminBaseController
 {
     private readonly IHouseService _houseService;
     private readonly IHouseLeaderService _houseLeaderService;

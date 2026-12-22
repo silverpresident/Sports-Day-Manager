@@ -138,8 +138,15 @@ namespace SportsDay.Web.Controllers
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
-        public IActionResult ExternalLogin(string provider, string? returnUrl = null)
+        public async Task<IActionResult> ExternalLogin(string provider, string? returnUrl = null)
         {
+            var supportedProviders = await _signInManager.GetExternalAuthenticationSchemesAsync();
+            if (!supportedProviders.Any(scheme => string.Equals(scheme.Name, provider, StringComparison.Ordinal)))
+            {
+                _logger.LogWarning("External authentication requested for unsupported provider {Provider}", provider);
+                return BadRequest("Unsupported authentication provider.");
+            }
+
             // Request a redirect to the external login provider
             var redirectUrl = Url.Action(nameof(ExternalLoginCallback), "Account", new { returnUrl });
             var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
@@ -209,6 +216,13 @@ namespace SportsDay.Web.Controllers
 
                 if (user == null)
                 {
+                    if (!IsExternalRegistrationAllowed(email))
+                    {
+                        _logger.LogWarning("External registration denied for {Email}", email);
+                        TempData["ErrorMessage"] = "Your account is not approved for access.";
+                        return RedirectToAction(nameof(Login), new { ReturnUrl = returnUrl });
+                    }
+
                     // Create a new user
                     isNewUser = true;
                     user = new IdentityUser
@@ -445,6 +459,16 @@ namespace SportsDay.Web.Controllers
             {
                 return RedirectToAction("Index", "Dashboard", new { area = "HouseLeader" });
             }
+        }
+
+        private bool IsExternalRegistrationAllowed(string email)
+        {
+            var allowedEmails = _configuration.GetSection("Authentication:External:AllowedEmails").Get<string[]>() ?? [];
+            var allowedDomains = _configuration.GetSection("Authentication:External:AllowedEmailDomains").Get<string[]>() ?? [];
+            var domain = email.Split('@').LastOrDefault();
+
+            return allowedEmails.Contains(email, StringComparer.OrdinalIgnoreCase) ||
+                   (!string.IsNullOrWhiteSpace(domain) && allowedDomains.Contains(domain, StringComparer.OrdinalIgnoreCase));
         }
     }
 }

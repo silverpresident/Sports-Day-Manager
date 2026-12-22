@@ -11,11 +11,16 @@ namespace SportsDay.Web.McpTools
     {
         private readonly IParticipantService _participantService;
         private readonly McpUserContext _userContext;
+        private readonly McpAuthorizationService _authorizationService;
 
-        public ParticipantMcpTools(IParticipantService participantService, McpUserContext userContext)
+        public ParticipantMcpTools(
+            IParticipantService participantService,
+            McpUserContext userContext,
+            McpAuthorizationService authorizationService)
         {
             _participantService = participantService;
             _userContext = userContext;
+            _authorizationService = authorizationService;
         }
 
         [McpServerTool(Name = "list_all_participants")]
@@ -50,6 +55,8 @@ namespace SportsDay.Web.McpTools
             DivisionType genderGroup,
             int classGroupNumber = 1)
         {
+            await _authorizationService.RequireHouseManagementAsync(houseId, "create_participant");
+
             var participant = new Participant
             {
                 Id = Guid.NewGuid(),
@@ -71,6 +78,9 @@ namespace SportsDay.Web.McpTools
         [Description("Deletes a participant by ID.")]
         public async Task<string> DeleteParticipantAsync(Guid participantId)
         {
+            var participant = await _participantService.GetByIdAsync(participantId)
+                ?? throw new KeyNotFoundException("Participant not found.");
+            await _authorizationService.RequireHouseManagementAsync(participant.HouseId, "delete_participant");
             await _participantService.DeleteAsync(participantId);
             return $"Participant {participantId} deleted successfully.";
         }
