@@ -9,3 +9,5 @@
 - OAuth interactive clients use `/connect/authorize` plus PKCE (`S256`) and exchange a five-minute single-use code at `/connect/token`; password grant is not supported.
 - `/SportsHub` is anonymous and receive-only; staff publish commands are isolated at `/SportsHub/admin` under `McpAccess`.
 - The fallback authorization policy requires authentication. Public MVC controllers must explicitly use `[AllowAnonymous]`.
+- External OAuth providers are registered only when both credentials are configured. Sensitive authentication, MCP, and login paths have fixed-window rate limits.
+- MCP bearer tokens require the `mcp` scope and include client binding (`azp`); JWT security-stamp validation rejects tokens after a security-stamp change.

@@ -221,6 +221,7 @@ namespace SportsDay.Web.Controllers
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
             var roles = await _userManager.GetRolesAsync(user);
+            var securityStamp = await _userManager.GetSecurityStampAsync(user);
 
             var claims = new List<Claim>
             {
@@ -229,6 +230,7 @@ namespace SportsDay.Web.Controllers
                 new Claim(ClaimTypes.Email, user.Email ?? string.Empty),
                 new Claim("azp", clientId),
                 new Claim("scope", scopes),
+                new Claim("sst", securityStamp),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
 

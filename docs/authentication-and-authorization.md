@@ -8,12 +8,15 @@ Password grant is not supported. Service clients may use the separately configur
 
 `GET /connect/userinfo` requires a validated bearer token. JWT configuration is mandatory at application startup; there is no fallback signing secret.
 
+Access tokens include their authorized client (`azp`) and scopes. MCP bearer tokens require the `mcp` scope. JWT validation checks the current Identity security stamp, so password/security-stamp changes invalidate previously issued tokens.
+
 ## Required configuration
 
 Set secrets outside source control. Use user secrets for local development and Azure Key Vault or App Service settings in production.
 
 - `Jwt:Secret`, `Jwt:Issuer`, `Jwt:Audience`, and `Jwt:ExpiryMinutes`
 - `OAuth:AuthorizationCode:ClientId` and `OAuth:AuthorizationCode:RedirectUris`
+- `OAuth:AuthorizationCode:Scopes` (normally `mcp`)
 - `OAuth:ClientCredentials:ClientId`, `ClientSecret`, and `UserId` when service access is required
 - Provider credentials under `Authentication:Google` and `Authentication:Microsoft`
 - `Authentication:External:AllowedEmails` and/or `AllowedEmailDomains` to approve new external users
@@ -34,4 +37,4 @@ Public clients subscribe to receive-only updates at `/SportsHub`. They cannot in
 
 ## Operational guidance
 
-Rotate JWT and OAuth client secrets regularly. Keep client redirect URIs exact and minimal. Monitor denied MCP operations and token issuance failures. Test anonymous access, role denial, cross-house mutations, and PKCE verification whenever authorization code changes are made.
+Rotate JWT and OAuth client secrets regularly. Keep client redirect URIs exact and minimal. Sensitive paths (`/connect`, `/mcp`, and login) are rate limited and log rejected requests. Monitor denied MCP operations and token issuance failures. Test anonymous access, role denial, cross-house mutations, and PKCE verification whenever authorization code changes are made.
