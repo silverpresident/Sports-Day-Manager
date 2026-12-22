@@ -1,5 +1,5 @@
-UPdate the docs and README
-UPdate the memory bank
+Update the docs and README
+Update the memory bank
 
 
 Build the project and fix any errors

@@ -1,4 +1,4 @@
-# SportsDay MCP Server & Tools Documentation
+# SportsDay MCP Server & Tools
 
 The **SportsDay MCP Server** exposes the SportsDay tournament management system functions through the Model Context Protocol (MCP) standard.
 
@@ -7,7 +7,10 @@ The **SportsDay MCP Server** exposes the SportsDay tournament management system 
 - **MCP Endpoint**: `/mcp`
 - **OAuth 2.0 Token Endpoint**: `/connect/token`
 - **OAuth 2.0 UserInfo Endpoint**: `/connect/userinfo`
-- **Authentication Method**: OAuth 2.0 with JWT Bearer Token (`Authorization: Bearer <access_token>`).
+- **Authentication Method**: JWT Bearer token (`Authorization: Bearer <access_token>`) or an authenticated ASP.NET Core Identity session.
+- **Interactive HTTP API documentation**: `/swagger`
+
+`/mcp` requires an authenticated user. MCP tools use the request identity and role claims, so write operations are performed on behalf of that user.
 
 ---
 
@@ -21,6 +24,14 @@ Content-Type: application/x-www-form-urlencoded
 
 grant_type=password&username=admin@sportsday.com&password=YourPassword123!
 ```
+
+The token endpoint also supports `client_credentials`. Its client secret is the configured `Jwt:Secret`; production deployments must supply that secret through Key Vault or application settings, never source control. JWT validation uses `Jwt:Issuer` and `Jwt:Audience` (defaults are available for local development only). Tokens expire after `Jwt:ExpiryMinutes` (480 minutes by default).
+
+Use the returned `access_token` as a Bearer token when initializing an MCP client connection to `/mcp`.
+
+## Authorization
+
+Read tools require an authenticated connection. Tools that create, activate, import, delete, or assign resources perform role checks in their tool implementation. Administrator-only operations are explicitly marked below. House-leader operations are constrained by the authenticated user's house-leader association.
 
 ---
 

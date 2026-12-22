@@ -18,6 +18,7 @@
 - **IdentityUser**: Base user class
 - **IdentityRole**: Role-based authorization
 - **Google OAuth**: External authentication provider (configured but commented out)
+- **JWT bearer authentication**: Used by the MCP endpoint and custom token endpoint
 
 ### Real-time Communication
 - **SignalR**: Real-time bidirectional communication
@@ -69,6 +70,7 @@
 <PackageReference Include="Humanizer.Core" Version="2.14.1" />
 <PackageReference Include="Markdig" Version="0.40.0" />
 <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="10.0.1" />
+<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.11" />
 <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.1" />
 <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.1" />
 <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.1" />
@@ -76,7 +78,13 @@
 <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.1" />
 <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.1" />
 <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.1" />
+<PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.2.0" />
+<PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
 ```
+
+### Test Dependencies
+- **xUnit 2.9.3** and **Moq 4.20.72** in `SportsDay.Tests`
+- **Microsoft.NET.Test.Sdk 17.14.1** and **coverlet.collector 6.0.4**
 
 ## Infrastructure & Deployment
 
@@ -141,6 +149,7 @@
 - **appsettings.Example.json**: Template with dummy values
 - **appsettings.Development.json**: Development overrides
 - **appsettings.Production.json**: Production overrides
+- **JWT configuration**: `Jwt:Secret`, `Jwt:Issuer`, `Jwt:Audience`, and optional `Jwt:ExpiryMinutes`; configure production values with Key Vault or App Service settings.
 
 ### Connection Strings
 ```json
@@ -175,7 +184,8 @@ dotnet test
 
 ### Authentication
 - ASP.NET Core Identity with password requirements
-- Google OAuth for external authentication
+- Google OAuth is registered from `Authentication:Google`
+- `/mcp` accepts JWT bearer or Identity-cookie authentication; JWTs are issued by `POST /connect/token`
 - Email confirmation required (configurable)
 - Account lockout after failed attempts
 
@@ -193,6 +203,7 @@ RequiredUniqueChars = 1
 - **Development**: User Secrets (UserSecretsId in .csproj)
 - **Production**: Azure Key Vault
 - **Never commit**: appsettings.json with real credentials
+- **Production requirement**: do not rely on the development fallback JWT secret present in source.
 
 ## Performance Optimizations
 

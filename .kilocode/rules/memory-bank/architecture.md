@@ -4,6 +4,14 @@
 
 Sports Day Manager follows a layered architecture pattern with clear separation between business logic and presentation layers.
 
+## Current Integration Notes (December 2026)
+
+- `SportsDay.Web/Program.cs` maps MVC, Razor Pages, SignalR (`/SportsHub`), Swagger (`/swagger`), and the MCP server (`/mcp`).
+- `SportsDay.Web/McpTools/` contains eight domain-focused MCP tool classes plus `McpUserContext`. The endpoint is authorized with either JWT bearer or the Identity application scheme; individual tools enforce operational roles.
+- `SportsDay.Web/Controllers/OAuthController.cs` provides `POST /connect/token` and `GET /connect/userinfo`. The token endpoint currently implements password and client-credentials grants.
+- `SportsDay.Tests` references both Web and Lib and contains MCP tool unit tests using xUnit and Moq.
+- Startup calls `Database.MigrateAsync()` and then `DbInitializer.Initialize`, logging initialization failures through `ILogger<Program>`.
+
 ### High-Level Architecture
 
 ```

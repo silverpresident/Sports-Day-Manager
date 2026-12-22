@@ -1,7 +1,7 @@
-# MCP Server & OAuth 2.0 Integration Implementation Plan
+# MCP Server & OAuth 2.0 Integration Status
 
 ## Overview
-This plan outlines the implementation of an McpServer using standard C# Model Context Protocol libraries (`ModelContextProtocol.AspNetCore`), OAuth 2.0 / JWT token authentication, and modular MCP tools covering all system functions in the SportsDay application.
+This document records the delivered MCP server: `ModelContextProtocol.AspNetCore`, JWT/Identity authentication, and modular tools covering the implemented tournament functions.
 
 ---
 
@@ -10,7 +10,7 @@ This plan outlines the implementation of an McpServer using standard C# Model Co
 - [x] Update `AGENTS.md` to mandate MCP tools for all system functions.
 - [x] Add `ModelContextProtocol.AspNetCore` and `Microsoft.AspNetCore.Authentication.JwtBearer` NuGet packages to `SportsDay.Web.csproj`.
 - [x] Implement `OAuthController` in `SportsDay.Web/Controllers/OAuthController.cs` providing:
-  - `POST /connect/token`: OAuth 2.0 token endpoint issuing JWT tokens for Resource Owner Password Credentials / Client Credentials / Authorization Code token exchanges.
+  - `POST /connect/token`: Token endpoint issuing JWT tokens for password and client-credentials grants.
   - `GET /connect/userinfo`: Authenticated user info endpoint.
 - [x] Configure JWT Bearer Authentication and JWT options in `SportsDay.Web/Program.cs` and `appsettings.json`.
 - [x] Verify build with `dotnet build`.
@@ -19,7 +19,7 @@ This plan outlines the implementation of an McpServer using standard C# Model Co
 
 ## Sprint 2: MCP Server Endpoint & Tools Architecture
 - [x] Configure MCP Server middleware and HTTP endpoint (`/mcp`) in `SportsDay.Web/Program.cs`.
-- [x] Secure `/mcp` endpoint using JWT Bearer authentication to ensure tools act on behalf of authenticated users.
+- [x] Secure `/mcp` endpoint using JWT Bearer or Identity-cookie authentication to ensure tools act on behalf of authenticated users.
 - [x] Create `SportsDay.Web/McpTools/` directory for modular tool classes.
 - [x] Define helper base/context accessor (`McpUserContext.cs`) for extracting user identity (`ClaimsPrincipal` / User ID / Roles) within MCP tools.
 
@@ -41,7 +41,7 @@ Group related tools in separate files under `SportsDay.Web/McpTools/`:
 ---
 
 ## Sprint 4: Documentation, Verification & Pre-commit
-- [x] Create `docs/mcp-tools.md` comprehensively itemizing all MCP tool functions, parameters, descriptions, and required roles/permissions.
+- [x] Create `docs/mcp-tools.md` itemizing the MCP endpoint, authentication, tool functions, and authorization model.
 - [x] Run `dotnet test` to verify all unit & integration tests pass.
 - [x] Complete pre-commit checks.
 - [x] Submit changes.

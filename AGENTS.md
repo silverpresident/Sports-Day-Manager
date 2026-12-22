@@ -3,7 +3,7 @@
 # The format is inspired by .editorconfig.
 
 ## Project Overview
-This is a .NET 10.0 volleyball tournament management system with three main projects:
+This is a .NET 10.0 Sports Day tournament management system with three main projects:
 - **SportsDay.Lib**: Core business logic, models, services, and SignalR hubs
 - **SportsDay.Web**: ASP.NET Core MVC admin application
 
@@ -63,7 +63,6 @@ This is a .NET 10.0 volleyball tournament management system with three main proj
 - Connection strings must be stored in appsettings.json (never hardcoded)
 - Use `ApplicationDbContext` for all database operations
 - Apply `.AsNoTracking()` for read-only queries to improve performance
-- Use TSQL scripts for migrations and updates
 
 ### SignalR Real-Time Updates
 - Use `TournamentHub` for broadcasting updates
@@ -232,3 +231,4 @@ await _signalRService.SendMatchUpdateAsync(matchId, "Score updated");
 - Write knowledge to the most specific memory file possible.
 - Keep memory entries short, factual, and reusable.
 - Remove stale or duplicate memory entries.
+- At the start of each task read the appropriate memory files.

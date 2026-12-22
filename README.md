@@ -1,6 +1,6 @@
 # Sports Day Manager
 
-A comprehensive .NET 10.0 MVC web application for managing St. Jago High School's annual sports day tournament with real-time updates, event tracking, and multi-house competition management.
+A .NET 10.0 MVC web application for managing St. Jago High School's annual sports day tournament, with real-time updates, event tracking, multi-house competition management, and an authenticated MCP interface.
 
 ## Features
 
@@ -34,6 +34,7 @@ A comprehensive .NET 10.0 MVC web application for managing St. Jago High School'
 - **Role-based Access** - Administrator, Judge, Announcer, HouseLeader, Viewer roles
 - **Audit Trail** - Complete tracking of all changes with user and timestamp
 - **Responsive Design** - Mobile-friendly interface for on-field use
+- **MCP Server** - Authenticated Model Context Protocol tools for tournament operations
 
 ## Prerequisites
 
@@ -97,15 +98,16 @@ The following Azure resources are needed for production deployment:
 
 ### 4. Application Configuration
 
-1. Create appsettings.json from the example:
+1. Create `SportsDay.Web/appsettings.json` from the example:
    ```bash
-   cp appsettings.Example.json appsettings.json
+   cp SportsDay.Web/appsettings.Example.json SportsDay.Web/appsettings.json
    ```
 
 2. Update the following settings in appsettings.json:
    - SQL Server connection string
    - Azure SignalR connection string
    - Google OAuth credentials
+   - JWT settings for MCP clients (`Jwt:Secret`, `Jwt:Issuer`, and `Jwt:Audience`)
 
 ### 5. Running the Application
 
@@ -117,9 +119,15 @@ The following Azure resources are needed for production deployment:
 
 2. Access the application at `https://localhost:5001`
 
-3. Log in with the default admin credentials:
-   - Email: admin@stjago.edu
-   - Password: admin2025
+3. Sign in with an account provisioned through the `DefaultUsers` configuration or your Identity store. Do not use default credentials in a deployed environment.
+
+## MCP API
+
+The application exposes authenticated MCP tools at `/mcp`, covering tournaments, events, participants, results, houses, records, event templates, and dashboard summaries. Clients can obtain a JWT from `POST /connect/token` and send it as a Bearer token when connecting to the MCP endpoint. Swagger is available at `/swagger` for the HTTP endpoints.
+
+Configure JWT values outside source control (user secrets locally and Azure Key Vault or App Service settings in production). The MCP endpoint accepts either a JWT Bearer token or an authenticated Identity session; tool-level permissions are enforced for write operations.
+
+See [MCP tools](docs/mcp-tools.md) for the tool catalogue and authentication examples.
 
 ## Project Structure
 
@@ -208,6 +216,7 @@ Web application with public, admin, and house leader interfaces.
 - `event-templates.md` - Event template feature
 - `house-leader-area.md` - House leader portal
 - `self-registration.md` - Self-registration features
+- `mcp-tools.md` - MCP endpoint, authentication, and tool catalogue
 
 ## Default Data
 

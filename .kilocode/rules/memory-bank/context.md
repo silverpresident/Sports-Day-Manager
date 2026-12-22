@@ -2,9 +2,22 @@
 
 ## Current State
 
-The Sports Day Manager project is a fully functional .NET 10.0 MVC application with comprehensive features for managing school sports day tournaments. The system is production-ready with complete tournament management, event tracking, real-time updates via SignalR, and dedicated interfaces for administrators, house leaders, and public viewers.
+Sports Day Manager is a .NET 10.0 MVC application comprising `SportsDay.Web`, `SportsDay.Lib`, and `SportsDay.Tests`. It provides public, admin, and house-leader interfaces, SignalR updates, and an authenticated MCP endpoint at `/mcp`. The application applies EF Core migrations and database initialization at startup.
 
-## Recent Work (December 2025)
+The MCP implementation exposes domain-specific tools for tournaments, events, participants, results, houses, records, templates, and dashboards. It accepts an authenticated Identity session or a JWT obtained from `POST /connect/token`; the tool classes use `McpUserContext` to apply the caller's identity and roles. Swagger is exposed at `/swagger`.
+
+## Recent Work (December 2026)
+
+### MCP Server and API Support
+- Added `ModelContextProtocol.AspNetCore` and registered eight MCP tool classes in `Program.cs`.
+- Added JWT bearer authentication plus `/connect/token` (password and client-credentials grants) and `/connect/userinfo` endpoints.
+- Secured `/mcp` with JWT or Identity-cookie authorization and added `McpUserContext` for caller identity/role access.
+- Added Swagger UI and MCP unit tests in `SportsDay.Tests/McpToolsTests.cs`.
+- Added startup database migration before `DbInitializer.Initialize`.
+- Updated README and MCP documentation to describe the authenticated endpoint and configuration requirements.
+- Verified `dotnet build SportsDay.sln --no-restore` succeeds with 0 errors on December 22, 2026. Existing dependency-vulnerability, redundant-package, and nullable-reference warnings remain.
+
+## Earlier Work (December 2025)
 
 ### Core Infrastructure
 - Initial project structure with two projects: SportsDay.Lib and SportsDay.Web
@@ -170,20 +183,20 @@ The system can now:
 - Cleanup operations for test data
 - Tournament statistics dashboard
 
-## Known Issues
+## Known Issues and Security Follow-up
 
-1. **Authorization** - Authorization attributes commented out in controllers for development ease
-2. **Azure SignalR** - Azure SignalR integration commented out in Program.cs (using self-hosted SignalR)
-3. **Navigation Properties** - Some navigation properties in models may have incorrect relationship configurations
-4. **Database Initialization** - Uses hardcoded admin credentials (admin@stjago.edu / admin2025)
-5. **AnnouncementService** - No dedicated service layer for announcements (uses DbContext directly in controller)
+1. **JWT fallback secret** - `Program.cs` and `OAuthController` include a development fallback JWT secret. Production must explicitly configure a strong secret in Key Vault or App Service settings.
+2. **Token flow** - The custom token endpoint supports password and client-credentials grants; it is not an authorization-code implementation despite earlier planning language.
+3. **Azure SignalR** - Azure SignalR integration remains commented out; the application uses self-hosted SignalR.
+4. **AnnouncementService** - Announcements still access `DbContext` directly rather than using a dedicated service.
+5. **Authorization hardening** - Review controller authorization and anti-forgery coverage before production deployment.
 
 ## Next Steps
 
 Potential areas for enhancement:
 
 ### High Priority
-- Enable and test authentication/authorization in production
+- Configure production JWT secrets, issuer, audience, and token lifetime outside source control; test MCP clients against the deployed endpoint
 - Implement comprehensive logging with ILogger across all controllers
 - Add error handling and validation throughout the application
 - Complete Azure deployment configuration and testing
@@ -224,9 +237,8 @@ All major features are documented:
 - ✅ README.md - Comprehensive project overview
 - ✅ Memory bank files - Architecture, context, product, tech
 
-## Recent Updates (December 28, 2025)
+## Recent Documentation Update (December 2026)
 
-- Updated README.md with comprehensive feature list and documentation
-- Updated memory bank context.md with complete current state
-- All documentation reflects the current implementation
-- Project is in stable, production-ready state
+- `README.md` now includes MCP setup and links to the MCP reference.
+- `docs/mcp-tools.md` is the MCP tool catalogue and authentication reference.
+- The project brief is intentionally maintained by the developer and was reviewed, not edited.
