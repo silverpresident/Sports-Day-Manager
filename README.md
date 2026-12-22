@@ -106,8 +106,10 @@ The following Azure resources are needed for production deployment:
 2. Update the following settings in appsettings.json:
    - SQL Server connection string
    - Azure SignalR connection string
-   - Google OAuth credentials
+   - Google and Microsoft OAuth credentials
+   - External-login allowlist (`Authentication:External`)
    - JWT settings for MCP clients (`Jwt:Secret`, `Jwt:Issuer`, and `Jwt:Audience`)
+   - OAuth authorization-code client ID and exact redirect URIs
 
 ### 5. Running the Application
 
@@ -123,11 +125,11 @@ The following Azure resources are needed for production deployment:
 
 ## MCP API
 
-The application exposes authenticated MCP tools at `/mcp`, covering tournaments, events, participants, results, houses, records, event templates, and dashboard summaries. Clients can obtain a JWT from `POST /connect/token` and send it as a Bearer token when connecting to the MCP endpoint. Swagger is available at `/swagger` for the HTTP endpoints.
+The application exposes authenticated MCP tools at `/mcp`, covering tournaments, events, participants, results, houses, records, event templates, and dashboard summaries. Interactive clients use Authorization Code + PKCE at `/connect/authorize` and exchange the resulting code at `POST /connect/token`; password grant is not supported. Swagger is available at `/swagger` for the HTTP endpoints.
 
 Configure JWT values outside source control (user secrets locally and Azure Key Vault or App Service settings in production). The MCP endpoint accepts either a JWT Bearer token or an authenticated Identity session; tool-level permissions are enforced for write operations.
 
-See [MCP tools](docs/mcp-tools.md) for the tool catalogue and authentication examples.
+See [MCP tools](docs/mcp-tools.md) for the tool catalogue and [authentication and authorization](docs/authentication-and-authorization.md) for security configuration and flows.
 
 ## Project Structure
 
@@ -217,6 +219,7 @@ Web application with public, admin, and house leader interfaces.
 - `house-leader-area.md` - House leader portal
 - `self-registration.md` - Self-registration features
 - `mcp-tools.md` - MCP endpoint, authentication, and tool catalogue
+- `authentication-and-authorization.md` - Authentication flows, authorization boundaries, and production configuration
 
 ## Default Data
 

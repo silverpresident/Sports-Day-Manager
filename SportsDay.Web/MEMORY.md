@@ -4,5 +4,8 @@
 - `Program.cs` configures Identity, JWT bearer auth, Google authentication, Swagger, SignalR, MCP, migrations, and seeding.
 - MCP tools are grouped by domain in `McpTools/`; `/mcp` requires an authenticated JWT or Identity session and acts as the current user.
 - JWT configuration is mandatory at startup; production secrets and OAuth client credentials must come from secure configuration, with no signing-key fallback.
-- `/mcp` and `/SportsHub` require the `McpAccess` policy. MCP mutations enforce administrator or house-ownership authorization through `McpAuthorizationService`.
+- `/mcp` requires the `McpAccess` policy. MCP mutations enforce administrator or house-ownership authorization through `McpAuthorizationService`.
 - New external users are denied unless their email or domain is listed in `Authentication:External`; Google and Microsoft providers are configured independently.
+- OAuth interactive clients use `/connect/authorize` plus PKCE (`S256`) and exchange a five-minute single-use code at `/connect/token`; password grant is not supported.
+- `/SportsHub` is anonymous and receive-only; staff publish commands are isolated at `/SportsHub/admin` under `McpAccess`.
+- The fallback authorization policy requires authentication. Public MVC controllers must explicitly use `[AllowAnonymous]`.

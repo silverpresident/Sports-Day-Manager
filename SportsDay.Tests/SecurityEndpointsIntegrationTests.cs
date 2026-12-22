@@ -54,6 +54,10 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
             Environment.SetEnvironmentVariable("Jwt__Secret", "test-signing-key-that-is-longer-than-thirty-two-characters");
             Environment.SetEnvironmentVariable("Jwt__Issuer", "SportsDayTests");
             Environment.SetEnvironmentVariable("Jwt__Audience", "SportsDayTests");
+            Environment.SetEnvironmentVariable("Authentication__Google__ClientId", "test-google-client");
+            Environment.SetEnvironmentVariable("Authentication__Google__ClientSecret", "test-google-secret");
+            Environment.SetEnvironmentVariable("Authentication__Microsoft__ClientId", "test-microsoft-client");
+            Environment.SetEnvironmentVariable("Authentication__Microsoft__ClientSecret", "test-microsoft-secret");
         }
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
