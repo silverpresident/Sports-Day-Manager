@@ -23,10 +23,11 @@ The `EventTemplate` entity stores reusable event configurations independent of t
 | Id | GUID | Primary key |
 | Name | string (100) | Event name (e.g., "100m", "High Jump") |
 | GenderGroup | DivisionType | Boys, Girls, or Open |
-| ClassGroup | EventClass | Open, Class1, Class2, Class3, or Class4 |
+| ClassGroupNumber | int | 0 (Open) through 4 (Class 4) |
 | AgeGroup | string (10) | Age group identifier (e.g., "U14", "U16", "Open") |
 | ParticipantMaxAge | int | Maximum age for participants (0 = no limit) |
-| ParticipantLimit | int | Maximum participants per house (0 = no limit) |
+| ParticipantLimit | int | Maximum participants in the event (0 = no limit) |
+| MaxParticipantsPerHouse | int | Maximum entries from a single house (0 = no limit) |
 | Category | string (50) | "Track" or "Field" |
 | Type | EventType | Speed (lower is better) or Distance (higher is better) |
 | Record | decimal? | Current record value |
@@ -195,7 +196,7 @@ public interface IEventTemplateService
 ## Technical Notes
 
 - Templates use GUID primary keys for consistency with other entities
-- Enum values (GenderGroup, ClassGroup, Type) are stored as strings in the database
+- `GenderGroup` and `Type` are stored as strings in the database; `ClassGroupNumber` is an integer
 - The ToEvent() method on EventTemplate handles conversion to Event entity
-- SignalR notifications are sent after successful imports
-- All operations include logging via ILogger
+- The template import service creates events; it does not itself publish a SignalR notification
+- Logging coverage is inconsistent across services and controllers

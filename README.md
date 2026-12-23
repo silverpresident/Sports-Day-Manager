@@ -1,6 +1,8 @@
 # Sports Day Manager
 
-A .NET 10.0 MVC web application for managing St. Jago High School's annual sports day tournament, with real-time updates, event tracking, multi-house competition management, and an authenticated MCP interface.
+A .NET 10 MVC application for managing St. Jago High School's annual sports day tournament. The solution contains a core library, an ASP.NET Core MVC application, and automated tests.
+
+> Operational status matters: read [the project review](docs/project-review.md) before deploying or extending the application. It records confirmed security, deployment, and feature gaps found on 2026-12-23.
 
 ## Features
 
@@ -29,8 +31,8 @@ A .NET 10.0 MVC web application for managing St. Jago High School's annual sport
 - **Dashboard** - House overview with statistics and quick actions
 
 ### Technical Features
-- **Real-time Updates** - SignalR for live score and announcement broadcasts
-- **Automatic Calculations** - Point allocation, age calculation, record detection
+- **Real-time Updates** - SignalR clients receive broadcasts from the privileged staff hub
+- **Automatic Calculations** - Point allocation and record detection; age/classification handling has known gaps documented in the project review
 - **Role-based Access** - Administrator, Judge, Announcer, HouseLeader, Viewer roles
 - **Audit Trail** - Complete tracking of all changes with user and timestamp
 - **Responsive Design** - Mobile-friendly interface for on-field use
@@ -103,7 +105,7 @@ The following Azure resources are needed for production deployment:
    cp SportsDay.Web/appsettings.Example.json SportsDay.Web/appsettings.json
    ```
 
-2. Update the following settings in appsettings.json:
+2. Update the following settings in appsettings.json (the app will not start without the required JWT values):
    - SQL Server connection string
    - Azure SignalR connection string
    - Google and Microsoft OAuth credentials
@@ -221,6 +223,8 @@ Web application with public, admin, and house leader interfaces.
 - `self-registration.md` - Self-registration features
 - `mcp-tools.md` - MCP endpoint, authentication, and tool catalogue
 - `authentication-and-authorization.md` - Authentication flows, authorization boundaries, and production configuration
+- `security-operations.md` - Monitoring, credential incidents, and routine security operations
+- `project-review.md` - Confirmed implementation gaps and remediation priorities (2026-12-23)
 
 ## Default Data
 
@@ -262,10 +266,10 @@ Web application with public, admin, and house leader interfaces.
 ## Key Features Documentation
 
 ### Event Templates
-Pre-configured library of 150+ Jamaican track and field events that can be imported into tournaments. See [`docs/event-templates.md`](docs/event-templates.md) for details.
+Reusable event configurations that can be imported into tournaments. A SQL script can populate a standard template set. See [`docs/event-templates.md`](docs/event-templates.md) for details.
 
 ### Age Calculation
-Participant ages are calculated based on the tournament's AgeDate field for consistent classification. See [`docs/age-calculation.md`](docs/age-calculation.md) for details.
+Participant ages are intended to use the tournament's AgeDate. See [`docs/age-calculation.md`](docs/age-calculation.md) for the current implementation caveat.
 
 ### House Leader Portal
 Dedicated area for house leaders to manage participants and event registrations. See [`docs/house-leader-area.md`](docs/house-leader-area.md) for details.
@@ -369,7 +373,7 @@ See [`.kilocode/rules/memory-bank/architecture.md`](.kilocode/rules/memory-bank/
 
 - **.NET 10.0** - Framework
 - **ASP.NET Core MVC** - Web framework
-- **Entity Framework Core 10.0.1** - ORM
+- **Entity Framework Core 10.0.12** - ORM
 - **SQL Server** - Database
 - **SignalR** - Real-time communication
 - **Bootstrap 5** - UI framework

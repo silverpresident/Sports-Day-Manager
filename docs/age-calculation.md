@@ -2,7 +2,11 @@
 
 ## Overview
 
-Participant ages in the Sports Day Manager system are calculated based on the **Tournament's AgeDate** field, not the current date. This ensures consistent age classification throughout the tournament, regardless of when participants are registered or when the tournament actually takes place.
+Participant ages are intended to be calculated from the **Tournament's AgeDate** field, not the current date. This provides a consistent tournament cutoff date.
+
+## Current implementation caveat
+
+The Admin tournament create/edit views include `AgeDate`, but the corresponding controller POST actions currently exclude it from their `[Bind(...)]` lists. As a result, administrators cannot reliably save the selected age date through that UI. Do not rely on the age/classification workflow until that defect is corrected; it is tracked in [the project review](project-review.md).
 
 ## Tournament AgeDate Field
 
@@ -77,7 +81,7 @@ The `Add()` and `Edit()` POST actions use the active tournament's `AgeDate` for 
 ## User Interface
 
 ### Tournament Management
-Administrators can set the AgeDate when creating or editing a tournament:
+The views display an AgeDate field when creating or editing a tournament, but the current controller binding defect means the submitted value is not persisted. After the defect is fixed, administrators should set it as follows:
 
 **Create Tournament**: [`/Admin/Tournaments/Create`](../SportsDay.Web/Areas/Admin/Views/Tournaments/Create.cshtml)
 - Field: "Age Calculation Date"
@@ -114,12 +118,12 @@ sqlcmd -S (localdb)\mssqllocaldb -d SportsDay -i SQL/add-agedate-to-tournament.s
 3. **Consistent Policy**: Use the same date calculation method across all tournaments for consistency
 
 ### Participant Registration
-- Ages are automatically calculated when participants are created or updated
+- Participant service and house-leader flows calculate age when participants are created or updated
 - The calculated age is stored in the `AgeInYears` field
 - Age is recalculated on every update to ensure accuracy if date of birth is changed
 
 ### Class Group Assignment
-Participants should be assigned to class groups (Open, Class 1-4) based on their calculated age:
+Participants should be assigned to class groups (Open, Class 1-4) based on their calculated age. This automatic validation is not consistently implemented yet:
 - Class 4: Ages 12 and under
 - Class 3: Ages 14 and under
 - Class 2: Ages 16 and under

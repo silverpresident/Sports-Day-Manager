@@ -10,7 +10,7 @@ This document records the delivered MCP server: `ModelContextProtocol.AspNetCore
 - [x] Update `AGENTS.md` to mandate MCP tools for all system functions.
 - [x] Add `ModelContextProtocol.AspNetCore` and `Microsoft.AspNetCore.Authentication.JwtBearer` NuGet packages to `SportsDay.Web.csproj`.
 - [x] Implement `OAuthController` in `SportsDay.Web/Controllers/OAuthController.cs` providing:
-  - `POST /connect/token`: Token endpoint issuing JWT tokens for password and client-credentials grants.
+  - `GET /connect/authorize` and `POST /connect/token`: authorization-code flow with PKCE (`S256`) and a separately configured client-credentials flow. Password grant is not supported.
   - `GET /connect/userinfo`: Authenticated user info endpoint.
 - [x] Configure JWT Bearer Authentication and JWT options in `SportsDay.Web/Program.cs` and `appsettings.json`.
 - [x] Verify build with `dotnet build`.

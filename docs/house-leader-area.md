@@ -60,7 +60,7 @@ All House Leader area URLs are prefixed with `/HouseLeader/`:
 
 ## Authorization
 
-The House Leader area requires authentication and is restricted to users with the `HouseLeader` or `Administrator` role. The base controller applies the `[Authorize(Roles = "HouseLeader,Administrator")]` attribute.
+The House Leader area requires authentication. The base controller currently applies `[Authorize]`; the role-specific attribute is commented out. Individual actions and the `HouseLeaderHouseFilter` perform house-selection/assignment checks, but this is not equivalent to a role gate. See [the project review](project-review.md) for related authorization and null-handling follow-up.
 
 ## Controllers
 
@@ -110,7 +110,7 @@ The House Leader area uses a dedicated layout (`_HouseLeaderLayout.cshtml`) with
 
 ## Business Rules
 
-1. **One House Leader per User**: A user can only be a house leader for one house at a time
+1. **House selection**: The interface supports selecting a house, and administrators can select any house. The data model does not currently enforce a one-house-per-user database constraint.
 2. **House Restriction**: House leaders can only manage participants from their own house
 3. **Tournament Restriction**: Participants are registered for the active tournament only
 4. **Event Eligibility**: Participants can only be registered for events matching their gender and class
