@@ -30,6 +30,15 @@ namespace SportsDay.Lib.Services
 
         public async Task CreateTournamentAsync(Tournament tournament)
         {
+            if (tournament.IsActive)
+            {
+                var currentlyActive = await _context.Tournaments.FirstOrDefaultAsync(t => t.IsActive);
+                if (currentlyActive != null)
+                {
+                    currentlyActive.IsActive = false;
+                }
+            }
+
             _context.Tournaments.Add(tournament);
             await _context.SaveChangesAsync();
         }
