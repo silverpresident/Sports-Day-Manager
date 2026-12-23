@@ -76,6 +76,53 @@ namespace SportsDay.Web.McpTools
             return await _eventService.CreateAsync(evt);
         }
 
+        [McpServerTool(Name = "update_event")]
+        [Description("Updates an event without changing its tournament. Requires Administrator role.")]
+        public async Task<Event> UpdateEventAsync(
+            Guid eventId,
+            string name,
+            int eventNumber,
+            DivisionType genderGroup,
+            int classGroupNumber,
+            string category,
+            EventType type,
+            string pointSystem,
+            int participantMaxAge,
+            int participantLimit,
+            int maxParticipantsPerHouse,
+            EventStatus status,
+            bool isPublished,
+            DateTime? scheduledTime = null,
+            decimal? record = null,
+            string? recordHolder = null)
+        {
+            _authorizationService.RequireAdministrator("update_event");
+
+            var evt = await _eventService.GetByIdAsync(eventId)
+                ?? throw new KeyNotFoundException("Event not found.");
+
+            evt.Name = name;
+            evt.EventNumber = eventNumber;
+            evt.GenderGroup = genderGroup;
+            evt.ClassGroupNumber = classGroupNumber;
+            evt.AgeGroup = string.Empty;
+            evt.Category = category;
+            evt.Type = type;
+            evt.PointSystem = pointSystem;
+            evt.ParticipantMaxAge = participantMaxAge;
+            evt.ParticipantLimit = participantLimit;
+            evt.MaxParticipantsPerHouse = maxParticipantsPerHouse;
+            evt.Status = status;
+            evt.IsPublished = isPublished;
+            evt.ScheduledTime = scheduledTime;
+            evt.Record = record;
+            evt.RecordHolder = recordHolder;
+            evt.UpdatedBy = _userContext.UserName;
+
+            await _eventService.UpdateAsync(evt);
+            return evt;
+        }
+
         [McpServerTool(Name = "get_eligible_participants_for_event")]
         [Description("Gets all participants eligible to register/participate in an event.")]
         public async Task<IEnumerable<Participant>> GetEligibleParticipantsAsync(Guid eventId)

@@ -125,6 +125,7 @@ public class EventTemplateService : IEventTemplateService
         existing.AgeGroup = template.AgeGroup;
         existing.ParticipantMaxAge = template.ParticipantMaxAge;
         existing.ParticipantLimit = template.ParticipantLimit;
+        existing.MaxParticipantsPerHouse = template.MaxParticipantsPerHouse;
         existing.Category = template.Category;
         existing.Type = template.Type;
         existing.Record = template.Record;

@@ -15,3 +15,4 @@
 - Admin tournament create and edit POST actions explicitly bind `AgeDate`, which controls participant age and class-group assignment.
 - `update_participant` is available through MCP for personal details and notes; it authorizes the participant's existing house and uses `ParticipantService` to recalculate age/classification.
 - `update_tournament` is available through MCP to administrators for a tournament's name, tournament date, and age calculation date; activation remains a separate MCP operation.
+- `update_event` and `update_event_template` are administrator-only MCP tools. Event updates preserve the tournament association; template updates apply all configurable event settings.
