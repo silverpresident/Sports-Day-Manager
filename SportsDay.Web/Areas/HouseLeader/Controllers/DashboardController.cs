@@ -79,7 +79,7 @@ public class DashboardController : HouseLeaderBaseController
         var viewModel = new HouseLeaderDashboardViewModel
         {
             //HouseLeader = ,
-            House = await _houseService.GetByIdAsync(houseId)!
+            House = (await _houseService.GetByIdAsync(houseId))!
         };
 
         if (activeTournament != null)
@@ -336,8 +336,8 @@ public class DashboardController : HouseLeaderBaseController
             var houseLeader = new Lib.Models.HouseLeader
             {
                 HouseId = houseId,
-                UserId = userId,
-                CreatedBy = userId
+                UserId = userId!,
+                CreatedBy = userId!
             };
 
             await _houseLeaderService.CreateAsync(houseLeader);

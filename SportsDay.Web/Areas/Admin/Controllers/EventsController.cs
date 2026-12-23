@@ -422,7 +422,7 @@ public class EventsController : AdminBaseController
 
             foreach (var result in resultsWithPlacement)
             {
-                var placementIndex = result.Placement.Value - 1;
+                var placementIndex = result.Placement!.Value - 1;
                 result.Points = placementIndex < pointsArray.Length ? pointsArray[placementIndex] : 0;
             }
 

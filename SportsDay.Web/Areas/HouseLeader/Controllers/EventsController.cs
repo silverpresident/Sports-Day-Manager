@@ -300,7 +300,7 @@ public class EventsController : HouseLeaderBaseController
                 ParticipantId = participantId,
                 HouseId = houseLeader.HouseId,
                 TournamentId = evt.TournamentId,
-                CreatedBy = userId,
+                CreatedBy = userId!,
                 CreatedAt = DateTime.Now
             };
 

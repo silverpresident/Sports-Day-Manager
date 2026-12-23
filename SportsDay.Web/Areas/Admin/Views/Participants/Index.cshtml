@@ -40,7 +40,7 @@
                     <label for="tournamentId" class="form-label">Filter by Tournament</label>
                     <select name="tournamentId" id="tournamentId" class="form-select">
                         <option value="">All Tournaments</option>
-                        @foreach (var item in ViewBag.Tournaments as SelectList)
+                        @foreach (var item in ViewBag.Tournaments as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>()))
                         {
                             <option value="@item.Value" selected="@item.Selected">@item.Text</option>
                         }
@@ -50,7 +50,7 @@
                     <label for="houseId" class="form-label">Filter by House</label>
                     <select name="houseId" id="houseId" class="form-select">
                         <option value="">All Houses</option>
-                        @foreach (var item in ViewBag.Houses as SelectList)
+                        @foreach (var item in ViewBag.Houses as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>()))
                         {
                             <option value="@item.Value" selected="@item.Selected">@item.Text</option>
                         }

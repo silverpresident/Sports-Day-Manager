@@ -167,10 +167,18 @@ var authenticationBuilder = builder.Services.AddAuthentication(options =>
                 var logger = context.HttpContext.RequestServices
                 .GetRequiredService<ILoggerFactory>()
                 .CreateLogger("JWT");
-                logger.LogInformation("JWT token validated for user: {0}", context.Principal.Identity.Name);
+                var principal = context.Principal;
+                if (principal == null)
+                {
+                    logger.LogWarning("JWT rejected because it does not contain a principal.");
+                    context.Fail("Token principal is missing.");
+                    return;
+                }
+
+                logger.LogInformation("JWT token validated for user: {UserName}", principal.Identity?.Name);
                 var userManager = context.HttpContext.RequestServices.GetRequiredService<UserManager<IdentityUser>>();
-                var user = await userManager.GetUserAsync(context.Principal);
-                var tokenSecurityStamp = context.Principal.FindFirst("sst")?.Value;
+                var user = await userManager.GetUserAsync(principal);
+                var tokenSecurityStamp = principal.FindFirst("sst")?.Value;
                 if (user == null || string.IsNullOrEmpty(tokenSecurityStamp) ||
                     !string.Equals(tokenSecurityStamp, await userManager.GetSecurityStampAsync(user), StringComparison.Ordinal))
                 {

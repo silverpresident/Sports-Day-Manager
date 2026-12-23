@@ -151,7 +151,7 @@ public class ParticipantsController : HouseLeaderBaseController
             // Ensure participant is for the house leader's house
             viewModel.Participant.HouseId = houseLeader.HouseId;
             viewModel.Participant.TournamentId = activeTournament.Id;
-            viewModel.Participant.CreatedBy = userId;
+            viewModel.Participant.CreatedBy = userId!;
 
             // Calculate age using tournament's AgeDate
             var ageDate = activeTournament.AgeDate;

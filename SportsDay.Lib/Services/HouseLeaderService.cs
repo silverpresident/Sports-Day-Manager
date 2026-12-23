@@ -17,8 +17,13 @@ public class HouseLeaderService : IHouseLeaderService
         _logger = logger;
     }
 
-    public async Task<HouseLeader?> GetByUserIdAsync(string userId)
+    public async Task<HouseLeader?> GetByUserIdAsync(string? userId)
     {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return null;
+        }
+
         try
         {
             return await _context.HouseLeaders

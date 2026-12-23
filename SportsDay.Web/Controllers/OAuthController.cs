@@ -109,7 +109,8 @@ namespace SportsDay.Web.Controllers
                     }
                     _cache.Remove(cacheKey);
 
-                    if (!string.Equals(grant.ClientId, clientId, StringComparison.Ordinal) ||
+                    if (grant == null ||
+                        !string.Equals(grant.ClientId, clientId, StringComparison.Ordinal) ||
                         !string.Equals(grant.RedirectUri, formModel.redirect_uri, StringComparison.Ordinal) ||
                         !CryptographicOperations.FixedTimeEquals(
                             Encoding.ASCII.GetBytes(grant.CodeChallenge),
@@ -135,6 +136,7 @@ namespace SportsDay.Web.Controllers
                     if (string.IsNullOrWhiteSpace(configuredClientId) ||
                         string.IsNullOrWhiteSpace(configuredSecret) ||
                         !string.Equals(clientId, configuredClientId, StringComparison.Ordinal) ||
+                        clientSecret == null ||
                         !FixedTimeEquals(clientSecret, configuredSecret))
                     {
                         return BadRequest(new { error = "invalid_client", error_description = "Invalid client credentials" });

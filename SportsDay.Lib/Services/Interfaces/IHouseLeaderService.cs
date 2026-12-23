@@ -4,7 +4,7 @@ namespace SportsDay.Lib.Services.Interfaces;
 
 public interface IHouseLeaderService
 {
-    Task<HouseLeader?> GetByUserIdAsync(string userId);
+    Task<HouseLeader?> GetByUserIdAsync(string? userId);
     Task<HouseLeader?> GetByIdAsync(Guid id);
     Task<IEnumerable<HouseLeader>> GetAllAsync();
     Task<IEnumerable<HouseLeader>> GetByHouseIdAsync(int houseId);

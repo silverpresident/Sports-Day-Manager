@@ -87,8 +87,8 @@ public class XHouseLeaderController : Controller
             var houseLeader = new HouseLeader
             {
                 HouseId = houseId,
-                UserId = userId,
-                CreatedBy = userId
+                UserId = userId!,
+                CreatedBy = userId!
             };
 
             await _houseLeaderService.CreateAsync(houseLeader);

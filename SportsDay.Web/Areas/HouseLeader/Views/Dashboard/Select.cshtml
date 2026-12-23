@@ -26,7 +26,7 @@
                             <label for="houseId" class="form-label">Select Your House</label>
                             <select id="houseId" name="houseId" class="form-select" required>
                                 <option value="">-- Select a House --</option>
-                                @foreach (var house in ViewBag.Houses as SelectList)
+                                @foreach (var house in ViewBag.Houses as SelectList ?? new SelectList(Enumerable.Empty<SelectListItem>()))
                                 {
                                     <option value="@house.Value">@house.Text</option>
                                 }

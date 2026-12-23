@@ -32,7 +32,7 @@
             </div>
         </div>
         <div class="d-flex gap-2">
-            <a asp-action="Details" asp-route-id="@Model.House.Id" class="btn btn-outline-success">
+            <a asp-action="Details" asp-route-id="@Model.House?.Id" class="btn btn-outline-success">
                 <i class="bi bi-house me-1"></i>House Details
             </a>
             <a asp-action="Index" class="btn btn-outline-secondary">
