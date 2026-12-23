@@ -152,6 +152,12 @@ The EventClassGroups are automatically seeded when the application starts via th
 
 This happens automatically during application startup, so no manual intervention is required.
 
+> **Legacy database note:** Earlier versions of `SQL/setup.sql` created a required
+> `Participants.EventClassGroup` text column. The application now uses
+> `Participants.ClassGroupNumber`. Apply the EF Core migrations before adding
+> participants; the `RemoveLegacyParticipantEventClassGroup` migration removes
+> the obsolete column.
+
 ### Manual Setup (Alternative)
 
 If you need to manually set up the database or reset the class groups:

@@ -91,7 +91,7 @@ BEGIN
         DateOfBirth DATETIME2 NOT NULL,
         AgeInYears INT NOT NULL DEFAULT 0,
         AgeGroup NVARCHAR(50) NOT NULL,
-        EventClassGroup NVARCHAR(50) NOT NULL,
+        ClassGroupNumber INT NOT NULL DEFAULT 0,
         CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
         CreatedBy NVARCHAR(100) NOT NULL DEFAULT 'system',
         UpdatedAt DATETIME2 NULL,
