@@ -17,20 +17,17 @@ namespace SportsDay.Web.Controllers
     public class OAuthController : ControllerBase
     {
         private readonly UserManager<IdentityUser> _userManager;
-        private readonly SignInManager<IdentityUser> _signInManager;
         private readonly IConfiguration _configuration;
         private readonly ILogger<OAuthController> _logger;
         private readonly IMemoryCache _cache;
 
         public OAuthController(
             UserManager<IdentityUser> userManager,
-            SignInManager<IdentityUser> signInManager,
             IConfiguration configuration,
             ILogger<OAuthController> logger,
             IMemoryCache cache)
         {
             _userManager = userManager;
-            _signInManager = signInManager;
             _configuration = configuration;
             _logger = logger;
             _cache = cache;

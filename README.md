@@ -130,6 +130,7 @@ The application exposes authenticated MCP tools at `/mcp`, covering tournaments,
 Configure JWT values outside source control (user secrets locally and Azure Key Vault or App Service settings in production). The MCP endpoint accepts either a JWT Bearer token or an authenticated Identity session; tool-level permissions are enforced for write operations.
 
 See [MCP tools](docs/mcp-tools.md) for the tool catalogue and [authentication and authorization](docs/authentication-and-authorization.md) for security configuration and flows.
+See [security operations](docs/security-operations.md) for monitoring, alerting, and credential-incident procedures.
 
 ## Project Structure
 
