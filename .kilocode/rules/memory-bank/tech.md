@@ -149,7 +149,7 @@
 - **appsettings.Example.json**: Template with dummy values
 - **appsettings.Development.json**: Development overrides
 - **appsettings.Production.json**: Production overrides
-- **JWT configuration**: `Jwt:Secret`, `Jwt:Issuer`, `Jwt:Audience`, and optional `Jwt:ExpiryMinutes`; configure production values with Key Vault or App Service settings.
+- **JWT configuration**: `Jwt:SecretKey`, `Jwt:Issuer`, `Jwt:Audience`, and optional `Jwt:ExpiryMinutes`; configure production values with Key Vault or App Service settings.
 
 ### Connection Strings
 ```json

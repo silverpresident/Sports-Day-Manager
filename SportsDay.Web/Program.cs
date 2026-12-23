@@ -131,8 +131,8 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 // Configure JWT authentication and OAuth
-var jwtSecret = builder.Configuration["Jwt:Secret"]
-    ?? throw new InvalidOperationException("Jwt:Secret must be configured.");
+var jwtSecret = builder.Configuration["Jwt:SecretKey"]
+    ?? throw new InvalidOperationException("Jwt:SecretKey must be configured.");
 var jwtIssuer = builder.Configuration["Jwt:Issuer"]
     ?? throw new InvalidOperationException("Jwt:Issuer must be configured.");
 var jwtAudience = builder.Configuration["Jwt:Audience"]

@@ -110,7 +110,7 @@ The following Azure resources are needed for production deployment:
    - Azure SignalR connection string
    - Google and Microsoft OAuth credentials
    - External-login allowlist (`Authentication:External`)
-   - JWT settings for MCP clients (`Jwt:Secret`, `Jwt:Issuer`, and `Jwt:Audience`)
+   - JWT settings for MCP clients (`Jwt:SecretKey`, `Jwt:Issuer`, and `Jwt:Audience`)
    - OAuth authorization-code client ID and exact redirect URIs
 
 ### 5. Running the Application

@@ -89,7 +89,7 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:DefaultConnection"] = "Server=(localdb)\\mssqllocaldb;Database=SportsDayTests;Trusted_Connection=True",
-                ["Jwt:Secret"] = "test-signing-key-that-is-longer-than-thirty-two-characters",
+                ["Jwt:SecretKey"] = "test-signing-key-that-is-longer-than-thirty-two-characters",
                 ["Jwt:Issuer"] = "SportsDayTests",
                 ["Jwt:Audience"] = "SportsDayTests",
                 ["OAuth:AuthorizationCode:ClientId"] = "test-client",

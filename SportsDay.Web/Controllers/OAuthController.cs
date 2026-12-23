@@ -208,8 +208,8 @@ namespace SportsDay.Web.Controllers
 
         private async Task<TokenResponseModel> GenerateJwtTokenAsync(IdentityUser user, string clientId, string scopes)
         {
-            var jwtSecret = _configuration["Jwt:Secret"]
-                ?? throw new InvalidOperationException("Jwt:Secret must be configured.");
+            var jwtSecret = _configuration["Jwt:SecretKey"]
+                ?? throw new InvalidOperationException("Jwt:SecretKey must be configured.");
             var jwtIssuer = _configuration["Jwt:Issuer"]
                 ?? throw new InvalidOperationException("Jwt:Issuer must be configured.");
             var jwtAudience = _configuration["Jwt:Audience"]
