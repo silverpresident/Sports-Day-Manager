@@ -4,10 +4,6 @@
 
 Participant ages are intended to be calculated from the **Tournament's AgeDate** field, not the current date. This provides a consistent tournament cutoff date.
 
-## Current implementation caveat
-
-The Admin tournament create/edit views include `AgeDate`, but the corresponding controller POST actions currently exclude it from their `[Bind(...)]` lists. As a result, administrators cannot reliably save the selected age date through that UI. Do not rely on the age/classification workflow until that defect is corrected; it is tracked in [the project review](project-review.md).
-
 ## Tournament AgeDate Field
 
 ### Purpose
@@ -58,6 +54,7 @@ Both `CreateAsync()` and `UpdateAsync()` methods:
 1. Retrieve the tournament using the participant's `TournamentId`
 2. Use the tournament's `AgeDate` for age calculation
 3. Store the calculated age in `participant.AgeInYears`
+4. Resolve the configured `EventClassGroup` for that age and store its number and name in `ClassGroupNumber` and `AgeGroup`
 
 ```csharp
 // Get tournament to use its AgeDate for age calculation
@@ -68,15 +65,7 @@ if (participant.DateOfBirth.Date > ageDate.AddYears(-age)) age--;
 participant.AgeInYears = age;
 ```
 
-### Admin Controllers
-**File**: [`SportsDay.Web/Areas/Admin/Controllers/ParticipantsController.cs`](../SportsDay.Web/Areas/Admin/Controllers/ParticipantsController.cs)
-
-The `Create()` and `Edit()` POST actions retrieve the tournament and calculate age before calling the service layer.
-
-### House Leader Controllers
-**File**: [`SportsDay.Web/Areas/HouseLeader/Controllers/ParticipantsController.cs`](../SportsDay.Web/Areas/HouseLeader/Controllers/ParticipantsController.cs)
-
-The `Add()` and `Edit()` POST actions use the active tournament's `AgeDate` for age calculation.
+All MVC and MCP participant write paths use `ParticipantService`; callers cannot choose an age or class group. The Admin UI displays the current classification but does not submit it for editing.
 
 ## User Interface
 
@@ -123,7 +112,7 @@ sqlcmd -S (localdb)\mssqllocaldb -d SportsDay -i SQL/add-agedate-to-tournament.s
 - Age is recalculated on every update to ensure accuracy if date of birth is changed
 
 ### Class Group Assignment
-Participants should be assigned to class groups (Open, Class 1-4) based on their calculated age. This automatic validation is not consistently implemented yet:
+Participants are assigned to class groups (Open, Class 1-4) based on their calculated age:
 - Class 4: Ages 12 and under
 - Class 3: Ages 14 and under
 - Class 2: Ages 16 and under
@@ -133,7 +122,5 @@ Participants should be assigned to class groups (Open, Class 1-4) based on their
 ## Future Enhancements
 
 Potential improvements to the age calculation system:
-1. Automatic class group assignment based on calculated age
-2. Age validation warnings if participant's age doesn't match their assigned class
-3. Bulk age recalculation tool if tournament AgeDate is changed
-4. Age distribution reports for tournament planning
+1. Bulk age/classification recalculation if a tournament AgeDate or class-group thresholds are changed
+2. Age distribution reports for tournament planning

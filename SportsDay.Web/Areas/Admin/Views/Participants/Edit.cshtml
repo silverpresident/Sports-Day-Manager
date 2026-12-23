@@ -52,11 +52,6 @@
                                 <span asp-validation-for="DateOfBirth" class="text-danger"></span>
                             </div>
 
-                            <div class="col-md-6 mb-3">
-                                <label asp-for="AgeGroup" class="form-label"></label>
-                                <input asp-for="AgeGroup" class="form-control" placeholder="e.g., Under 13, 13-15" />
-                                <span asp-validation-for="AgeGroup" class="text-danger"></span>
-                            </div>
 
                             <!-- Tournament and House -->
                             <div class="col-md-12 mt-3">
@@ -97,11 +92,8 @@
                             </div>
 
                             <div class="col-md-6 mb-3">
-                                <label asp-for="ClassGroupNumber" class="form-label">Event Class</label>
-                                <select asp-for="ClassGroupNumber" class="form-select" asp-items="ViewBag.EventClasses">
-                                    <option value="">-- Select Event Class --</option>
-                                </select>
-                                <span asp-validation-for="ClassGroupNumber" class="text-danger"></span>
+                                <label class="form-label">Age &amp; class group</label>
+                                <div class="form-control-plaintext">@Model.AgeInYears years — @Model.ClassGroupLabel. Reassigned automatically when saved.</div>
                             </div>
 
                             <!-- Additional Information -->

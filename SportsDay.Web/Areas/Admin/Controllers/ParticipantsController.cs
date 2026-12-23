@@ -137,21 +137,6 @@ public class ParticipantsController : AdminBaseController
             // Set audit fields
             participant.CreatedBy = User.Identity?.Name ?? "Admin";
 
-            // Get tournament to use its AgeDate for age calculation
-            var tournament = await _tournamentService.GetTournamentByIdAsync(participant.TournamentId);
-            if (tournament == null)
-            {
-                ModelState.AddModelError("", "Selected tournament not found.");
-                await SetupViewBagAsync(participant.TournamentId, participant.HouseId);
-                return View(participant);
-            }
-
-            // Calculate age using tournament's AgeDate
-            var ageDate = tournament.AgeDate;
-            var age = ageDate.Year - participant.DateOfBirth.Year;
-            if (participant.DateOfBirth.Date > ageDate.AddYears(-age)) age--;
-            participant.AgeInYears = age;
-
             await _participantService.CreateAsync(participant);
 
             TempData["Success"] = $"Participant {participant.FullName} has been successfully created!";
@@ -217,21 +202,6 @@ public class ParticipantsController : AdminBaseController
 
             // Set audit fields
             participant.UpdatedBy = User.Identity?.Name ?? "Admin";
-
-            // Get tournament to use its AgeDate for age calculation
-            var tournament = await _tournamentService.GetTournamentByIdAsync(participant.TournamentId);
-            if (tournament == null)
-            {
-                ModelState.AddModelError("", "Selected tournament not found.");
-                await SetupViewBagAsync(participant.TournamentId, participant.HouseId);
-                return View(participant);
-            }
-
-            // Recalculate age using tournament's AgeDate
-            var ageDate = tournament.AgeDate;
-            var age = ageDate.Year - participant.DateOfBirth.Year;
-            if (participant.DateOfBirth.Date > ageDate.AddYears(-age)) age--;
-            participant.AgeInYears = age;
 
             await _participantService.UpdateAsync(participant);
 
@@ -319,13 +289,5 @@ public class ParticipantsController : AdminBaseController
         ViewBag.Tournaments = new SelectList(tournaments, "Id", "Name", selectedTournamentId);
         ViewBag.Houses = new SelectList(houses, "Id", "Name", selectedHouseId);
         ViewBag.GenderGroups = new SelectList(Enum.GetValues(typeof(DivisionType)));
-        ViewBag.EventClasses = new SelectList(Enum.GetValues(typeof(EventClass))
-                .Cast<EventClass>()
-                .Select(c => new
-                {
-                    Id = c.ToString(),
-                    Name = c == EventClass.Open ? "Open" : $"Class {(int)c}"
-                }),
-            "Id", "Name");
     }
 }

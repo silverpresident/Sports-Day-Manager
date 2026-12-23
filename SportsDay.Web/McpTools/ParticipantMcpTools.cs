@@ -45,15 +45,14 @@ namespace SportsDay.Web.McpTools
         }
 
         [McpServerTool(Name = "create_participant")]
-        [Description("Registers/creates a new participant. Action performed on behalf of authenticated user.")]
+        [Description("Registers a new participant. Its age and class group are assigned automatically from date of birth and the tournament age date. Action performed on behalf of authenticated user.")]
         public async Task<Participant> CreateParticipantAsync(
             Guid tournamentId,
             int houseId,
             string firstName,
             string lastName,
             DateTime dateOfBirth,
-            DivisionType genderGroup,
-            int classGroupNumber = 1)
+            DivisionType genderGroup)
         {
             await _authorizationService.RequireHouseManagementAsync(houseId, "create_participant");
 
@@ -66,7 +65,6 @@ namespace SportsDay.Web.McpTools
                 LastName = lastName,
                 DateOfBirth = dateOfBirth,
                 GenderGroup = genderGroup,
-                ClassGroupNumber = classGroupNumber,
                 CreatedBy = _userContext.UserName,
                 CreatedAt = DateTime.Now
             };

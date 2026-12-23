@@ -196,13 +196,12 @@ event.ClassGroupNumber = (int)event.ClassGroup;
 
 ### Participant Registration
 
-When registering participants, calculate their class group based on age:
+`ParticipantService` assigns a participant's age and class group whenever the participant is created or updated. MVC forms and the MCP participant-creation tool do not accept a class group; the service uses the participant's date of birth, the tournament's `AgeDate`, and the configured class-group thresholds.
 
 ```csharp
-var age = _classGroupService.CalculateAge(participant.DateOfBirth, tournament.Date);
-var classGroup = await _classGroupService.GetClassGroupByAgeAsync(age);
-participant.ClassGroupNumber = classGroup.ClassGroupNumber;
-participant.EventClassGroup = (EventClass)classGroup.ClassGroupNumber;
+await _participantService.CreateAsync(participant);
+// participant.AgeInYears, participant.AgeGroup, and participant.ClassGroupNumber
+// are assigned by the service.
 ```
 
 ### Tournament House Summaries

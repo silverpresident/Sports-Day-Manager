@@ -153,13 +153,6 @@ public class ParticipantsController : HouseLeaderBaseController
             viewModel.Participant.TournamentId = activeTournament.Id;
             viewModel.Participant.CreatedBy = userId!;
 
-            // Calculate age using tournament's AgeDate
-            var ageDate = activeTournament.AgeDate;
-            var age = ageDate.Year - viewModel.Participant.DateOfBirth.Year;
-            if (viewModel.Participant.DateOfBirth.Date > ageDate.AddYears(-age)) age--;
-            viewModel.Participant.AgeInYears = age;
-            //TODO set age group and class based on age
-
             await _participantService.CreateAsync(viewModel.Participant);
 
             TempData["Success"] = $"Participant {viewModel.Participant.FullName} has been successfully added!";
@@ -264,21 +257,6 @@ public class ParticipantsController : HouseLeaderBaseController
                 TempData["Error"] = "You can only edit participants from your own house.";
                 return RedirectToAction(nameof(Index));
             }
-
-            // Get active tournament to use its AgeDate for age calculation
-            var activeTournament = await _tournamentService.GetActiveTournamentAsync();
-            if (activeTournament == null)
-            {
-                TempData["Error"] = "No active tournament found.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            // Calculate age using tournament's AgeDate
-            var ageDate = activeTournament.AgeDate;
-            var age = ageDate.Year - viewModel.Participant.DateOfBirth.Year;
-            if (viewModel.Participant.DateOfBirth.Date > ageDate.AddYears(-age)) age--;
-            viewModel.Participant.AgeInYears = age;
-            //TODO set age group and class based on age
 
             viewModel.Participant.UpdatedBy = userId;
             await _participantService.UpdateAsync(viewModel.Participant);
@@ -398,13 +376,5 @@ public class ParticipantsController : HouseLeaderBaseController
         ViewBag.GenderGroups = new SelectList(
             new[] { DivisionType.Boys, DivisionType.Girls },
             DivisionType.Boys);
-        ViewBag.EventClasses = new SelectList(Enum.GetValues(typeof(EventClass))
-                .Cast<EventClass>()
-                .Select(c => new
-                {
-                    Id = c.ToString(),
-                    Name = c == EventClass.Open ? "Open" : $"Class {(int)c}"
-                }),
-            "Id", "Name");
     }
 }

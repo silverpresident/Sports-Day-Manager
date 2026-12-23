@@ -15,6 +15,7 @@ public class DeveloperService : IDeveloperService
 {
     private readonly SportsDayDbContext _context;
     private readonly IEventTemplateService _eventTemplateService;
+    private readonly IParticipantService _participantService;
     private readonly ILogger<DeveloperService> _logger;
     private readonly Random _random = new();
 
@@ -40,10 +41,12 @@ public class DeveloperService : IDeveloperService
     public DeveloperService(
         SportsDayDbContext context,
         IEventTemplateService eventTemplateService,
+        IParticipantService participantService,
         ILogger<DeveloperService> logger)
     {
         _context = context;
         _eventTemplateService = eventTemplateService;
+        _participantService = participantService;
         _logger = logger;
     }
 
@@ -125,16 +128,6 @@ public class DeveloperService : IDeveloperService
                 var age = _random.Next(11, 21); // Ages 11-20
                 var dateOfBirth = DateTime.Now.AddYears(-age).AddDays(_random.Next(-180, 180));
 
-                // Determine class based on age
-                var eventClass = age switch
-                {
-                    <= 12 => EventClass.Class4,
-                    <= 14 => EventClass.Class3,
-                    <= 16 => EventClass.Class2,
-                    <= 18 => EventClass.Class1,
-                    _ => EventClass.Open
-                };
-
                 var participant = new Participant
                 {
                     Id = Guid.NewGuid(),
@@ -144,15 +137,12 @@ public class DeveloperService : IDeveloperService
                     TournamentId = tournamentId,
                     GenderGroup = isMale ? DivisionType.Boys : DivisionType.Girls,
                     DateOfBirth = dateOfBirth,
-                    AgeInYears = age,
-                    AgeGroup = GetAgeGroup(age),
-                    ClassGroupNumber = (int)eventClass,
                     Points = 0,
                     CreatedAt = DateTime.Now,
                     CreatedBy = createdBy
                 };
 
-                _context.Participants.Add(participant);
+                await _participantService.CreateAsync(participant);
                 participantsCreated++;
             }
         }
@@ -206,15 +196,12 @@ public class DeveloperService : IDeveloperService
                         TournamentId = tournamentId,
                         GenderGroup = division,
                         DateOfBirth = dateOfBirth,
-                        AgeInYears = age,
-                        AgeGroup = GetAgeGroup(age),
-                        ClassGroupNumber = (int)eventClass,
                         Points = 0,
                         CreatedAt = DateTime.Now,
                         CreatedBy = createdBy
                     };
 
-                    _context.Participants.Add(participant);
+                    await _participantService.CreateAsync(participant);
                     participantsCreated++;
                 }
             }
@@ -536,15 +523,4 @@ public class DeveloperService : IDeveloperService
         };
     }
 
-    private static string GetAgeGroup(int age)
-    {
-        return age switch
-        {
-            <= 12 => "U13",
-            <= 14 => "U15",
-            <= 16 => "U17",
-            <= 18 => "U19",
-            _ => "Open"
-        };
-    }
 }
