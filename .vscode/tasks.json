@@ -60,6 +60,14 @@
             ],
             "problemMatcher": "$msCompile",
             "group": "test"
+        },
+        {
+            "label": "buildAndWatch",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "build",
+                "watch"
+            ]
         }
     ]
 }
