@@ -10,18 +10,15 @@ namespace SportsDay.Web.McpTools
     public class HouseMcpTools
     {
         private readonly IHouseService _houseService;
-        private readonly IHouseLeaderService _houseLeaderService;
         private readonly McpUserContext _userContext;
         private readonly McpAuthorizationService _authorizationService;
 
         public HouseMcpTools(
             IHouseService houseService,
-            IHouseLeaderService houseLeaderService,
             McpUserContext userContext,
             McpAuthorizationService authorizationService)
         {
             _houseService = houseService;
-            _houseLeaderService = houseLeaderService;
             _userContext = userContext;
             _authorizationService = authorizationService;
         }
@@ -45,32 +42,6 @@ namespace SportsDay.Web.McpTools
         public async Task<HouseDetailsViewModel?> GetHouseDetailsAsync(int houseId)
         {
             return await _houseService.GetHouseDetailsForActiveTournamentAsync(houseId);
-        }
-
-        [McpServerTool(Name = "list_house_leaders")]
-        [Description("Lists all house leaders.")]
-        public async Task<IEnumerable<HouseLeader>> ListHouseLeadersAsync()
-        {
-            _authorizationService.RequireAdministrator("list_house_leaders");
-            return await _houseLeaderService.GetAllAsync();
-        }
-
-        [McpServerTool(Name = "assign_house_leader")]
-        [Description("Assigns a user as a leader for a house. Requires Administrator role.")]
-        public async Task<HouseLeader> AssignHouseLeaderAsync(int houseId, string userId)
-        {
-            _authorizationService.RequireAdministrator("assign_house_leader");
-
-            var leader = new HouseLeader
-            {
-                Id = Guid.NewGuid(),
-                HouseId = houseId,
-                UserId = userId,
-                CreatedBy = _userContext.UserName,
-                CreatedAt = DateTime.Now
-            };
-
-            return await _houseLeaderService.CreateAsync(leader);
         }
 
         [McpServerTool(Name = "update_house")]

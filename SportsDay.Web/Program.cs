@@ -93,7 +93,13 @@ builder.Services.AddMcpServer()
     .WithTools<SportsDay.Web.McpTools.HouseMcpTools>()
     .WithTools<SportsDay.Web.McpTools.RecordMcpTools>()
     .WithTools<SportsDay.Web.McpTools.EventTemplateMcpTools>()
-    .WithTools<SportsDay.Web.McpTools.DashboardMcpTools>();
+    .WithTools<SportsDay.Web.McpTools.DashboardMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.HouseLeaderMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.UserMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.EventClassGroupMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.AnnouncementMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.EventUpdateMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.StandingSummaryMcpTools>();
 
 // Register filters
 builder.Services.AddScoped<HouseLeaderHouseFilter>();

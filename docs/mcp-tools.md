@@ -23,15 +23,21 @@ The names below are the MCP names exposed by the server, rather than C# method n
 | Events | `list_active_tournament_events`, `get_event_by_id`, `create_event`, `update_event`, `get_eligible_participants_for_event`, `add_participant_to_event`, `remove_participant_from_event` |
 | Participants | `list_all_participants`, `get_participants_by_house`, `get_participant_by_id`, `create_participant`, `update_participant`, `delete_participant` |
 | Results | `list_all_results`, `get_results_by_event`, `get_results_by_house`, `get_top_results`, `get_result_statistics`, `update_result` |
-| Houses | `list_houses`, `get_house_rankings`, `get_house_details`, `update_house`, `list_house_leaders`, `assign_house_leader` |
+| Houses | `list_houses`, `get_house_rankings`, `get_house_details`, `update_house` |
+| House leaders | `list_house_leaders`, `create_house_leader`, `update_house_leader`, `delete_house_leader` |
+| Users and roles | `list_users_with_roles`, `list_roles` |
+| Announcements | `list_announcements`, `create_announcement`, `update_announcement`, `delete_announcement` |
+| Event updates | `list_event_updates`, `create_event_update`, `update_event_update`, `delete_event_update` |
+| Event class groups | `list_event_class_groups`, `update_event_class_group` |
+| Standings | `refresh_tournament_standings` |
 | Records | `list_records`, `list_new_records`, `get_record_by_event` |
 | Event templates | `list_event_templates`, `create_event_template`, `update_event_template`, `import_templates_to_tournament` |
 | Dashboards | `get_admin_dashboard_summary`, `get_public_dashboard_summary` |
 
 ## Tool authorization
 
-- Administrator-only: tournament creation, updates, and activation; event and template creation/updates; template imports; house updates; result updates; and house-leader listing/assignment.
+- Administrator-only: tournament creation, updates, and activation; event and template creation/updates; template imports; house and house-leader management; user/role inspection; announcement, event-update, and class-group management; standings rebuilds; and result updates.
 - House-owned mutations: participant creation, updates, deletion, and event registration/removal require an administrator or a HouseLeader assignment for the participant's house. Participant updates recalculate age and class group from the date of birth and tournament age date.
 - The other catalogue entries are authenticated reads. In particular, participant and result reads are not house-scoped by the current implementation.
 
-MCP tools call the same service layer as the MVC application. They do not currently provide tools for every MVC capability: announcements, result entry/editing, event status/publishing, house CRUD, class-group maintenance, and developer-only actions are absent. This is an implementation gap, not an alternative API surface.
+MCP tools call the same service layer as the MVC application. Developer-only generation and cleanup actions remain intentionally unavailable outside DEBUG builds.

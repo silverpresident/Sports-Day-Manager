@@ -97,3 +97,13 @@ add an AgeDate field to Tournament (date at which participant age is calculated)
 Update the Tournament views to include this field.
 generate the sql to update the database
 ===
+I need an MCP tool for 
+- managing HouseLeader
+- listing users (and roles)
+- managing Announcement
+- managing EventClassGroup
+- managing EventUpdate
+- triggering a summary: for tournament, division, house
+
+Ensure there are MCP for manging all aspects of the system
+===

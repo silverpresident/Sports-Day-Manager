@@ -284,7 +284,6 @@ namespace SportsDay.Tests
             var userContext = CreateAdminUserContext();
             var tools = new HouseMcpTools(
                 houseServiceMock.Object,
-                new Mock<IHouseLeaderService>().Object,
                 userContext,
                 CreateAuthorizationService(userContext));
 

@@ -21,6 +21,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRecordService, RecordService>();
         services.AddScoped<IResultService, ResultService>();
         services.AddScoped<IDashboardService, DashboardService>();
+        services.AddScoped<IAnnouncementService, AnnouncementService>();
+        services.AddScoped<IEventUpdateService, EventUpdateService>();
+        services.AddScoped<IStandingSummaryService, StandingSummaryService>();
 
 #if DEBUG
         // Developer service only available in debug mode

@@ -17,3 +17,4 @@
 - `update_tournament` is available through MCP to administrators for a tournament's name, tournament date, and age calculation date; activation remains a separate MCP operation.
 - `update_event` and `update_event_template` are administrator-only MCP tools. Event updates preserve the tournament association; template updates apply all configurable event settings.
 - `update_house` and `update_result` are administrator-only MCP tools. Result updates recalculate points from the event point system and broadcast the updated result through `SportsHub`.
+- Administrator MCP tools manage house leaders, list Identity users with roles, manage announcements, event updates, and event class groups, and rebuild standings scoped by tournament, division, and house.
