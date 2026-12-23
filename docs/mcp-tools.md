@@ -19,9 +19,9 @@ The names below are the MCP names exposed by the server, rather than C# method n
 
 | Domain | Tools |
 | --- | --- |
-| Tournaments | `get_active_tournament`, `list_tournaments`, `get_tournament_by_id`, `create_tournament`, `set_active_tournament` |
+| Tournaments | `get_active_tournament`, `list_tournaments`, `get_tournament_by_id`, `create_tournament`, `update_tournament`, `set_active_tournament` |
 | Events | `list_active_tournament_events`, `get_event_by_id`, `create_event`, `get_eligible_participants_for_event`, `add_participant_to_event`, `remove_participant_from_event` |
-| Participants | `list_all_participants`, `get_participants_by_house`, `get_participant_by_id`, `create_participant`, `delete_participant` |
+| Participants | `list_all_participants`, `get_participants_by_house`, `get_participant_by_id`, `create_participant`, `update_participant`, `delete_participant` |
 | Results | `list_all_results`, `get_results_by_event`, `get_results_by_house`, `get_top_results`, `get_result_statistics` |
 | Houses | `list_houses`, `get_house_rankings`, `get_house_details`, `list_house_leaders`, `assign_house_leader` |
 | Records | `list_records`, `list_new_records`, `get_record_by_event` |
@@ -30,8 +30,8 @@ The names below are the MCP names exposed by the server, rather than C# method n
 
 ## Tool authorization
 
-- Administrator-only: tournament creation/activation, event creation, template creation/import, and house-leader listing/assignment.
-- House-owned mutations: participant creation/deletion and event registration/removal require an administrator or a HouseLeader assignment for the participant's house.
+- Administrator-only: tournament creation, updates, and activation; event creation; template creation/import; and house-leader listing/assignment.
+- House-owned mutations: participant creation, updates, deletion, and event registration/removal require an administrator or a HouseLeader assignment for the participant's house. Participant updates recalculate age and class group from the date of birth and tournament age date.
 - The other catalogue entries are authenticated reads. In particular, participant and result reads are not house-scoped by the current implementation.
 
 MCP tools call the same service layer as the MVC application. They do not currently provide tools for every MVC capability: announcements, result entry/editing, event status/publishing, house CRUD, class-group maintenance, and developer-only actions are absent. This is an implementation gap, not an alternative API surface.

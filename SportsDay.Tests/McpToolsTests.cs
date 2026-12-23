@@ -110,6 +110,39 @@ namespace SportsDay.Tests
         }
 
         [Fact]
+        public async Task TournamentMcpTools_UpdateTournament_AdminUser_UpdatesTournament()
+        {
+            // Arrange
+            var tournament = new Tournament
+            {
+                Id = Guid.NewGuid(),
+                Name = "Sports Day 2026",
+                TournamentDate = new DateTime(2026, 6, 1),
+                AgeDate = new DateTime(2026, 1, 1)
+            };
+            var tournamentServiceMock = new Mock<ITournamentService>();
+            tournamentServiceMock.Setup(s => s.GetTournamentByIdAsync(tournament.Id)).ReturnsAsync(tournament);
+
+            var userContext = CreateAdminUserContext();
+            var tools = new TournamentMcpTools(tournamentServiceMock.Object, userContext, CreateAuthorizationService(userContext));
+
+            // Act
+            var result = await tools.UpdateTournamentAsync(
+                tournament.Id,
+                "Sports Day 2027",
+                new DateTime(2027, 6, 1),
+                new DateTime(2027, 1, 1));
+
+            // Assert
+            Assert.Same(tournament, result);
+            Assert.Equal("Sports Day 2027", tournament.Name);
+            Assert.Equal(new DateTime(2027, 6, 1), tournament.TournamentDate);
+            Assert.Equal(new DateTime(2027, 1, 1), tournament.AgeDate);
+            Assert.Equal("admin@sportsday.com", tournament.UpdatedBy);
+            tournamentServiceMock.Verify(s => s.UpdateTournamentAsync(tournament), Times.Once);
+        }
+
+        [Fact]
         public async Task EventMcpTools_GetEventsInActiveTournament_ReturnsList()
         {
             // Arrange
@@ -158,6 +191,48 @@ namespace SportsDay.Tests
             // Assert
             Assert.NotNull(result);
             Assert.Single(result);
+        }
+
+        [Fact]
+        public async Task ParticipantMcpTools_UpdateParticipant_AssignsSubmittedDetailsAndUsesService()
+        {
+            // Arrange
+            var participant = new Participant
+            {
+                Id = Guid.NewGuid(),
+                HouseId = 1,
+                FirstName = "John",
+                LastName = "Doe",
+                DateOfBirth = new DateTime(2010, 1, 1),
+                GenderGroup = DivisionType.Boys
+            };
+            var participantServiceMock = new Mock<IParticipantService>();
+            participantServiceMock.Setup(s => s.GetByIdAsync(participant.Id)).ReturnsAsync(participant);
+
+            var userContext = CreateAdminUserContext();
+            var tools = new ParticipantMcpTools(
+                participantServiceMock.Object,
+                userContext,
+                CreateAuthorizationService(userContext));
+
+            // Act
+            var result = await tools.UpdateParticipantAsync(
+                participant.Id,
+                "Jane",
+                "Smith",
+                new DateTime(2011, 2, 2),
+                DivisionType.Girls,
+                "Updated note");
+
+            // Assert
+            Assert.Same(participant, result);
+            Assert.Equal("Jane", participant.FirstName);
+            Assert.Equal("Smith", participant.LastName);
+            Assert.Equal(new DateTime(2011, 2, 2), participant.DateOfBirth);
+            Assert.Equal(DivisionType.Girls, participant.GenderGroup);
+            Assert.Equal("Updated note", participant.Notes);
+            Assert.Equal("admin@sportsday.com", participant.UpdatedBy);
+            participantServiceMock.Verify(s => s.UpdateAsync(participant), Times.Once);
         }
     }
 }

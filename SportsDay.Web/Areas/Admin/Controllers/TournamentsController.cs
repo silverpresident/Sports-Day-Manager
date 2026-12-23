@@ -61,7 +61,7 @@ namespace SportsDay.Web.Areas.Admin.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
 //[Authorize(Roles = "Administrator")]
-        public async Task<IActionResult> Create([Bind("Id,Name,TournamentDate,IsActive")] Tournament tournament)
+        public async Task<IActionResult> Create([Bind("Id,Name,TournamentDate,AgeDate,IsActive")] Tournament tournament)
         {
             if (ModelState.IsValid)
             {
@@ -90,7 +90,7 @@ namespace SportsDay.Web.Areas.Admin.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
 //[Authorize(Roles = "Administrator")]
-        public async Task<IActionResult> Edit(Guid id, [Bind("Id,Name,TournamentDate,IsActive")] Tournament tournament)
+        public async Task<IActionResult> Edit(Guid id, [Bind("Id,Name,TournamentDate,AgeDate,IsActive")] Tournament tournament)
         {
             if (id != tournament.Id)
             {

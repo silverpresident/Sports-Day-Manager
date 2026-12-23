@@ -72,6 +72,32 @@ namespace SportsDay.Web.McpTools
             return await _participantService.CreateAsync(participant);
         }
 
+        [McpServerTool(Name = "update_participant")]
+        [Description("Updates a participant's personal details. Age and class group are reassigned automatically from date of birth and the tournament age date. Action performed on behalf of authenticated user.")]
+        public async Task<Participant> UpdateParticipantAsync(
+            Guid participantId,
+            string firstName,
+            string lastName,
+            DateTime dateOfBirth,
+            DivisionType genderGroup,
+            string? notes = null)
+        {
+            var participant = await _participantService.GetByIdAsync(participantId)
+                ?? throw new KeyNotFoundException("Participant not found.");
+
+            await _authorizationService.RequireHouseManagementAsync(participant.HouseId, "update_participant");
+
+            participant.FirstName = firstName;
+            participant.LastName = lastName;
+            participant.DateOfBirth = dateOfBirth;
+            participant.GenderGroup = genderGroup;
+            participant.Notes = notes;
+            participant.UpdatedBy = _userContext.UserName;
+
+            await _participantService.UpdateAsync(participant);
+            return participant;
+        }
+
         [McpServerTool(Name = "delete_participant")]
         [Description("Deletes a participant by ID.")]
         public async Task<string> DeleteParticipantAsync(Guid participantId)

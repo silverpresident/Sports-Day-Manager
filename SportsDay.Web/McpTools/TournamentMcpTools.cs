@@ -64,6 +64,29 @@ namespace SportsDay.Web.McpTools
             return tournament;
         }
 
+        [McpServerTool(Name = "update_tournament")]
+        [Description("Updates a tournament's name, tournament date, and optional age calculation date. Requires Administrator role.")]
+        public async Task<Tournament> UpdateTournamentAsync(
+            Guid tournamentId,
+            string name,
+            DateTime tournamentDate,
+            DateTime? ageDate = null)
+        {
+            _authorizationService.RequireAdministrator("update_tournament");
+
+            var tournament = await _tournamentService.GetTournamentByIdAsync(tournamentId)
+                ?? throw new KeyNotFoundException("Tournament not found.");
+
+            tournament.Name = name;
+            tournament.TournamentDate = tournamentDate;
+            tournament.AgeDate = ageDate ?? tournament.AgeDate;
+            tournament.UpdatedBy = _userContext.UserName;
+            tournament.UpdatedAt = DateTime.Now;
+
+            await _tournamentService.UpdateTournamentAsync(tournament);
+            return tournament;
+        }
+
         [McpServerTool(Name = "set_active_tournament")]
         [Description("Sets the specified tournament as active. Requires Administrator role.")]
         public async Task<string> SetActiveTournamentAsync(Guid id)
