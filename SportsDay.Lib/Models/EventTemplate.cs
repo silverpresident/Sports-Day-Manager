@@ -1,7 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using SportsDay.Lib.Enums;
 
 namespace SportsDay.Lib.Models;
@@ -45,14 +43,6 @@ public class EventTemplate : BaseEntity
         }
     }
 
-
-    [Required]
-    [StringLength(10)]
-    [Display(Name = "Age Group")]
-    [ValidateNever]
-    [BindNever]
-    //TODO stop using this and removeit
-    public string AgeGroup { get; set; } = string.Empty;
 
     [Display(Name = "Max Age")]
     public int ParticipantMaxAge { get; set; } = 0;
@@ -117,7 +107,6 @@ public class EventTemplate : BaseEntity
             Name = Name,
             GenderGroup = GenderGroup,
             ClassGroupNumber = ClassGroupNumber,
-            AgeGroup = AgeGroup,
             ParticipantMaxAge = ParticipantMaxAge,
             ParticipantLimit = ParticipantLimit,
             MaxParticipantsPerHouse = MaxParticipantsPerHouse,

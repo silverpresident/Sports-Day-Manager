@@ -20,7 +20,7 @@ UPdate the events service and use this service in  the controllers
 == CREATE VIEW AND ACTION
 -Make Category a drop down showing the options Tack, Field, Other
 - put a help tip to indicate that the EVentNumber field is optional and can be set to zero to allow the system to assign the number.
--In the create post aciton, remove AgeGroup from the validation.
+-In the create post action, remove AgeGroup from the validation.
 
 
 == EDIT VIEW AND ACTION
