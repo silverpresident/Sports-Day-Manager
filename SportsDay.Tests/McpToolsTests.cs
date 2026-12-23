@@ -1,12 +1,14 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using SportsDay.Lib.Enums;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
 using SportsDay.Web.McpTools;
+using SportsDay.Web.Hubs;
 using Xunit;
 
 namespace SportsDay.Tests
@@ -44,6 +46,21 @@ namespace SportsDay.Tests
                 userContext,
                 new Mock<IHouseAuthorizationService>().Object,
                 NullLogger<McpAuthorizationService>.Instance);
+        }
+
+        private IHubContext<SportsHub> CreateHubContext()
+        {
+            var clientProxyMock = new Mock<IClientProxy>();
+            clientProxyMock
+                .Setup(client => client.SendCoreAsync(It.IsAny<string>(), It.IsAny<object?[]>(), It.IsAny<CancellationToken>()))
+                .Returns(Task.CompletedTask);
+
+            var hubClientsMock = new Mock<IHubClients>();
+            hubClientsMock.Setup(clients => clients.All).Returns(clientProxyMock.Object);
+
+            var hubContextMock = new Mock<IHubContext<SportsHub>>();
+            hubContextMock.Setup(context => context.Clients).Returns(hubClientsMock.Object);
+            return hubContextMock.Object;
         }
 
         private McpUserContext CreateViewerUserContext()
@@ -254,6 +271,79 @@ namespace SportsDay.Tests
             Assert.Equal("Updated template", template.Description);
             Assert.Equal("admin@sportsday.com", template.UpdatedBy);
             templateServiceMock.Verify(s => s.UpdateAsync(template), Times.Once);
+        }
+
+        [Fact]
+        public async Task HouseMcpTools_UpdateHouse_AdminUser_UpdatesHouse()
+        {
+            // Arrange
+            var house = new House { Id = 1, Name = "Blue", Color = "#0000FF", ColorName = "Blue" };
+            var houseServiceMock = new Mock<IHouseService>();
+            houseServiceMock.Setup(s => s.GetByIdAsync(house.Id)).ReturnsAsync(house);
+
+            var userContext = CreateAdminUserContext();
+            var tools = new HouseMcpTools(
+                houseServiceMock.Object,
+                new Mock<IHouseLeaderService>().Object,
+                userContext,
+                CreateAuthorizationService(userContext));
+
+            // Act
+            var result = await tools.UpdateHouseAsync(1, "Gold", "#FFD700", "Gold", "https://example.test/gold.png");
+
+            // Assert
+            Assert.Same(house, result);
+            Assert.Equal("Gold", house.Name);
+            Assert.Equal("#FFD700", house.Color);
+            Assert.Equal("Gold", house.ColorName);
+            Assert.Equal("admin@sportsday.com", house.UpdatedBy);
+            houseServiceMock.Verify(s => s.UpdateAsync(house), Times.Once);
+        }
+
+        [Fact]
+        public async Task ResultMcpTools_UpdateResult_AdminUser_UpdatesAndBroadcastsResult()
+        {
+            // Arrange
+            var result = new Result
+            {
+                Id = Guid.NewGuid(),
+                Event = new Event { Name = "100m Dash" },
+                Participant = new Participant { FirstName = "Jane", LastName = "Doe" },
+                Placement = 1,
+                Points = 9
+            };
+            var resultServiceMock = new Mock<IResultService>();
+            resultServiceMock
+                .Setup(s => s.UpdateResultAsync(
+                    result.Id,
+                    It.IsAny<Guid>(),
+                    1,
+                    1,
+                    12.5m,
+                    null,
+                    true,
+                    "admin@sportsday.com"))
+                .ReturnsAsync(result);
+
+            var userContext = CreateAdminUserContext();
+            var tools = new ResultMcpTools(
+                resultServiceMock.Object,
+                userContext,
+                CreateAuthorizationService(userContext),
+                CreateHubContext());
+
+            // Act
+            var updatedResult = await tools.UpdateResultAsync(
+                result.Id,
+                Guid.NewGuid(),
+                1,
+                1,
+                12.5m,
+                true);
+
+            // Assert
+            Assert.Same(result, updatedResult);
+            resultServiceMock.VerifyAll();
         }
 
         [Fact]

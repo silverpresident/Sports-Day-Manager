@@ -72,5 +72,29 @@ namespace SportsDay.Web.McpTools
 
             return await _houseLeaderService.CreateAsync(leader);
         }
+
+        [McpServerTool(Name = "update_house")]
+        [Description("Updates a house's name, colours, and optional logo URL. Requires Administrator role.")]
+        public async Task<House> UpdateHouseAsync(
+            int houseId,
+            string name,
+            string color,
+            string colorName,
+            string? logoUrl = null)
+        {
+            _authorizationService.RequireAdministrator("update_house");
+
+            var house = await _houseService.GetByIdAsync(houseId)
+                ?? throw new KeyNotFoundException("House not found.");
+
+            house.Name = name;
+            house.Color = color;
+            house.ColorName = colorName;
+            house.LogoUrl = logoUrl;
+            house.UpdatedBy = _userContext.UserName;
+
+            await _houseService.UpdateAsync(house);
+            return house;
+        }
     }
 }

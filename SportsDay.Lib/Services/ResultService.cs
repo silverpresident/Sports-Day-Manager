@@ -28,6 +28,69 @@ public class ResultService : IResultService
     }
 
     /// <inheritdoc />
+    public async Task<Models.Result> UpdateResultAsync(
+        Guid resultId,
+        Guid participantId,
+        int houseId,
+        int? placement,
+        decimal? speedOrDistance,
+        string? resultLabel,
+        bool isPublished,
+        string updatedBy)
+    {
+        try
+        {
+            var result = await _context.Results
+                .Include(r => r.Event)
+                .Include(r => r.Participant)
+                .FirstOrDefaultAsync(r => r.Id == resultId)
+                ?? throw new KeyNotFoundException("Result not found.");
+
+            var participant = await _context.Participants.FindAsync(participantId)
+                ?? throw new KeyNotFoundException("Participant not found.");
+
+            if (participant.HouseId != houseId || participant.TournamentId != result.TournamentId)
+            {
+                throw new InvalidOperationException("The participant must belong to the specified house and tournament.");
+            }
+
+            result.ParticipantId = participantId;
+            result.Participant = participant;
+            result.HouseId = houseId;
+            result.IsPublished = isPublished;
+            result.ResultLabel = string.IsNullOrWhiteSpace(resultLabel) ? null : resultLabel;
+
+            if (result.ResultLabel != null)
+            {
+                result.Points = 0;
+                result.Placement = null;
+                result.SpeedOrDistance = null;
+                result.IsNewRecord = false;
+                result.IsDisqualified = result.ResultLabel == "DQ";
+            }
+            else
+            {
+                result.Placement = placement;
+                result.SpeedOrDistance = speedOrDistance;
+                result.IsDisqualified = false;
+                result.Points = CalculatePoints(result.Event.PointSystem, placement);
+            }
+
+            result.UpdatedAt = DateTime.Now;
+            result.UpdatedBy = updatedBy;
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("Result {ResultId} updated by {UpdatedBy}", resultId, updatedBy);
+            return result;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating result {ResultId}", resultId);
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
     public async Task<ResultsIndexViewModel> GetResultsIndexAsync(
         DivisionType? division = null,
         EventClass? eventClass = null,
@@ -437,5 +500,16 @@ public class ResultService : IResultService
             TournamentName = result.Tournament.Name,
             RecordedAt = result.CreatedAt
         };
+    }
+
+    private static int CalculatePoints(string pointSystem, int? placement)
+    {
+        if (!placement.HasValue)
+        {
+            return 0;
+        }
+
+        var points = pointSystem.Split(',').Select(int.Parse).ToList();
+        return placement.Value <= points.Count ? points[placement.Value - 1] : 0;
     }
 }

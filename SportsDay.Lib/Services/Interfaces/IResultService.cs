@@ -1,4 +1,5 @@
 using SportsDay.Lib.Enums;
+using SportsDay.Lib.Models;
 using SportsDay.Lib.ViewModels;
 
 namespace SportsDay.Lib.Services.Interfaces;
@@ -9,6 +10,28 @@ namespace SportsDay.Lib.Services.Interfaces;
 /// </summary>
 public interface IResultService
 {
+    /// <summary>
+    /// Updates a result and recalculates its points from the event point system.
+    /// </summary>
+    /// <param name="resultId">The result to update.</param>
+    /// <param name="participantId">The participant associated with the result.</param>
+    /// <param name="houseId">The participant's house.</param>
+    /// <param name="placement">The placement, if applicable.</param>
+    /// <param name="speedOrDistance">The measured speed or distance, if applicable.</param>
+    /// <param name="resultLabel">An optional DQ, DNF, or DNS status.</param>
+    /// <param name="isPublished">Whether the result is publicly visible.</param>
+    /// <param name="updatedBy">The user making the update.</param>
+    /// <returns>The updated result.</returns>
+    Task<Result> UpdateResultAsync(
+        Guid resultId,
+        Guid participantId,
+        int houseId,
+        int? placement,
+        decimal? speedOrDistance,
+        string? resultLabel,
+        bool isPublished,
+        string updatedBy);
+
     /// <summary>
     /// Gets the complete results index view model with filtering options.
     /// </summary>

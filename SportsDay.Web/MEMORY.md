@@ -16,3 +16,4 @@
 - `update_participant` is available through MCP for personal details and notes; it authorizes the participant's existing house and uses `ParticipantService` to recalculate age/classification.
 - `update_tournament` is available through MCP to administrators for a tournament's name, tournament date, and age calculation date; activation remains a separate MCP operation.
 - `update_event` and `update_event_template` are administrator-only MCP tools. Event updates preserve the tournament association; template updates apply all configurable event settings.
+- `update_house` and `update_result` are administrator-only MCP tools. Result updates recalculate points from the event point system and broadcast the updated result through `SportsHub`.

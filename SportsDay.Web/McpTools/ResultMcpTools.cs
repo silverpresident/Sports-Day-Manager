@@ -1,8 +1,9 @@
 using System.ComponentModel;
+using Microsoft.AspNetCore.SignalR;
 using ModelContextProtocol.Server;
-using SportsDay.Lib.Enums;
 using SportsDay.Lib.Services.Interfaces;
 using SportsDay.Lib.ViewModels;
+using SportsDay.Web.Hubs;
 
 namespace SportsDay.Web.McpTools
 {
@@ -11,11 +12,19 @@ namespace SportsDay.Web.McpTools
     {
         private readonly IResultService _resultService;
         private readonly McpUserContext _userContext;
+        private readonly McpAuthorizationService _authorizationService;
+        private readonly IHubContext<SportsHub> _hubContext;
 
-        public ResultMcpTools(IResultService resultService, McpUserContext userContext)
+        public ResultMcpTools(
+            IResultService resultService,
+            McpUserContext userContext,
+            McpAuthorizationService authorizationService,
+            IHubContext<SportsHub> hubContext)
         {
             _resultService = resultService;
             _userContext = userContext;
+            _authorizationService = authorizationService;
+            _hubContext = hubContext;
         }
 
         [McpServerTool(Name = "list_all_results")]
@@ -51,6 +60,42 @@ namespace SportsDay.Web.McpTools
         public async Task<ResultStatisticsViewModel> GetResultStatisticsAsync()
         {
             return await _resultService.GetResultStatisticsAsync();
+        }
+
+        [McpServerTool(Name = "update_result")]
+        [Description("Updates a result, including placement, measurement, status, and publication. Points are recalculated automatically. Requires Administrator role.")]
+        public async Task<SportsDay.Lib.Models.Result> UpdateResultAsync(
+            Guid resultId,
+            Guid participantId,
+            int houseId,
+            int? placement,
+            decimal? speedOrDistance,
+            bool isPublished,
+            string? resultLabel = null)
+        {
+            _authorizationService.RequireAdministrator("update_result");
+
+            var result = await _resultService.UpdateResultAsync(
+                resultId,
+                participantId,
+                houseId,
+                placement,
+                speedOrDistance,
+                resultLabel,
+                isPublished,
+                _userContext.UserName);
+
+            var resultDisplay = result.ResultLabel
+                ?? result.Placement?.ToString()
+                ?? result.SpeedOrDistance?.ToString()
+                ?? string.Empty;
+            await _hubContext.Clients.All.SendAsync(
+                "ReceiveResult",
+                result.Event.Name,
+                result.Participant.FullName,
+                resultDisplay);
+
+            return result;
         }
     }
 }
