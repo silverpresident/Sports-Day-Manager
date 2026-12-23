@@ -11,3 +11,4 @@
 - The fallback authorization policy requires authentication. Public MVC controllers must explicitly use `[AllowAnonymous]`.
 - External OAuth providers are registered only when both credentials are configured. Sensitive authentication, MCP, and login paths have fixed-window rate limits.
 - MCP bearer tokens require the `mcp` scope and include client binding (`azp`); JWT security-stamp validation rejects tokens after a security-stamp change.
+- VS Code launches `SportsDay Web (Development)` from `.vscode/launch.json` on HTTPS 7260 and HTTP 5260; the `test` task runs the solution test suite.
