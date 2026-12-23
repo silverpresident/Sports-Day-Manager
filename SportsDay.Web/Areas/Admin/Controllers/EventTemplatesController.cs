@@ -347,8 +347,10 @@ public class EventTemplatesController : AdminBaseController
                 .Cast<EventClass>()
                 .Select(c => new
                 {
-                    Id = c.ToString(),
-                    Name = c == EventClass.Open ? "Open" : $"Class {(int)c}"
+                    Id = ((int) c).ToString(),
+                    //Name = c == EventClass.Open ? "Open" : $"Class {(int)c}"
+                    Name = c.ToString()
+                    //Name = EventClass.GetName(c)
                 }),
             "Id", "Name");
 
