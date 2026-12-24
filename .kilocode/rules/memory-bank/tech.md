@@ -247,7 +247,7 @@ RequiredUniqueChars = 1
   - Beckford: #FF0000 (Red)
   - Bell: #006400 (Green)
   - Campbell: #FFA500 (Orange)
-  - Nutall: #800080 (Purple)
+  - Nuttall: #800080 (Purple)
   - Smith: #0000FF (Blue)
   - Wortley: #FFFF00 (Yellow)
 

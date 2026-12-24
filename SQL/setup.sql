@@ -216,7 +216,7 @@ BEGIN
     (1, 'Beckford', '#FF0000', 'Red'),
     (2, 'Bell', '#006400', 'Green'),
     (3, 'Campbell', '#FFA500', 'Orange'),
-    (4, 'Nutall', '#800080', 'Purple'),
+    (4, 'Nuttall', '#800080', 'Purple'),
     (5, 'Smith', '#0000FF', 'Blue'),
     (6, 'Wortley', '#FFFF00', 'Yellow');
 END

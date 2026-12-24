@@ -114,7 +114,7 @@ Sports Day Manager is a real-time tournament management system that transforms h
 ### House System
 - Six permanent houses with distinct colors
 - Beckford (Red), Bell (Green), Campbell (Orange)
-- Nutall (Purple), Smith (Blue), Wortley (Yellow)
+- Nuttall (Purple), Smith (Blue), Wortley (Yellow)
 - Point accumulation across divisions
 - Participant roster management
 

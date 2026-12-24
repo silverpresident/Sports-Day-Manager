@@ -24,7 +24,6 @@ The `EventTemplate` entity stores reusable event configurations independent of t
 | Name | string (100) | Event name (e.g., "100m", "High Jump") |
 | GenderGroup | DivisionType | Boys, Girls, or Open |
 | ClassGroupNumber | int | 0 (Open) through 4 (Class 4) |
-| AgeGroup | string (10) | Age group identifier (e.g., "U14", "U16", "Open") |
 | ParticipantMaxAge | int | Maximum age for participants (0 = no limit) |
 | ParticipantLimit | int | Maximum participants in the event (0 = no limit) |
 | MaxParticipantsPerHouse | int | Maximum entries from a single house (0 = no limit) |

@@ -157,7 +157,8 @@ This happens automatically during application startup, so no manual intervention
 > `ClassGroupNumber` (`0` for Open and `1`–`4` for Classes 1–4). Earlier
 > versions of `SQL/setup.sql` created a required `Events.ClassGroup` text
 > column, and some versions created `Participants.EventClassGroup`. Apply the
-> EF Core migrations before adding data: `RemoveLegacyEventClassGroup` and
+> EF Core migrations before adding data: `RemoveLegacyEventClassGroup`,
+> `RemoveLegacyEventTemplateClassGroup`, and
 > `RemoveLegacyParticipantEventClassGroup` remove these obsolete columns.
 
 ### Manual Setup (Alternative)

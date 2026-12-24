@@ -162,7 +162,7 @@ Sports Day Manager follows a layered architecture pattern with clear separation 
 
 **House** (Integer ID)
 - Permanent entities representing the six school houses
-- Fixed set: Beckford, Bell, Campbell, Nutall, Smith, Wortley
+- Fixed set: Beckford, Bell, Campbell, Nuttall, Smith, Wortley
 - Each has a color and optional logo URL
 
 **Event** (GUID)

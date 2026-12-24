@@ -232,7 +232,7 @@ Web application with public, admin, and house leader interfaces.
 1. **Beckford** - Red (#FF0000)
 2. **Bell** - Green (#006400)
 3. **Campbell** - Orange (#FFA500)
-4. **Nutall** - Purple (#800080)
+4. **Nuttall** - Purple (#800080)
 5. **Smith** - Blue (#0000FF)
 6. **Wortley** - Yellow (#FFFF00)
 

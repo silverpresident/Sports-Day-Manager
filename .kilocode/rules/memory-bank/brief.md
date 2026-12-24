@@ -33,7 +33,7 @@ Enable efficient management and real-time tracking of a school sports day tourna
 
 ### Administrative Interface
 - Tournament management (create, activate, manage)
-- House management (6 houses: Beckford, Bell, Campbell, Nutall, Smith, Wortley)
+- House management (6 houses: Beckford, Bell, Campbell, Nuttall, Smith, Wortley)
 - Event management (scheduling, categories, point systems)
 - Participant registration and management
 - Results entry with automatic point calculation
