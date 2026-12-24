@@ -70,6 +70,39 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
         Assert.Contains("unsupported_grant_type", await response.Content.ReadAsStringAsync());
     }
 
+    [Fact]
+    public async Task UnknownPublicUrl_ReturnsFriendlyNotFoundPage()
+    {
+        var response = await _client.GetAsync("/this-page-does-not-exist");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Contains("Page Not Found", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task LoginWithoutAntiforgeryToken_ReturnsFriendlyBadRequestPage()
+    {
+        var response = await _client.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Email"] = "user@example.com",
+            ["Password"] = "invalid-password"
+        }));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("Request Error", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task PublicPage_IncludesSecurityHeaders()
+    {
+        var response = await _client.GetAsync("/Dashboard/Privacy");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
+        Assert.Equal("DENY", response.Headers.GetValues("X-Frame-Options").Single());
+        Assert.Contains("frame-ancestors 'none'", response.Headers.GetValues("Content-Security-Policy").Single());
+    }
+
     public sealed class TestApplicationFactory : WebApplicationFactory<Program>
     {
         public TestApplicationFactory()

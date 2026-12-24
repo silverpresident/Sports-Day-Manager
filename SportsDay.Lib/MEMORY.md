@@ -8,3 +8,4 @@
 - Legacy event-template setup scripts may create a required `EventTemplates.ClassGroup` column. Migration `20261224151000_RemoveLegacyEventTemplateClassGroup` removes it; templates use `ClassGroupNumber`.
 - `ParticipantService` is the sole authority for participant age/classification on create and update: it uses the tournament `AgeDate` and the configured `EventClassGroup`, overwriting submitted `AgeInYears`, `AgeGroup`, and `ClassGroupNumber` values.
 - `AnnouncementService`, `EventUpdateService`, and `StandingSummaryService` provide CRUD for announcements/updates and rebuild persisted overall or division standings (optionally for one house).
+- Public house details project leader display values from Identity users and never expose `HouseLeader.UserId`. Result and record filter options are sourced from active-tournament events; result house options are sourced from all houses, independent of results.

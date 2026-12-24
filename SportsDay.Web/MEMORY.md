@@ -20,3 +20,6 @@
 - Administrator MCP tools manage house leaders, list Identity users with roles, manage announcements, event updates, and event class groups, and rebuild standings scoped by tournament, division, and house.
 - Area-specific layouts use green public, red admin, and blue house-leader navbar backgrounds, styled in `wwwroot/css/site.css`.
 - Administrators manage Identity accounts at `/Admin/Users`: create, edit (including roles/password), and enable/disable accounts; the current administrator and sole enabled administrator cannot be disabled.
+- Public dashboard updates are owned by `wwwroot/js/dashboard.js`; it creates the sole public `/SportsHub` connection and refreshes only the Dashboard partial endpoints and dedicated containers.
+- Public MVC 400/404 responses re-execute through the anonymous `/Error/{statusCode}` status page. OAuth, MCP, Swagger, and SignalR protocol routes are excluded so their protocol responses remain intact.
+- Public responses include CSP, `nosniff`, frame, referrer, and permissions-policy headers. The CSP currently permits inline code while legacy views are migrated.

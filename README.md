@@ -36,6 +36,8 @@ A .NET 10 MVC application for managing St. Jago High School's annual sports day 
 - **Role-based Access** - Administrator, Judge, Announcer, HouseLeader, Viewer roles
 - **Audit Trail** - Complete tracking of all changes with user and timestamp
 - **Responsive Design** - Mobile-friendly interface for on-field use
+- **Safe Public Errors** - Friendly 400/404 pages that do not reveal implementation details
+- **Browser Hardening** - CSP, clickjacking, content-type, referrer, and permissions-policy response headers
 - **MCP Server** - Authenticated Model Context Protocol tools for tournament operations
 
 ## Prerequisites
