@@ -7,13 +7,24 @@ public class HouseDetailsViewModel
 {
     public House House { get; set; } = null!;
     public Tournament? ActiveTournament { get; set; }
-    public IEnumerable<HouseLeader> HouseLeaders { get; set; } = new List<HouseLeader>();
+    public IEnumerable<HouseLeaderViewModel> HouseLeaders { get; set; } = new List<HouseLeaderViewModel>();
     public int TotalPoints { get; set; }
     public int OverallRank { get; set; }
     public int TotalHouses { get; set; }
     public IEnumerable<HouseEventResultViewModel> EventResults { get; set; } = new List<HouseEventResultViewModel>();
     public IEnumerable<DivisionSummaryViewModel> DivisionSummaries { get; set; } = new List<DivisionSummaryViewModel>();
     public IEnumerable<HouseRankingViewModel> AllHouseRankings { get; set; } = new List<HouseRankingViewModel>();
+}
+
+/// <summary>
+/// Represents a house leader for public display without exposing an Identity user identifier.
+/// </summary>
+public class HouseLeaderViewModel
+{
+    /// <summary>
+    /// Gets or sets the leader's display name or email address.
+    /// </summary>
+    public string DisplayName { get; set; } = string.Empty;
 }
 
 public class HouseEventResultViewModel

@@ -171,57 +171,5 @@
 </div>
 
 @section Scripts {
-    <script>
-        // Initialize SignalR connection
-        var connection = new signalR.HubConnectionBuilder()
-            .withUrl("/SportsHub")
-            .withAutomaticReconnect()
-            .build();
-
-        connection.start().then(function () {
-            console.log("SignalR connected");
-        }).catch(function (err) {
-            console.error("SignalR connection error:", err.toString());
-        });
-
-        // Handle real-time updates
-        connection.on("ReceiveAnnouncement", function () {
-            refreshAnnouncements();
-        });
-
-        connection.on("ReceiveUpdate", function () {
-            refreshUpdates();
-        });
-
-        connection.on("ReceiveResult", function () {
-            refreshLeaderboard();
-            refreshUpdates();
-        });
-
-        // Refresh functions
-        function refreshAnnouncements() {
-            $.get('@Url.Action("GetAnnouncements", "Dashboard")', function (data) {
-                $('#announcements-container').html(data);
-            });
-        }
-
-        function refreshUpdates() {
-            $.get('@Url.Action("GetUpdates", "Dashboard")', function (data) {
-                $('#updates-container').html(data);
-            });
-        }
-
-        function refreshLeaderboard() {
-            $.get('@Url.Action("GetLeaderboard", "Dashboard")', function (data) {
-                $('#leaderboard-container').html(data);
-            });
-        }
-
-        // Auto-refresh every 2 minutes as fallback
-        setInterval(function () {
-            refreshAnnouncements();
-            refreshUpdates();
-            refreshLeaderboard();
-        }, 120000);
-    </script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
 }

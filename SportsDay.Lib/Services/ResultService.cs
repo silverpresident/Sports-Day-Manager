@@ -258,11 +258,10 @@ public class ResultService : IResultService
                 return Enumerable.Empty<string>();
             }
 
-            var categories = await _context.Results
+            var categories = await _context.Events
                 .AsNoTracking()
-                .Include(r => r.Event)
-                .Where(r => r.TournamentId == activeTournament.Id && r.Placement.HasValue)
-                .Select(r => r.Event.Category)
+                .Where(e => e.TournamentId == activeTournament.Id)
+                .Select(e => e.Category)
                 .Distinct()
                 .OrderBy(c => c)
                 .ToListAsync();
@@ -287,12 +286,9 @@ public class ResultService : IResultService
                 return Enumerable.Empty<(int, string)>();
             }
 
-            var houses = await _context.Results
+            var houses = await _context.Houses
                 .AsNoTracking()
-                .Include(r => r.House)
-                .Where(r => r.TournamentId == activeTournament.Id && r.Placement.HasValue)
-                .Select(r => new { r.House.Id, r.House.Name })
-                .Distinct()
+                .Select(h => new { h.Id, h.Name })
                 .OrderBy(h => h.Name)
                 .ToListAsync();
 
@@ -316,12 +312,10 @@ public class ResultService : IResultService
                 return Enumerable.Empty<(Guid, string)>();
             }
 
-            var events = await _context.Results
+            var events = await _context.Events
                 .AsNoTracking()
-                .Include(r => r.Event)
-                .Where(r => r.TournamentId == activeTournament.Id && r.Placement.HasValue)
-                .Select(r => new { r.Event.Id, r.Event.Name })
-                .Distinct()
+                .Where(e => e.TournamentId == activeTournament.Id)
+                .Select(e => new { e.Id, e.Name })
                 .OrderBy(e => e.Name)
                 .ToListAsync();
 

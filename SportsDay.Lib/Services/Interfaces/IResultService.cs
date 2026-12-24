@@ -83,19 +83,19 @@ public interface IResultService
     Task<ResultViewModel?> GetResultByIdAsync(Guid resultId);
 
     /// <summary>
-    /// Gets all unique categories that have results.
+    /// Gets all categories configured by events in the active tournament.
     /// </summary>
     /// <returns>Collection of category names.</returns>
     Task<IEnumerable<string>> GetCategoriesWithResultsAsync();
 
     /// <summary>
-    /// Gets all houses that have results.
+    /// Gets all houses available for filtering.
     /// </summary>
     /// <returns>Collection of house ID and name pairs.</returns>
     Task<IEnumerable<(int Id, string Name)>> GetHousesWithResultsAsync();
 
     /// <summary>
-    /// Gets all events that have results.
+    /// Gets all events in the active tournament.
     /// </summary>
     /// <returns>Collection of event ID and name pairs.</returns>
     Task<IEnumerable<(Guid Id, string Name)>> GetEventsWithResultsAsync();

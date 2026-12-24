@@ -95,7 +95,7 @@ public class RecordService : IRecordService
             }
 
             var events = await _context.Events
-                .Where(e => e.TournamentId == activeTournament.Id && e.Record != null)
+                .Where(e => e.TournamentId == activeTournament.Id)
                 .OrderBy(e => e.Category)
                 .ThenBy(e => e.GenderGroup)
                 .ThenBy(e => e.ClassGroupNumber)
@@ -302,15 +302,7 @@ public class RecordService : IRecordService
                 .Distinct()
                 .ToListAsync();
 
-            var resultCategories = await _context.Results
-                .AsNoTracking()
-                .Include(r => r.Event)
-                .Where(r => r.TournamentId == activeTournament.Id && r.IsNewRecord)
-                .Select(r => r.Event.Category)
-                .Distinct()
-                .ToListAsync();
-
-            return eventCategories.Union(resultCategories).Distinct().OrderBy(c => c);
+            return eventCategories.OrderBy(c => c);
         }
         catch (Exception ex)
         {

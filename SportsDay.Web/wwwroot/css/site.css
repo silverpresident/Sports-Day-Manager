@@ -225,3 +225,37 @@ body {
     height: 1rem;
     border-width: 0.2em;
 }
+
+/* Login */
+.login-page .btn-outline-danger {
+    border-width: 2px;
+}
+
+.login-page .btn-outline-danger:hover {
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+
+.login-page .card {
+    border: none;
+    border-radius: 12px;
+}
+
+.login-page .form-control:focus {
+    border-color: #006400;
+    box-shadow: 0 0 0 0.2rem rgba(0, 100, 0, 0.25);
+}
+
+.login-page .form-check-input:checked {
+    background-color: #006400;
+    border-color: #006400;
+}
+
+.login-page hr {
+    opacity: 0.15;
+}
+
+/* Status pages */
+.status-page-card {
+    max-width: 42rem;
+}

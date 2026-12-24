@@ -120,3 +120,5 @@ fix the ui of the admin area, implement he views and controllers. Use bootstrap 
 THe admin UI does not expose a way for me to manage users.
 I needs to be able to view, add, edit, disable/enable user accounts 
 ===
+Check all features related to Events and EventTemplates for alignment.
+Remember especially the docs, services, views, controllers and MCP tools.

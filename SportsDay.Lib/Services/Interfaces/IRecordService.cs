@@ -63,7 +63,7 @@ public interface IRecordService
     Task<RecordViewModel?> GetRecordByEventIdAsync(Guid eventId);
 
     /// <summary>
-    /// Gets all unique categories that have records.
+    /// Gets all categories configured by events in the active tournament.
     /// </summary>
     /// <returns>Collection of category names.</returns>
     Task<IEnumerable<string>> GetCategoriesWithRecordsAsync();

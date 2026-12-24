@@ -203,7 +203,6 @@ public class HouseService : IHouseService
             var activeTournament = await _tournamentService.GetActiveTournamentAsync();
             
             var house = await _context.Houses
-                .Include(h => h.HouseLeaders)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(h => h.Id == id);
 
@@ -212,6 +211,18 @@ public class HouseService : IHouseService
                 _logger.LogWarning("House {Id} not found", id);
                 return null;
             }
+
+            var houseLeaders = await (
+                from houseLeader in _context.HouseLeaders.AsNoTracking()
+                join user in _context.Users.AsNoTracking() on houseLeader.UserId equals user.Id into users
+                from user in users.DefaultIfEmpty()
+                where houseLeader.HouseId == id
+                orderby user.Email ?? user.UserName
+                select new HouseLeaderViewModel
+                {
+                    DisplayName = user.Email ?? user.UserName ?? "House leader"
+                })
+                .ToListAsync();
 
             // Get results for this house in the active tournament
             var houseResults = activeTournament != null
@@ -280,7 +291,7 @@ public class HouseService : IHouseService
             {
                 House = house,
                 ActiveTournament = activeTournament,
-                HouseLeaders = house.HouseLeaders,
+                HouseLeaders = houseLeaders,
                 TotalPoints = totalPoints,
                 OverallRank = overallRank,
                 TotalHouses = allHouseRankings.Count(),
