@@ -1,0 +1,19 @@
+@model SportsDay.Web.Models.CreateUserViewModel
+@{
+    ViewData["Title"] = "Add User";
+}
+
+<div class="container">
+    <h1 class="h3 mb-4"><i class="bi bi-person-plus text-success me-2"></i>Add User</h1>
+    <form asp-action="Create" method="post" class="card"><div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <div class="row g-3">
+            <div class="col-md-6"><label asp-for="UserName" class="form-label"></label><input asp-for="UserName" class="form-control" autocomplete="username" /><span asp-validation-for="UserName" class="text-danger"></span></div>
+            <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" autocomplete="email" /><span asp-validation-for="Email" class="text-danger"></span></div>
+            <div class="col-md-6"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" autocomplete="new-password" /><span asp-validation-for="Password" class="text-danger"></span></div>
+            <div class="col-md-6"><label asp-for="SelectedRoles" class="form-label d-block"></label>@foreach (var role in Model.AvailableRoles) { <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="SelectedRoles" value="@role" id="role-@role" @(Model.SelectedRoles.Contains(role) ? "checked" : null) /><label class="form-check-label" for="role-@role">@role</label></div> }</div>
+        </div>
+    </div><div class="card-footer text-end"><a asp-action="Index" class="btn btn-outline-secondary">Cancel</a><button type="submit" class="btn btn-success ms-2">Create User</button></div></form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

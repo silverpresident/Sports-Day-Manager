@@ -19,3 +19,4 @@
 - `update_house` and `update_result` are administrator-only MCP tools. Result updates recalculate points from the event point system and broadcast the updated result through `SportsHub`.
 - Administrator MCP tools manage house leaders, list Identity users with roles, manage announcements, event updates, and event class groups, and rebuild standings scoped by tournament, division, and house.
 - Area-specific layouts use green public, red admin, and blue house-leader navbar backgrounds, styled in `wwwroot/css/site.css`.
+- Administrators manage Identity accounts at `/Admin/Users`: create, edit (including roles/password), and enable/disable accounts; the current administrator and sole enabled administrator cannot be disabled.
