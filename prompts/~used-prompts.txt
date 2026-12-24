@@ -31,7 +31,7 @@ UPdate the events service and use this service in  the controllers
 == DETAILS VIEW AND ACTION
 - add a button to allow adding participants 
    available participants should be based on Division and Class except for Open class events where all participant are eligible
-- add a button to the ruls entiry which allow the user to edit that single result entry.
+- add a button to the rules entry which allow the user to edit that single result entry.
 
 == RESULTS
 - Create a separate view which allow you to enter the results for all participants in one view.
@@ -106,4 +106,17 @@ I need an MCP tool for
 - triggering a summary: for tournament, division, house
 
 Ensure there are MCP for manging all aspects of the system
+===
+
+fix the ui of the public project. Use bootstrap and bootstrap icon. USe the specified theme colours and and make the display elegant.
+
+the tournament model (and db) needs a field for IsActive and should allow a single tournament to be made active at any given time.
+
+In the Lib project, Create a service to manage the ActiveTournament.
+
+
+fix the ui of the admin area, implement he views and controllers. Use bootstrap and bootstrap icon. USe the specified theme colours and and make the display elegant.
+===
+THe admin UI does not expose a way for me to manage users.
+I needs to be able to view, add, edit, disable/enable user accounts 
 ===

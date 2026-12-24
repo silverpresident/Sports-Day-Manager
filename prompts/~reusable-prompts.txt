@@ -11,9 +11,7 @@ Help me improve this prompt for ai agent being used in vs code. It already knows
 Always use  paragraph type descriptions in place of tables
 Here is what I have already written as  my prompt:
 
-
 Based on your knowledge of this project help me improve this prompt:
-
 
 The documentation needs some updating. Review the project and the documentation files and update them accordingly. While you are at it do a generalized check of the project and give me a report of any apparent issues, unimplemented features or poorly implemented features.
 
@@ -24,3 +22,8 @@ Make a list of each feature that needs to be checked
 - from public view
 
 Save this list in the docs
+
+----
+Here is a feature verification check list.
+Test this site and make a list of what works and what does not work. 
+Apart from the list of what does not work, create a section with detailed information on what does not work (bugs) with as much information as can be help full in fixing the issue.
