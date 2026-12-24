@@ -39,6 +39,14 @@ public class Event : BaseEntity, IEvent
         }
     }
 
+    [NotMapped]
+    public string Label
+    {
+        get
+        {
+            return  $"{GenderGroup} {ClassGroupLabel} {Name}";
+        }
+    }
     [Required]
     [StringLength(10)]
     public string AgeGroup { get; set; } = string.Empty;

@@ -43,6 +43,14 @@ public class EventTemplate : BaseEntity, IEvent
         }
     }
 
+    [NotMapped]
+    public string Label
+    {
+        get
+        {
+            return  $"{GenderGroup} {ClassGroupLabel} {Name}";
+        }
+    }
 
     [Display(Name = "Max Age")]
     public int ParticipantMaxAge { get; set; } = 0;

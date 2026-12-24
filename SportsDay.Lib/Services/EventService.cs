@@ -145,6 +145,14 @@ public class EventService : IEventService
             {
                 evt.EventNumber = await GetNextEventNumberAsync(evt.TournamentId);
             }
+            if (evt.Category == "Track")
+            {
+                evt.Type = EventType.Speed;
+            }
+            else if (evt.Category == "Field")
+            {
+                evt.Type = EventType.Distance;
+            }
 
             _context.Events.Add(evt);
             await _context.SaveChangesAsync();
@@ -167,6 +175,14 @@ public class EventService : IEventService
             evt.UpdatedAt = DateTime.Now;
             evt.UpdatedBy = evt.UpdatedBy ?? "system";
 
+            if (evt.Category == "Track")
+            {
+                evt.Type = EventType.Speed;
+            }
+            else if (evt.Category == "Field")
+            {
+                evt.Type = EventType.Distance;
+            }
             _context.Events.Update(evt);
             await _context.SaveChangesAsync();
 
@@ -366,7 +382,7 @@ public class EventService : IEventService
             var participant = await _context.Participants
                 .Include(p => p.House)
                 .FirstOrDefaultAsync(p => p.Id == participantId);
-            
+
             if (participant == null)
             {
                 throw new InvalidOperationException($"Participant {participantId} not found");
