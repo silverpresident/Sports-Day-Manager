@@ -40,6 +40,11 @@
             "label": "watch",
             "command": "dotnet",
             "type": "process",
+            "options": {
+                "env": {
+                    "DOTNET_WATCH_SUPPRESS_STATIC_FILE_HANDLING": "1"
+                }
+            },
             "args": [
                 "watch",
                 "run",
@@ -60,14 +65,6 @@
             ],
             "problemMatcher": "$msCompile",
             "group": "test"
-        },
-        {
-            "label": "buildAndWatch",
-            "dependsOrder": "sequence",
-            "dependsOn": [
-                "build",
-                "watch"
-            ]
         }
     ]
 }

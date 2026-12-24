@@ -27,3 +27,7 @@ Save this list in the docs
 Here is a feature verification check list.
 Test this site and make a list of what works and what does not work. 
 Apart from the list of what does not work, create a section with detailed information on what does not work (bugs) with as much information as can be help full in fixing the issue.
+
+---
+This document `feature-verification-report.md` contains an audit of the features of the system when not logged in.
+Look at the issue identified and make a plan to fix each.
