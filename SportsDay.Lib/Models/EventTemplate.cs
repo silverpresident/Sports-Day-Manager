@@ -8,7 +8,7 @@ namespace SportsDay.Lib.Models;
 /// Represents a template for events that can be copied to create events in a tournament.
 /// Event templates are independent of tournaments and store standard event configurations.
 /// </summary>
-public class EventTemplate : BaseEntity
+public class EventTemplate : BaseEntity, IEvent
 {
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

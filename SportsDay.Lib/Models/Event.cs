@@ -5,7 +5,7 @@ using SportsDay.Lib.Enums;
 
 namespace SportsDay.Lib.Models;
 
-public class Event : BaseEntity
+public class Event : BaseEntity, IEvent
 {
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
