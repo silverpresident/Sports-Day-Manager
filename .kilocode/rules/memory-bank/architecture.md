@@ -167,14 +167,14 @@ Sports Day Manager follows a layered architecture pattern with clear separation 
 
 **Event** (GUID)
 - Belongs to a Tournament
-- Has ClassGroup (Open, Class 1-4), GenderGroup (Boys, Girls, Open)
+- Has ClassGroupNumber (0 = Open; 1-4 = Classes 1-4), GenderGroup (Boys, Girls, Open)
 - Tracks record, record holder, point system
 - Status: Scheduled, InProgress, Completed, Cancelled
 - Type: Distance or Speed
 
 **EventTemplate** (GUID)
 - Independent of tournaments (reusable templates)
-- Same classification as Event: ClassGroup, GenderGroup, Category, Type
+- Same classification as Event: ClassGroupNumber, GenderGroup, Category, Type
 - Stores record information: Record, RecordHolder, RecordSettingYear, RecordNote
 - IsActive flag for filtering during import
 - Can be imported into tournaments to create Event instances

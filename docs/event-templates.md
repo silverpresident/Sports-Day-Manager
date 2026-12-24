@@ -92,7 +92,7 @@ File: `SQL/setup-event-templates.sql`
 Creates the EventTemplates table with:
 - All required columns
 - Default values
-- Indexes for common queries (ClassGroup, GenderGroup, Category, IsActive)
+- Indexes for common queries (ClassGroupNumber, GenderGroup, Category, IsActive)
 
 ### Data Population
 

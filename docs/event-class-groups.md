@@ -152,11 +152,13 @@ The EventClassGroups are automatically seeded when the application starts via th
 
 This happens automatically during application startup, so no manual intervention is required.
 
-> **Legacy database note:** Earlier versions of `SQL/setup.sql` created a required
-> `Participants.EventClassGroup` text column. The application now uses
-> `Participants.ClassGroupNumber`. Apply the EF Core migrations before adding
-> participants; the `RemoveLegacyParticipantEventClassGroup` migration removes
-> the obsolete column.
+> **Legacy database note:** The supported classification field for events,
+> event templates, participants, and summaries is the integer
+> `ClassGroupNumber` (`0` for Open and `1`–`4` for Classes 1–4). Earlier
+> versions of `SQL/setup.sql` created a required `Events.ClassGroup` text
+> column, and some versions created `Participants.EventClassGroup`. Apply the
+> EF Core migrations before adding data: `RemoveLegacyEventClassGroup` and
+> `RemoveLegacyParticipantEventClassGroup` remove these obsolete columns.
 
 ### Manual Setup (Alternative)
 
@@ -188,10 +190,11 @@ Or use SQL Server Management Studio to execute [`SQL/populate-eventclassgroup-da
 
 ### Event Creation/Editing
 
-When creating or editing events, set the `ClassGroupNumber` based on the selected `ClassGroup` enum:
+When creating or editing events, set `ClassGroupNumber` directly. Use `0` for
+Open and `1` through `4` for Classes 1 through 4:
 
 ```csharp
-event.ClassGroupNumber = (int)event.ClassGroup;
+event.ClassGroupNumber = 4;
 ```
 
 ### Participant Registration

@@ -12,8 +12,7 @@ BEGIN
         [Id] UNIQUEIDENTIFIER NOT NULL PRIMARY KEY DEFAULT NEWID(),
         [Name] NVARCHAR(100) NOT NULL,
         [GenderGroup] NVARCHAR(50) NOT NULL,
-        [ClassGroup] NVARCHAR(50) NOT NULL,
-        [AgeGroup] NVARCHAR(10) NOT NULL,
+        [ClassGroupNumber] INT NOT NULL DEFAULT 0,
         [ParticipantMaxAge] INT NOT NULL DEFAULT 0,
         [ParticipantLimit] INT NOT NULL DEFAULT 0,
         [MaxParticipantsPerHouse] INT NOT NULL DEFAULT 0,
@@ -41,10 +40,10 @@ END
 GO
 
 -- Create indexes for common queries
-IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_EventTemplates_ClassGroup' AND object_id = OBJECT_ID('EventTemplates'))
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_EventTemplates_ClassGroupNumber' AND object_id = OBJECT_ID('EventTemplates'))
 BEGIN
-    CREATE INDEX [IX_EventTemplates_ClassGroup] ON [dbo].[EventTemplates] ([ClassGroup]);
-    PRINT 'Index IX_EventTemplates_ClassGroup created.';
+    CREATE INDEX [IX_EventTemplates_ClassGroupNumber] ON [dbo].[EventTemplates] ([ClassGroupNumber]);
+    PRINT 'Index IX_EventTemplates_ClassGroupNumber created.';
 END
 GO
 

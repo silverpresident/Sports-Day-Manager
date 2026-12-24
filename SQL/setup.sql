@@ -53,7 +53,7 @@ BEGIN
         EventNumber INT NOT NULL,
         Name NVARCHAR(100) NOT NULL,
         GenderGroup NVARCHAR(50) NOT NULL,
-        ClassGroup NVARCHAR(50) NOT NULL,
+        ClassGroupNumber INT NOT NULL DEFAULT 0,
         AgeGroup NVARCHAR(50) NOT NULL,
         ParticipantMaxAge INT NOT NULL DEFAULT 0,
         ParticipantLimit INT NOT NULL DEFAULT 0,
