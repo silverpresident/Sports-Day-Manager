@@ -34,7 +34,8 @@ public class EventController : Controller
                     return View(Enumerable.Empty<Event>());
                 }
 
-                var events = await _eventService.GetByActiveTournamentAsync();
+                var events = (await _eventService.GetByActiveTournamentAsync())
+                    .Where(evt => evt.IsPublished);
 
                 _logger.LogInformation("Loaded {EventCount} events for tournament {TournamentId}",
                     events.Count(), activeTournament.Id);
@@ -55,9 +56,13 @@ public class EventController : Controller
             {
                 var evt = await _eventService.GetByIdWithDetailsAsync(id);
 
-                if (evt == null)
+                var activeTournament = await _tournamentService.GetActiveTournamentAsync();
+                if (evt == null
+                    || activeTournament == null
+                    || evt.TournamentId != activeTournament.Id
+                    || !evt.IsPublished)
                 {
-                    _logger.LogWarning("Event not found with ID: {EventId}", id);
+                    _logger.LogWarning("Published event not found with ID: {EventId}", id);
                     return NotFound();
                 }
 

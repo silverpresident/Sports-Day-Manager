@@ -30,6 +30,33 @@ namespace SportsDay.Web.McpTools
             return await _templateService.GetActiveAsync();
         }
 
+        [McpServerTool(Name = "list_all_event_templates")]
+        [Description("Lists active and inactive event templates. Requires Administrator role.")]
+        public async Task<IEnumerable<EventTemplate>> ListAllTemplatesAsync()
+        {
+            _authorizationService.RequireAdministrator("list_all_event_templates");
+            return await _templateService.GetAllAsync();
+        }
+
+        [McpServerTool(Name = "get_event_template_by_id")]
+        [Description("Gets an event template by ID.")]
+        public async Task<EventTemplate?> GetTemplateByIdAsync(Guid templateId) => await _templateService.GetByIdAsync(templateId);
+
+        [McpServerTool(Name = "get_event_templates_by_class_group")]
+        [Description("Lists active templates for a class group.")]
+        public async Task<IEnumerable<EventTemplate>> GetTemplatesByClassGroupAsync(EventClass classGroup) =>
+            await _templateService.GetByClassGroupAsync(classGroup);
+
+        [McpServerTool(Name = "get_event_templates_by_gender_group")]
+        [Description("Lists active templates for a gender group.")]
+        public async Task<IEnumerable<EventTemplate>> GetTemplatesByGenderGroupAsync(DivisionType genderGroup) =>
+            await _templateService.GetByGenderGroupAsync(genderGroup);
+
+        [McpServerTool(Name = "get_event_templates_by_category")]
+        [Description("Lists active templates for a category.")]
+        public async Task<IEnumerable<EventTemplate>> GetTemplatesByCategoryAsync(string category) =>
+            await _templateService.GetByCategoryAsync(category);
+
         [McpServerTool(Name = "create_event_template")]
         [Description("Creates a new event template. Requires Administrator role.")]
         public async Task<EventTemplate> CreateTemplateAsync(
@@ -37,7 +64,17 @@ namespace SportsDay.Web.McpTools
             int classGroupNumber,
             DivisionType genderGroup,
             string category,
-            EventType type)
+            EventType type,
+            int participantMaxAge = 0,
+            int participantLimit = 0,
+            int maxParticipantsPerHouse = 0,
+            string pointSystem = "9,7,6,5,4,3,2,1",
+            decimal? record = null,
+            string? recordHolder = null,
+            int? recordSettingYear = null,
+            string? recordNote = null,
+            string? description = null,
+            bool isActive = true)
         {
             _authorizationService.RequireAdministrator("create_event_template");
 
@@ -49,12 +86,34 @@ namespace SportsDay.Web.McpTools
                 GenderGroup = genderGroup,
                 Category = category,
                 Type = type,
-                IsActive = true,
+                ParticipantMaxAge = participantMaxAge,
+                ParticipantLimit = participantLimit,
+                MaxParticipantsPerHouse = maxParticipantsPerHouse,
+                PointSystem = pointSystem,
+                Record = record,
+                RecordHolder = recordHolder,
+                RecordSettingYear = recordSettingYear,
+                RecordNote = recordNote,
+                Description = description,
+                IsActive = isActive,
                 CreatedBy = _userContext.UserName,
                 CreatedAt = DateTime.Now
             };
 
             return await _templateService.CreateAsync(template);
+        }
+
+        [McpServerTool(Name = "delete_event_template")]
+        [Description("Deletes an event template. Requires Administrator role.")]
+        public async Task<string> DeleteTemplateAsync(Guid templateId)
+        {
+            _authorizationService.RequireAdministrator("delete_event_template");
+            if (!await _templateService.DeleteAsync(templateId))
+            {
+                throw new KeyNotFoundException("Event template not found.");
+            }
+
+            return $"Event template {templateId} deleted.";
         }
 
         [McpServerTool(Name = "update_event_template")]
@@ -109,6 +168,14 @@ namespace SportsDay.Web.McpTools
             _authorizationService.RequireAdministrator("import_templates_to_tournament");
 
             return await _templateService.ImportAllToTournamentAsync(tournamentId, _userContext.UserName);
+        }
+
+        [McpServerTool(Name = "import_selected_templates_to_tournament")]
+        [Description("Imports selected templates into a tournament as events. Requires Administrator role.")]
+        public async Task<IEnumerable<Event>> ImportSelectedTemplatesAsync(Guid tournamentId, IEnumerable<Guid> templateIds)
+        {
+            _authorizationService.RequireAdministrator("import_selected_templates_to_tournament");
+            return await _templateService.ImportToTournamentAsync(templateIds, tournamentId, _userContext.UserName);
         }
     }
 }

@@ -60,7 +60,7 @@ The main listing page displays all templates organized by class and gender:
 
 Form to create a new event template with sections for:
 - Basic Information (name, status, description)
-- Classification (gender, class, age group, category, type, points)
+- Classification (gender, class group, category, type, points)
 - Participant Settings (max age, participant limit)
 - Record Information (record, holder, year, notes)
 
@@ -199,3 +199,8 @@ public interface IEventTemplateService
 - The ToEvent() method on EventTemplate handles conversion to Event entity
 - The template import service creates events; it does not itself publish a SignalR notification
 - Logging coverage is inconsistent across services and controllers
+
+## Event visibility and participant settings
+
+- Imported events start unpublished. Public event pages list and show details only for published events in the active tournament.
+- `ParticipantLimit` is the event-wide entry limit and `MaxParticipantsPerHouse` is the per-house entry limit; a value of `0` means no limit. `ParticipantMaxAge` is also `0` when no maximum age applies.

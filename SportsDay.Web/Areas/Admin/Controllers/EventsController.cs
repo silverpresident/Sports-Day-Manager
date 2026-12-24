@@ -428,6 +428,12 @@ public class EventsController : AdminBaseController
 
             await _context.SaveChangesAsync();
 
+            await _hubContext.Clients.All.SendAsync(
+                "ReceiveResult",
+                evt.Name,
+                string.Empty,
+                "Results updated");
+
             // If action is publish, mark event as published and create event update
             if (action == "publish")
             {

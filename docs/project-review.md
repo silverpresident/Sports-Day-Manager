@@ -19,7 +19,7 @@ This review is based on source inspection and `dotnet test SportsDay.sln --no-re
 - The test project has 11 tests and includes a placeholder `UnitTest1.cs`; coverage is far below the stated 70% goal. There are no evident service-suite, MVC integration, or SignalR invocation tests for the risks above.
 - The build emits numerous nullable-reference warnings in house-leader controllers/views, admin views, `Program.cs`, and `OAuthController`. Address the user-ID and model null paths rather than suppressing them.
 - Read-only queries are inconsistent: several services track entities even where no update follows, contrary to the project convention to use `AsNoTracking()`.
-- `EventTemplate.AgeGroup` is marked with a TODO for removal, and its XML documentation has a duplicate closing tag. Resolve the model migration rather than allowing two competing classification representations.
+- Event classification must consistently use `ClassGroupNumber`; remove remaining Event `AgeGroup` UI dependencies and complete validation before relying on classification.
 - Azure SignalR configuration is present but commented out, so the configured `Azure:SignalR:ConnectionString` is currently unused. Terraform/deployment documentation should not imply Azure SignalR is active until it is enabled and tested.
 - Documentation before this review claimed a password OAuth grant. The MCP and authentication documents now describe the inspected implementation; other older feature documents should be treated as background until their UI claims are revalidated.
 

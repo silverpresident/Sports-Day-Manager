@@ -175,7 +175,8 @@ namespace SportsDay.Tests
                 eventServiceMock.Object,
                 new Mock<IParticipantService>().Object,
                 userContext,
-                CreateAuthorizationService(userContext));
+                CreateAuthorizationService(userContext),
+                CreateHubContext());
 
             // Act
             var result = await tools.GetEventsInActiveTournamentAsync();
@@ -209,7 +210,8 @@ namespace SportsDay.Tests
                 eventServiceMock.Object,
                 new Mock<IParticipantService>().Object,
                 userContext,
-                CreateAuthorizationService(userContext));
+                CreateAuthorizationService(userContext),
+                CreateHubContext());
 
             // Act
             var result = await tools.UpdateEventAsync(

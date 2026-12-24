@@ -95,7 +95,9 @@ public class EventTemplateService : IEventTemplateService
     /// <inheritdoc />
     public async Task<EventTemplate> CreateAsync(EventTemplate template)
     {
-        _logger.LogInformation("Creating event template: {Name}", template.Name);
+        try
+        {
+            _logger.LogInformation("Creating event template: {Name}", template.Name);
 
         if (template.Category == "Track")
         {
@@ -113,13 +115,21 @@ public class EventTemplateService : IEventTemplateService
         await _context.SaveChangesAsync();
         
         _logger.LogInformation("Created event template with ID: {Id}", template.Id);
-        return template;
+            return template;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating event template {Name}", template.Name);
+            throw;
+        }
     }
 
     /// <inheritdoc />
     public async Task<EventTemplate> UpdateAsync(EventTemplate template)
     {
-        _logger.LogInformation("Updating event template: {Id}", template.Id);
+        try
+        {
+            _logger.LogInformation("Updating event template: {Id}", template.Id);
         
         var existing = await _context.EventTemplates.FindAsync(template.Id);
         if (existing == null)
@@ -158,13 +168,21 @@ public class EventTemplateService : IEventTemplateService
         await _context.SaveChangesAsync();
         
         _logger.LogInformation("Updated event template: {Id}", template.Id);
-        return existing;
+            return existing;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating event template {Id}", template.Id);
+            throw;
+        }
     }
 
     /// <inheritdoc />
     public async Task<bool> DeleteAsync(Guid id)
     {
-        _logger.LogInformation("Deleting event template: {Id}", id);
+        try
+        {
+            _logger.LogInformation("Deleting event template: {Id}", id);
         
         var template = await _context.EventTemplates.FindAsync(id);
         if (template == null)
@@ -177,13 +195,21 @@ public class EventTemplateService : IEventTemplateService
         await _context.SaveChangesAsync();
         
         _logger.LogInformation("Deleted event template: {Id}", id);
-        return true;
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting event template {Id}", id);
+            throw;
+        }
     }
 
     /// <inheritdoc />
     public async Task<IEnumerable<Event>> ImportToTournamentAsync(IEnumerable<Guid> templateIds, Guid tournamentId, string createdBy)
     {
-        _logger.LogInformation("Importing {Count} templates to tournament: {TournamentId}", 
+        try
+        {
+            _logger.LogInformation("Importing {Count} templates to tournament: {TournamentId}", 
             templateIds.Count(), tournamentId);
         
         var templates = await _context.EventTemplates
@@ -211,13 +237,21 @@ public class EventTemplateService : IEventTemplateService
         _logger.LogInformation("Imported {Count} events to tournament: {TournamentId}", 
             events.Count, tournamentId);
         
-        return events;
+            return events;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error importing selected event templates to tournament {TournamentId}", tournamentId);
+            throw;
+        }
     }
 
     /// <inheritdoc />
     public async Task<IEnumerable<Event>> ImportAllToTournamentAsync(Guid tournamentId, string createdBy)
     {
-        _logger.LogInformation("Importing all active templates to tournament: {TournamentId}", tournamentId);
+        try
+        {
+            _logger.LogInformation("Importing all active templates to tournament: {TournamentId}", tournamentId);
         
         var templates = await _context.EventTemplates
             .Where(et => et.IsActive)
@@ -247,16 +281,30 @@ public class EventTemplateService : IEventTemplateService
         _logger.LogInformation("Imported {Count} events to tournament: {TournamentId}", 
             events.Count, tournamentId);
         
-        return events;
+            return events;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error importing active event templates to tournament {TournamentId}", tournamentId);
+            throw;
+        }
     }
 
     /// <inheritdoc />
     public async Task<int> GetNextEventNumberAsync(Guid tournamentId)
     {
-        var maxEventNumber = await _context.Events
-            .Where(e => e.TournamentId == tournamentId)
-            .MaxAsync(e => (int?)e.EventNumber) ?? 0;
-        
-        return maxEventNumber + 1;
+        try
+        {
+            var maxEventNumber = await _context.Events
+                .Where(e => e.TournamentId == tournamentId)
+                .MaxAsync(e => (int?)e.EventNumber) ?? 0;
+
+            return maxEventNumber + 1;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting next event number for tournament {TournamentId}", tournamentId);
+            throw;
+        }
     }
 }
