@@ -328,7 +328,7 @@ namespace SportsDay.Lib.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<decimal?>("Record")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<string>("RecordHolder")
                         .HasMaxLength(100)
@@ -452,7 +452,7 @@ namespace SportsDay.Lib.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<decimal?>("Record")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<string>("RecordHolder")
                         .HasMaxLength(100)
@@ -719,7 +719,7 @@ namespace SportsDay.Lib.Migrations
                         .HasColumnType("nvarchar(10)");
 
                     b.Property<decimal?>("SpeedOrDistance")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<Guid>("TournamentId")
                         .HasColumnType("uniqueidentifier");

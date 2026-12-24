@@ -129,6 +129,9 @@ public class SportsDayDbContext : IdentityDbContext
         modelBuilder.Entity<Event>()
             .Property(e => e.Type)
             .HasConversion<string>();
+        modelBuilder.Entity<Event>()
+            .Property(e => e.Record)
+            .HasColumnType("decimal(18,4)");
 
         // EventTemplate enum conversions
         modelBuilder.Entity<EventTemplate>()
@@ -137,6 +140,13 @@ public class SportsDayDbContext : IdentityDbContext
         modelBuilder.Entity<EventTemplate>()
             .Property(et => et.Type)
             .HasConversion<string>();
+        modelBuilder.Entity<EventTemplate>()
+            .Property(et => et.Record)
+            .HasColumnType("decimal(18,4)");
+
+        modelBuilder.Entity<Result>()
+            .Property(r => r.SpeedOrDistance)
+            .HasColumnType("decimal(18,4)");
 
         // Indexes for Query Performance
         modelBuilder.Entity<Participant>()

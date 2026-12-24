@@ -9,3 +9,4 @@
 - `ParticipantService` is the sole authority for participant age/classification on create and update: it uses the tournament `AgeDate` and the configured `EventClassGroup`, overwriting submitted `AgeInYears`, `AgeGroup`, and `ClassGroupNumber` values.
 - `AnnouncementService`, `EventUpdateService`, and `StandingSummaryService` provide CRUD for announcements/updates and rebuild persisted overall or division standings (optionally for one house).
 - Public house details project leader display values from Identity users and never expose `HouseLeader.UserId`. Result and record filter options are sourced from active-tournament events; result house options are sourced from all houses, independent of results.
+- Event and event-template records, and result measurements, use SQL Server `decimal(18,4)` to retain four decimal places.
