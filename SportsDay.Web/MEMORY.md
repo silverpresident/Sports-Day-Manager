@@ -23,3 +23,4 @@
 - Public dashboard updates are owned by `wwwroot/js/dashboard.js`; it creates the sole public `/SportsHub` connection and refreshes only the Dashboard partial endpoints and dedicated containers.
 - Public MVC 400/404 responses re-execute through the anonymous `/Error/{statusCode}` status page. OAuth, MCP, Swagger, and SignalR protocol routes are excluded so their protocol responses remain intact.
 - Public responses include CSP, `nosniff`, frame, referrer, and permissions-policy headers. The CSP currently permits inline code while legacy views are migrated.
+- House leader house-claim changes must be awaited within the MVC request; do not use `async void` for Identity operations because scoped services are disposed at request completion.

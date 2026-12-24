@@ -125,7 +125,7 @@ public class DashboardController : HouseLeaderBaseController
         }
         if (houseIds.Count() == 1 && !isAdmin)
         {
-            SelectSingleHouseClaim(houseIds.First());
+            await SelectSingleHouseClaimAsync(houseIds.First());
             return RedirectToAction(nameof(Index));
         }
         IEnumerable<House> availableHouses;
@@ -153,7 +153,7 @@ public class DashboardController : HouseLeaderBaseController
         return View();
     }
 
-    private async void SelectSingleHouseClaim(int houseId)
+    private async Task SelectSingleHouseClaimAsync(int houseId)
     {
         // Add HouseLeaderHouseId claim
         var user = await _userManager.GetUserAsync(User);
