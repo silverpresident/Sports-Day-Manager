@@ -3,6 +3,7 @@ using System.Net.Http;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -74,7 +75,7 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
         public TestApplicationFactory()
         {
             Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", "Server=(localdb)\\mssqllocaldb;Database=SportsDayTests;Trusted_Connection=True");
-            Environment.SetEnvironmentVariable("Jwt__Secret", "test-signing-key-that-is-longer-than-thirty-two-characters");
+            Environment.SetEnvironmentVariable("Jwt__SecretKey", "test-signing-key-that-is-longer-than-thirty-two-characters");
             Environment.SetEnvironmentVariable("Jwt__Issuer", "SportsDayTests");
             Environment.SetEnvironmentVariable("Jwt__Audience", "SportsDayTests");
             Environment.SetEnvironmentVariable("Authentication__Google__ClientId", "test-google-client");
@@ -98,6 +99,7 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
             builder.ConfigureServices(services =>
             {
                 services.RemoveAll<DbContextOptions<SportsDayDbContext>>();
+                services.RemoveAll<IDbContextOptionsConfiguration<SportsDayDbContext>>();
                 services.AddDbContext<SportsDayDbContext>(options => options.UseInMemoryDatabase("SportsDaySecurityTests"));
             });
         }

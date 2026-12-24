@@ -25,7 +25,10 @@ namespace SportsDay.Lib.Data
                 {
                     //Do not use EnsureCreated. It bypasses Migrations.
                     //await sportsDayDbContext.Database.EnsureCreatedAsync();
-                    await sportsDayDbContext.Database.MigrateAsync();
+                    if (sportsDayDbContext.Database.IsRelational())
+                    {
+                        await sportsDayDbContext.Database.MigrateAsync();
+                    }
                 }
                 catch (Exception ex)
                 {
