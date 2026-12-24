@@ -96,6 +96,15 @@ public class EventTemplateService : IEventTemplateService
     public async Task<EventTemplate> CreateAsync(EventTemplate template)
     {
         _logger.LogInformation("Creating event template: {Name}", template.Name);
+
+        if (template.Category == "Track")
+        {
+            template.Type = EventType.Speed;
+        }
+        else if (template.Category == "Field")
+        {
+            template.Type = EventType.Distance;
+        }
         
         template.Id = Guid.NewGuid();
         template.CreatedAt = DateTime.Now;
@@ -119,6 +128,15 @@ public class EventTemplateService : IEventTemplateService
             throw new InvalidOperationException($"Event template with ID {template.Id} not found.");
         }
 
+        if (template.Category == "Track")
+        {
+            template.Type = EventType.Speed;
+        }
+        else if (template.Category == "Field")
+        {
+            template.Type = EventType.Distance;
+        }
+        
         existing.Name = template.Name;
         existing.GenderGroup = template.GenderGroup;
         existing.ClassGroupNumber = template.ClassGroupNumber;
