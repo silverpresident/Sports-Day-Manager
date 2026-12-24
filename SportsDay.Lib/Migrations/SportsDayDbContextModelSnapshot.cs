@@ -17,7 +17,7 @@ namespace SportsDay.Lib.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.1")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -357,7 +357,7 @@ namespace SportsDay.Lib.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TournamentId");
+                    b.HasIndex("TournamentId", "EventNumber");
 
                     b.ToTable("Events");
                 });
@@ -671,7 +671,7 @@ namespace SportsDay.Lib.Migrations
 
                     b.HasIndex("HouseId");
 
-                    b.HasIndex("TournamentId");
+                    b.HasIndex("TournamentId", "HouseId");
 
                     b.ToTable("Participants");
                 });
@@ -733,13 +733,13 @@ namespace SportsDay.Lib.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("EventId");
-
                     b.HasIndex("HouseId");
 
                     b.HasIndex("ParticipantId");
 
                     b.HasIndex("TournamentId");
+
+                    b.HasIndex("EventId", "ParticipantId");
 
                     b.ToTable("Results");
                 });

@@ -1,4 +1,6 @@
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using SportsDay.Lib.Data;
 
 #nullable disable
 
@@ -7,6 +9,7 @@ namespace SportsDay.Lib.Migrations;
 /// <summary>
 /// Removes the obsolete age-group column from event templates.
 /// </summary>
+[DbContext(typeof(SportsDayDbContext))]
 [Migration("20261223000001_RemoveEventTemplateAgeGroup")]
 public partial class RemoveEventTemplateAgeGroup : Migration
 {
