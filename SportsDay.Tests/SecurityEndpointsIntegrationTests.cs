@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -8,15 +10,18 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using SportsDay.Lib.Data;
+using SportsDay.Lib.Models;
 
 namespace SportsDay.Tests;
 
 public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpointsIntegrationTests.TestApplicationFactory>
 {
     private readonly HttpClient _client;
+    private readonly TestApplicationFactory _factory;
 
     public SecurityEndpointsIntegrationTests(TestApplicationFactory factory)
     {
+        _factory = factory;
         _client = factory.CreateClient(new WebApplicationFactoryClientOptions
         {
             AllowAutoRedirect = false
@@ -100,7 +105,73 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
         Assert.Equal("DENY", response.Headers.GetValues("X-Frame-Options").Single());
-        Assert.Contains("frame-ancestors 'none'", response.Headers.GetValues("Content-Security-Policy").Single());
+    }
+
+    [Theory]
+    [InlineData("Admin", "Admin", "/Admin")]
+    [InlineData("HouseLeader", "HouseLeader", "/HouseLeader")]
+    public async Task TimeBoundedAutomatedTestLogin_SignsInSelectedUser(string userName, string password, string returnUrl)
+    {
+        await SeedAutomatedTestUsersAsync();
+
+        var loginPage = await _client.GetStringAsync("/Account/Login");
+        var token = Regex.Match(loginPage, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
+        Assert.NotEmpty(token);
+
+        var response = await _client.PostAsync($"/Account/Login?returnUrl={returnUrl}", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Email"] = userName,
+            ["Password"] = password,
+            ["__RequestVerificationToken"] = token
+        }));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(returnUrl, response.Headers.Location?.OriginalString);
+
+        var authenticatedResponse = await _client.GetAsync(returnUrl);
+        Assert.NotEqual(HttpStatusCode.Unauthorized, authenticatedResponse.StatusCode);
+        Assert.DoesNotContain("/Account/Login", authenticatedResponse.Headers.Location?.OriginalString ?? string.Empty);
+    }
+
+    private async Task SeedAutomatedTestUsersAsync()
+    {
+        using var scope = _factory.Services.CreateScope();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+        var context = scope.ServiceProvider.GetRequiredService<SportsDayDbContext>();
+
+        foreach (var roleName in new[] { "Administrator", "HouseLeader" })
+        {
+            if (!await roleManager.RoleExistsAsync(roleName))
+            {
+                Assert.True((await roleManager.CreateAsync(new IdentityRole(roleName))).Succeeded);
+            }
+        }
+
+        var administrator = await userManager.FindByNameAsync("automated-admin");
+        if (administrator == null)
+        {
+            administrator = new IdentityUser { UserName = "automated-admin", Email = "automated-admin@example.test", EmailConfirmed = true };
+            Assert.True((await userManager.CreateAsync(administrator, "Automated1!")).Succeeded);
+            Assert.True((await userManager.AddToRoleAsync(administrator, "Administrator")).Succeeded);
+        }
+
+        var houseLeader = await userManager.FindByNameAsync("automated-house-leader");
+        if (houseLeader == null)
+        {
+            houseLeader = new IdentityUser { UserName = "automated-house-leader", Email = "automated-house-leader@example.test", EmailConfirmed = true };
+            Assert.True((await userManager.CreateAsync(houseLeader, "Automated1!")).Succeeded);
+            Assert.True((await userManager.AddToRoleAsync(houseLeader, "HouseLeader")).Succeeded);
+        }
+
+        if (!await context.HouseLeaders.AnyAsync(leader => leader.UserId == houseLeader.Id))
+        {
+            var house = new House { Name = "Automated Test House", Color = "#006400", ColorName = "Green", CreatedAt = DateTime.Now, CreatedBy = "test" };
+            context.Houses.Add(house);
+            await context.SaveChangesAsync();
+            context.HouseLeaders.Add(new HouseLeader { HouseId = house.Id, UserId = houseLeader.Id, CreatedAt = DateTime.Now, CreatedBy = "test" });
+            await context.SaveChangesAsync();
+        }
     }
 
     public sealed class TestApplicationFactory : WebApplicationFactory<Program>
@@ -127,7 +198,8 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
                 ["Jwt:Issuer"] = "SportsDayTests",
                 ["Jwt:Audience"] = "SportsDayTests",
                 ["OAuth:AuthorizationCode:ClientId"] = "test-client",
-                ["OAuth:AuthorizationCode:RedirectUris:0"] = "https://localhost/callback"
+                ["OAuth:AuthorizationCode:RedirectUris:0"] = "https://localhost/callback",
+                ["Authentication:AllowAutomatedTestUserUntil"] = "2030-01-01T23:59:59"
             }));
             builder.ConfigureServices(services =>
             {

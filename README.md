@@ -136,6 +136,10 @@ Configure JWT values outside source control (user secrets locally and Azure Key 
 See [MCP tools](docs/mcp-tools.md) for the tool catalogue and [authentication and authorization](docs/authentication-and-authorization.md) for security configuration and flows.
 See [security operations](docs/security-operations.md) for monitoring, alerting, and credential-incident procedures.
 
+### Time-bounded automated test login
+
+For short-lived verification only, set `Authentication:AllowAutomatedTestUserUntil` to a future local date and time in secure environment configuration (for example, `2026-12-31T23:59:59`). Until that time, `Admin` / `Admin` signs in as the first enabled Administrator and `HouseLeader` / `HouseLeader` signs in as the first enabled user with a house-leader assignment. The feature is disabled when the setting is missing, invalid, or expired. Remove the setting immediately after verification; never place it in production source-controlled configuration.
+
 ## Project Structure
 
 ### SportsDay.Lib (Class Library)

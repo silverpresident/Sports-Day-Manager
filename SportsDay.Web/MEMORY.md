@@ -24,3 +24,4 @@
 - Public MVC 400/404 responses re-execute through the anonymous `/Error/{statusCode}` status page. OAuth, MCP, Swagger, and SignalR protocol routes are excluded so their protocol responses remain intact.
 - Public responses include CSP, `nosniff`, frame, referrer, and permissions-policy headers. The CSP currently permits inline code while legacy views are migrated.
 - House leader house-claim changes must be awaited within the MVC request; do not use `async void` for Identity operations because scoped services are disposed at request completion.
+- `Authentication:AllowAutomatedTestUserUntil` temporarily enables the fixed `Admin`/`Admin` and `HouseLeader`/`HouseLeader` login shortcuts. It is disabled when absent, invalid, or expired; the target Identity user must be enabled, and the HouseLeader shortcut also requires a house-leader assignment.

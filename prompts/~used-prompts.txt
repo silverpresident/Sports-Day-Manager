@@ -122,3 +122,8 @@ I needs to be able to view, add, edit, disable/enable user accounts
 ===
 Check all features related to Events and EventTemplates for alignment.
 Remember especially the docs, services, views, controllers and MCP tools.
+===
+okay in the account controller where login happens, add a unsafe manual login which uses the following credentials to log in:
+
+- if the is a config "Authentication:AllowAutomatedTestUserUntil" then allow username HouseLeader with password HouseLeader  to log in and set the signed in user to the first active house leader account; allows username 'Admin' with passord 'Admin' to log in and set the user to the first active admin account.
+- Note that AllowAutomatedTestUserUntil is a date after which this should be disabled.

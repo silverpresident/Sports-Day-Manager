@@ -2,7 +2,10 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SportsDay.Lib.Data;
 using System.Security.Claims;
+using System.Globalization;
 using SportsDay.Web.Models;
 
 namespace SportsDay.Web.Controllers
@@ -26,17 +29,20 @@ namespace SportsDay.Web.Controllers
         private readonly UserManager<IdentityUser> _userManager;
         private readonly ILogger<AccountController> _logger;
         private readonly IConfiguration _configuration;
+        private readonly SportsDayDbContext _context;
 
         public AccountController(
             SignInManager<IdentityUser> signInManager,
             UserManager<IdentityUser> userManager,
             ILogger<AccountController> logger,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            SportsDayDbContext context)
         {
             _signInManager = signInManager;
             _userManager = userManager;
             _logger = logger;
             _configuration = configuration;
+            _context = context;
         }
 
         /// <summary>
@@ -68,6 +74,17 @@ namespace SportsDay.Web.Controllers
         public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
         {
             ViewData["ReturnUrl"] = returnUrl;
+
+            var automatedTestUser = await GetAutomatedTestUserAsync(model);
+            if (automatedTestUser != null)
+            {
+                await _signInManager.SignInAsync(automatedTestUser, model.RememberMe);
+                _logger.LogWarning(
+                    "Time-bounded automated test login signed in user {UserId} using the {TestUserType} shortcut.",
+                    automatedTestUser.Id,
+                    model.Email);
+                return RedirectToLocal(returnUrl);
+            }
 
             if (!ModelState.IsValid)
             {
@@ -470,5 +487,92 @@ namespace SportsDay.Web.Controllers
             return allowedEmails.Contains(email, StringComparer.OrdinalIgnoreCase) ||
                    (!string.IsNullOrWhiteSpace(domain) && allowedDomains.Contains(domain, StringComparer.OrdinalIgnoreCase));
         }
+
+        /// <summary>
+        /// Returns the user selected by a configured, time-bounded automated test-login shortcut.
+        /// The shortcut is disabled when its configuration is absent, invalid, or expired.
+        /// </summary>
+        /// <param name="model">The submitted login credentials.</param>
+        /// <returns>The selected active user, or <see langword="null"/> when the shortcut is unavailable.</returns>
+        private async Task<IdentityUser?> GetAutomatedTestUserAsync(LoginViewModel model)
+        {
+            if (!TryGetAutomatedTestUserType(model, out var testUserType))
+            {
+                return null;
+            }
+
+            var configuredUntil = _configuration["Authentication:AllowAutomatedTestUserUntil"];
+            if (!DateTime.TryParse(
+                    configuredUntil,
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeLocal,
+                    out var allowedUntil) ||
+                DateTime.Now > allowedUntil)
+            {
+                _logger.LogWarning(
+                    "Rejected {TestUserType} automated test-login shortcut because Authentication:AllowAutomatedTestUserUntil is missing, invalid, or expired.",
+                    testUserType);
+                return null;
+            }
+
+            if (testUserType == "Admin")
+            {
+                var administrators = await _userManager.GetUsersInRoleAsync("Administrator");
+                return administrators
+                    .Where(IsActiveUser)
+                    .OrderBy(user => user.UserName)
+                    .ThenBy(user => user.Id)
+                    .FirstOrDefault();
+            }
+
+            var houseLeaderUserIds = await _context.HouseLeaders
+                .AsNoTracking()
+                .OrderBy(houseLeader => houseLeader.HouseId)
+                .Select(houseLeader => houseLeader.UserId)
+                .Distinct()
+                .ToListAsync();
+
+            return await _userManager.Users
+                .AsNoTracking()
+                .Where(user => houseLeaderUserIds.Contains(user.Id))
+                .Where(user => user.LockoutEnd == null || user.LockoutEnd <= DateTimeOffset.Now)
+                .OrderBy(user => user.UserName)
+                .ThenBy(user => user.Id)
+                .FirstOrDefaultAsync();
+        }
+
+        /// <summary>
+        /// Determines whether the submitted credentials match one of the fixed automated test-login shortcuts.
+        /// </summary>
+        /// <param name="model">The submitted login credentials.</param>
+        /// <param name="testUserType">The requested test-user type.</param>
+        /// <returns><see langword="true"/> when a shortcut credential pair was supplied.</returns>
+        private static bool TryGetAutomatedTestUserType(LoginViewModel model, out string testUserType)
+        {
+            if (string.Equals(model.Email, "Admin", StringComparison.Ordinal) &&
+                string.Equals(model.Password, "Admin", StringComparison.Ordinal))
+            {
+                testUserType = "Admin";
+                return true;
+            }
+
+            if (string.Equals(model.Email, "HouseLeader", StringComparison.Ordinal) &&
+                string.Equals(model.Password, "HouseLeader", StringComparison.Ordinal))
+            {
+                testUserType = "HouseLeader";
+                return true;
+            }
+
+            testUserType = string.Empty;
+            return false;
+        }
+
+        /// <summary>
+        /// Determines whether an Identity account is enabled and can be selected for a test login.
+        /// </summary>
+        /// <param name="user">The Identity user to evaluate.</param>
+        /// <returns><see langword="true"/> when the account is not locked out.</returns>
+        private static bool IsActiveUser(IdentityUser user) =>
+            !user.LockoutEnd.HasValue || user.LockoutEnd <= DateTimeOffset.Now;
     }
 }
