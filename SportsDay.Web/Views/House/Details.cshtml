@@ -51,7 +51,7 @@
                 </div>
                 <div class="card-body text-center">
                     <div class="display-1 fw-bold" style="color: @Model.House.Color;">
-                        @if (Model.OverallRank > 0)
+                        @if (Model.HasStandings && Model.OverallRank > 0)
                         {
                             @Model.OverallRank<sup>@GetOrdinalSuffix(Model.OverallRank)</sup>
                         }
@@ -60,7 +60,14 @@
                             <span class="text-muted">-</span>
                         }
                     </div>
-                    <p class="text-muted mb-2">out of @Model.TotalHouses houses</p>
+                    @if (Model.HasStandings)
+                    {
+                        <p class="text-muted mb-2">out of @Model.TotalHouses houses</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-2">No standings yet</p>
+                    }
                     <div class="display-4 fw-bold text-success">@Model.TotalPoints</div>
                     <p class="text-muted">Total Points</p>
                 </div>
@@ -189,9 +196,13 @@
                                             {
                                                 <i class="bi bi-award text-info"></i>
                                             }
-                                            else
+                                            else if (ranking.Rank > 0)
                                             {
                                                 @ranking.Rank
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">—</span>
                                             }
                                         </td>
                                         <td>

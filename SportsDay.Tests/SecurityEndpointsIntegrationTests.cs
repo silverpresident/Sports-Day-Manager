@@ -107,6 +107,26 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
         Assert.Equal("DENY", response.Headers.GetValues("X-Frame-Options").Single());
     }
 
+    [Fact]
+    public async Task DefaultIdentityRegistrationPage_IsNotMapped()
+    {
+        var response = await _client.GetAsync("/Identity/Account/Register");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Dashboard_DoesNotRenderLegacyRefreshScripts()
+    {
+        var response = await _client.GetAsync("/");
+        var content = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("/js/dashboard.js", content);
+        Assert.DoesNotContain("/Home/Get", content);
+        Assert.DoesNotContain("connection.on(", content);
+    }
+
     [Theory]
     [InlineData("admin@local", "Admin", "/Admin")]
     [InlineData("houseleader@local", "HouseLeader", "/HouseLeader")]

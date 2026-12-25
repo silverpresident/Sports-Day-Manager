@@ -11,6 +11,7 @@ public class HouseDetailsViewModel
     public int TotalPoints { get; set; }
     public int OverallRank { get; set; }
     public int TotalHouses { get; set; }
+    public bool HasStandings { get; set; }
     public IEnumerable<HouseEventResultViewModel> EventResults { get; set; } = new List<HouseEventResultViewModel>();
     public IEnumerable<DivisionSummaryViewModel> DivisionSummaries { get; set; } = new List<DivisionSummaryViewModel>();
     public IEnumerable<HouseRankingViewModel> AllHouseRankings { get; set; } = new List<HouseRankingViewModel>();

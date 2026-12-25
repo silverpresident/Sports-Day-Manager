@@ -332,8 +332,6 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Dashboard}/{action=Index}/{id?}");
 
-app.MapRazorPages();
-
 // Map MCP Endpoint secured with JWT / Identity authentication
 app.MapMcp("/mcp")
    .RequireAuthorization("McpAccess");

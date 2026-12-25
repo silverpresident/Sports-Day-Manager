@@ -97,7 +97,9 @@ public class HouseController : Controller
                 }
                 model.House = house;
                 model.ActiveTournament = await _tournamentService.GetActiveTournamentAsync();
-                model.Participants = await _participantService.GetByHouseIdAsync(id);
+                model.Participants = model.ActiveTournament == null
+                    ? []
+                    : await _participantService.GetByTournamentAndHouseAsync(model.ActiveTournament.Id, id);
                 
                 return View(model);
             }

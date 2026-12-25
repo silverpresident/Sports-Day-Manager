@@ -214,28 +214,19 @@ public class HouseService : IHouseService
 
             var leaderData = await (
                 from houseLeader in _context.HouseLeaders.AsNoTracking()
-                join user in _context.Users.AsNoTracking() on houseLeader.UserId equals user.Id into users
-                from user in users.DefaultIfEmpty()
+                join user in _context.Users.AsNoTracking() on houseLeader.UserId equals user.Id
                 join claim in _context.UserClaims.AsNoTracking().Where(claim => claim.ClaimType == UserDisplayName.ClaimType)
-                    on houseLeader.UserId equals claim.UserId into displayNameClaims
+                    on user.Id equals claim.UserId into displayNameClaims
                 from displayNameClaim in displayNameClaims.DefaultIfEmpty()
                 where houseLeader.HouseId == id
-                select new
-                {
-                    UserName = user == null ? null : user.UserName,
-                    Email = user == null ? null : user.Email,
-                    DisplayName = displayNameClaim == null ? null : displayNameClaim.ClaimValue
-                })
+                select displayNameClaim == null ? null : displayNameClaim.ClaimValue)
                 .ToListAsync();
 
             var houseLeaders = leaderData
-                .Select(leader => new HouseLeaderViewModel
+                .Select(displayName => new HouseLeaderViewModel
                 {
-                    DisplayName = string.IsNullOrWhiteSpace(leader.DisplayName)
-                        ? UserDisplayName.CreateDefault(leader.UserName, leader.Email)
-                        : leader.DisplayName
+                    DisplayName = string.IsNullOrWhiteSpace(displayName) ? "House Leader" : displayName
                 })
-                .OrderBy(leader => leader.DisplayName)
                 .ToList();
 
             // Get results for this house in the active tournament
@@ -309,6 +300,7 @@ public class HouseService : IHouseService
                 TotalPoints = totalPoints,
                 OverallRank = overallRank,
                 TotalHouses = allHouseRankings.Count(),
+                HasStandings = allHouseRankings.Any(ranking => ranking.Rank > 0),
                 EventResults = eventResults,
                 DivisionSummaries = divisionSummaries,
                 AllHouseRankings = allHouseRankings
@@ -407,13 +399,13 @@ public class HouseService : IHouseService
 
             if (activeTournament == null)
             {
-                return houses.Select((h, index) => new HouseRankingViewModel
+                return houses.Select(h => new HouseRankingViewModel
                 {
                     HouseId = h.Id,
                     HouseName = h.Name,
                     HouseColor = h.Color,
                     TotalPoints = 0,
-                    Rank = index + 1
+                    Rank = 0
                 }).ToList();
             }
 
@@ -421,6 +413,18 @@ public class HouseService : IHouseService
                 .Where(r => r.TournamentId == activeTournament.Id)
                 .AsNoTracking()
                 .ToListAsync();
+
+            if (!results.Any(result => result.Points != 0))
+            {
+                return houses.Select(h => new HouseRankingViewModel
+                {
+                    HouseId = h.Id,
+                    HouseName = h.Name,
+                    HouseColor = h.Color,
+                    TotalPoints = 0,
+                    Rank = 0
+                }).ToList();
+            }
 
             var housePoints = houses.Select(h => new
             {
@@ -504,13 +508,13 @@ public class HouseService : IHouseService
 
             if (tournamentId == null)
             {
-                return houses.Select((h, index) => new HouseRankingViewModel
+                return houses.Select(h => new HouseRankingViewModel
                 {
                     HouseId = h.Id,
                     HouseName = h.Name,
                     HouseColor = h.Color,
                     TotalPoints = 0,
-                    Rank = index + 1
+                    Rank = 0
                 }).ToList();
             }
 
@@ -519,6 +523,18 @@ public class HouseService : IHouseService
                 .Where(r => r.TournamentId == tournamentId && r.Event.GenderGroup == division)
                 .AsNoTracking()
                 .ToListAsync();
+
+            if (!results.Any(result => result.Points != 0))
+            {
+                return houses.Select(h => new HouseRankingViewModel
+                {
+                    HouseId = h.Id,
+                    HouseName = h.Name,
+                    HouseColor = h.Color,
+                    TotalPoints = 0,
+                    Rank = 0
+                }).ToList();
+            }
 
             var housePoints = houses.Select(h => new
             {
