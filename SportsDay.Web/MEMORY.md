@@ -25,3 +25,5 @@
 - Public responses include CSP, `nosniff`, frame, referrer, and permissions-policy headers. The CSP currently permits inline code while legacy views are migrated.
 - House leader house-claim changes must be awaited within the MVC request; do not use `async void` for Identity operations because scoped services are disposed at request completion.
 - `Authentication:AllowAutomatedTestUserUntil` temporarily enables the fixed `Admin`/`Admin` and `HouseLeader`/`HouseLeader` login shortcuts. It is disabled when absent, invalid, or expired; the target Identity user must be enabled, and the HouseLeader shortcut also requires a house-leader assignment.
+- Public event pages expose only published events in the active tournament. Admin Event and EventTemplate pages bind form view models, and Event result saves broadcast `ReceiveResult` through `SportsHub`.
+- Event MCP tools include all-event listing, navigation, deletion, and status updates; EventTemplate MCP tools include all-template/filter reads, deletion, and selected-template imports. The authoritative tool list is in `docs/mcp-tools.md`.

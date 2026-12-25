@@ -198,7 +198,7 @@ public interface IEventTemplateService
 - `GenderGroup` and `Type` are stored as strings in the database; `ClassGroupNumber` is an integer
 - The ToEvent() method on EventTemplate handles conversion to Event entity
 - The template import service creates events; it does not itself publish a SignalR notification
-- Logging coverage is inconsistent across services and controllers
+- Template-service database operations log caught exceptions before rethrowing them.
 
 ## Event visibility and participant settings
 
