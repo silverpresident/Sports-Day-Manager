@@ -22,7 +22,7 @@ public class HouseDetailsViewModel
 public class HouseLeaderViewModel
 {
     /// <summary>
-    /// Gets or sets the leader's display name or email address.
+    /// Gets or sets the leader's display name.
     /// </summary>
     public string DisplayName { get; set; } = string.Empty;
 }

@@ -159,6 +159,7 @@ namespace SportsDay.Lib.Data
                 var user = await userManager.FindByEmailAsync(defaultUser.Email);
                 if (user != null)
                 {
+                    await EnsureDisplayNameAsync(userManager, user);
                     if (defaultUser.Role == "Administrator")
                     {
                         if (!await userManager.IsInRoleAsync(user, defaultUser.Role))
@@ -194,11 +195,23 @@ namespace SportsDay.Lib.Data
                 {
                     continue;
                 }
+                await EnsureDisplayNameAsync(userManager, basicUser);
                 if (string.IsNullOrEmpty(defaultUser.Role))
                 {
                     defaultUser.Role = "Viewer";
                 }
                 await userManager.AddToRoleAsync(basicUser, defaultUser.Role);
+            }
+        }
+
+        private static async Task EnsureDisplayNameAsync(UserManager<IdentityUser> userManager, IdentityUser user)
+        {
+            var claims = await userManager.GetClaimsAsync(user);
+            if (!claims.Any(claim => claim.Type == UserDisplayName.ClaimType))
+            {
+                await userManager.AddClaimAsync(user, new System.Security.Claims.Claim(
+                    UserDisplayName.ClaimType,
+                    UserDisplayName.CreateDefault(user.UserName, user.Email)));
             }
         }
 

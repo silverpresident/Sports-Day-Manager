@@ -6,6 +6,8 @@ The web application uses ASP.NET Core Identity with roles. Its cookie is the def
 
 New external users are created only when their email address or domain appears in `Authentication:External:AllowedEmails` or `AllowedEmailDomains`. An existing linked account can sign in without being re-evaluated against that allowlist.
 
+Each account has a `display_name` Identity claim. New accounts receive a default based on their user name (or the local part of their email address), never an email address. Signed-in users can update it at `GET`/`POST /Account/Profile`; it is used by the navigation, public house-leader display, and OAuth name responses.
+
 The app also issues JWT access tokens for MCP and `userinfo` access. JWT startup configuration is mandatory: `Jwt:SecretKey` must be at least 32 characters, and issuer and audience must be set. Tokens include roles, `scope`, the authorized client (`azp`), and an Identity security-stamp claim. Validation rejects tokens after the corresponding user's security stamp changes.
 
 ## OAuth endpoints

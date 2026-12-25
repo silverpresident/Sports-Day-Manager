@@ -15,12 +15,12 @@
     <div class="card">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
-                <thead class="table-light"><tr><th>User name</th><th>Email</th><th>Roles</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                <thead class="table-light"><tr><th>Display name</th><th>User name</th><th>Email</th><th>Roles</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
                 <tbody>
                 @foreach (var user in Model)
                 {
                     <tr>
-                        <td>@user.UserName</td><td>@user.Email</td>
+                        <td>@user.DisplayName</td><td>@user.UserName</td><td>@user.Email</td>
                         <td>@(user.Roles.Any() ? string.Join(", ", user.Roles) : "No roles")</td>
                         <td><span class="badge @(user.IsEnabled ? "bg-success" : "bg-secondary")">@(user.IsEnabled ? "Enabled" : "Disabled")</span></td>
                         <td class="text-end">

@@ -9,7 +9,7 @@
         <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown"
                 aria-expanded="false">
-                <i class="bi bi-person-circle me-1"></i>@User.Identity?.Name
+                <i class="bi bi-person-circle me-1"></i>@(User.FindFirst(SportsDay.Lib.Models.UserDisplayName.ClaimType)?.Value ?? SportsDay.Lib.Models.UserDisplayName.CreateDefault(User.Identity?.Name, User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value))
             </a>
             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
                 @if (User.IsInRole("Administrator"))
@@ -37,7 +37,7 @@
                     </li>
                 }
                 <li>
-                    <a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index">
+                    <a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Profile">
                         <i class="bi bi-person me-2"></i>Profile
                     </a>
                 </li>

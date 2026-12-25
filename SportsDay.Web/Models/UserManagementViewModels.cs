@@ -13,6 +13,9 @@ public class UserListItemViewModel
     /// <summary>Gets or sets the user name.</summary>
     public string? UserName { get; set; }
 
+    /// <summary>Gets or sets the user-facing display name.</summary>
+    public string DisplayName { get; set; } = string.Empty;
+
     /// <summary>Gets or sets the email address.</summary>
     public string? Email { get; set; }
 

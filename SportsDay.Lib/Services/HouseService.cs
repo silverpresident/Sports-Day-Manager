@@ -212,17 +212,31 @@ public class HouseService : IHouseService
                 return null;
             }
 
-            var houseLeaders = await (
+            var leaderData = await (
                 from houseLeader in _context.HouseLeaders.AsNoTracking()
                 join user in _context.Users.AsNoTracking() on houseLeader.UserId equals user.Id into users
                 from user in users.DefaultIfEmpty()
+                join claim in _context.UserClaims.AsNoTracking().Where(claim => claim.ClaimType == UserDisplayName.ClaimType)
+                    on houseLeader.UserId equals claim.UserId into displayNameClaims
+                from displayNameClaim in displayNameClaims.DefaultIfEmpty()
                 where houseLeader.HouseId == id
-                orderby user.Email ?? user.UserName
-                select new HouseLeaderViewModel
+                select new
                 {
-                    DisplayName = user.Email ?? user.UserName ?? "House leader"
+                    UserName = user == null ? null : user.UserName,
+                    Email = user == null ? null : user.Email,
+                    DisplayName = displayNameClaim == null ? null : displayNameClaim.ClaimValue
                 })
                 .ToListAsync();
+
+            var houseLeaders = leaderData
+                .Select(leader => new HouseLeaderViewModel
+                {
+                    DisplayName = string.IsNullOrWhiteSpace(leader.DisplayName)
+                        ? UserDisplayName.CreateDefault(leader.UserName, leader.Email)
+                        : leader.DisplayName
+                })
+                .OrderBy(leader => leader.DisplayName)
+                .ToList();
 
             // Get results for this house in the active tournament
             var houseResults = activeTournament != null

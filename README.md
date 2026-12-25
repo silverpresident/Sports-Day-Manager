@@ -34,6 +34,7 @@ A .NET 10 MVC application for managing St. Jago High School's annual sports day 
 - **Real-time Updates** - SignalR clients receive broadcasts from the privileged staff hub
 - **Automatic Calculations** - Point allocation and record detection; age/classification handling has known gaps documented in the project review
 - **Role-based Access** - Administrator, Judge, Announcer, HouseLeader, Viewer roles
+- **User Profiles** - Users can set the display name shown in navigation and public house-leader listings
 - **Audit Trail** - Complete tracking of all changes with user and timestamp
 - **Responsive Design** - Mobile-friendly interface for on-field use
 - **Safe Public Errors** - Friendly 400/404 pages that do not reveal implementation details

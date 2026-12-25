@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.Extensions.Caching.Memory;
+using SportsDay.Lib.Models;
 
 namespace SportsDay.Web.Controllers
 {
@@ -195,11 +196,12 @@ namespace SportsDay.Web.Controllers
             }
 
             var roles = await _userManager.GetRolesAsync(user);
+            var displayName = await GetDisplayNameAsync(user);
 
             return Ok(new
             {
                 sub = user.Id,
-                name = user.UserName,
+                name = displayName,
                 email = user.Email,
                 email_verified = user.EmailConfirmed,
                 roles = roles
@@ -221,11 +223,13 @@ namespace SportsDay.Web.Controllers
 
             var roles = await _userManager.GetRolesAsync(user);
             var securityStamp = await _userManager.GetSecurityStampAsync(user);
+            var displayName = await GetDisplayNameAsync(user);
 
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id),
-                new Claim(ClaimTypes.Name, user.UserName ?? user.Email ?? string.Empty),
+                new Claim(ClaimTypes.Name, displayName),
+                new Claim(UserDisplayName.ClaimType, displayName),
                 new Claim(ClaimTypes.Email, user.Email ?? string.Empty),
                 new Claim("azp", clientId),
                 new Claim("scope", scopes),
@@ -257,7 +261,7 @@ namespace SportsDay.Web.Controllers
                 token_type = "Bearer",
                 expires_in = (int)(expiryMinutes * 60),
                 user_id = user.Id,
-                username = user.UserName ?? user.Email ?? string.Empty,
+                username = displayName,
                 roles = roles
             };
         }
@@ -291,6 +295,15 @@ namespace SportsDay.Web.Controllers
 
         private static bool FixedTimeEquals(string suppliedSecret, string configuredSecret) =>
             CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(suppliedSecret), Encoding.UTF8.GetBytes(configuredSecret));
+
+        private async Task<string> GetDisplayNameAsync(IdentityUser user)
+        {
+            var displayName = (await _userManager.GetClaimsAsync(user))
+                .FirstOrDefault(claim => claim.Type == UserDisplayName.ClaimType)?.Value;
+            return string.IsNullOrWhiteSpace(displayName)
+                ? UserDisplayName.CreateDefault(user.UserName, user.Email)
+                : displayName;
+        }
     }
 
     internal sealed record AuthorizationCodeGrant(string UserId, string ClientId, string RedirectUri, string CodeChallenge, string Scopes);

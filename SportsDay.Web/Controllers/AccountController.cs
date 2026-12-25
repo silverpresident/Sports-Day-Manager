@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SportsDay.Lib.Data;
+using SportsDay.Lib.Models;
 using System.Security.Claims;
 using System.Globalization;
 using SportsDay.Web.Models;
@@ -259,6 +260,12 @@ namespace SportsDay.Web.Controllers
                         return RedirectToAction(nameof(Login), new { ReturnUrl = returnUrl });
                     }
 
+                    await _userManager.AddClaimAsync(user, new Claim(
+                        UserDisplayName.ClaimType,
+                        UserDisplayName.CreateDefault(
+                            info.Principal.FindFirstValue(ClaimTypes.Name),
+                            UserDisplayName.CreateDefault(user.UserName, email))));
+
                     _logger.LogInformation("Created new user account for {Email}", email);
                 }
                 else
@@ -331,6 +338,81 @@ namespace SportsDay.Web.Controllers
         public IActionResult AccessDenied()
         {
             return View();
+        }
+
+        /// <summary>
+        /// Displays the current user's profile.
+        /// </summary>
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> Profile()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return Challenge();
+            }
+
+            var displayName = (await _userManager.GetClaimsAsync(user))
+                .FirstOrDefault(claim => claim.Type == UserDisplayName.ClaimType)?.Value;
+            return View(new ProfileViewModel
+            {
+                DisplayName = string.IsNullOrWhiteSpace(displayName)
+                    ? UserDisplayName.CreateDefault(user.UserName, user.Email)
+                    : displayName
+            });
+        }
+
+        /// <summary>
+        /// Updates the current user's display name.
+        /// </summary>
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Profile(ProfileViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            try
+            {
+                var user = await _userManager.GetUserAsync(User);
+                if (user == null)
+                {
+                    return Challenge();
+                }
+
+                var claims = await _userManager.GetClaimsAsync(user);
+                foreach (var claim in claims.Where(claim => claim.Type == UserDisplayName.ClaimType))
+                {
+                    var removeResult = await _userManager.RemoveClaimAsync(user, claim);
+                    if (!removeResult.Succeeded)
+                    {
+                        AddErrors(removeResult);
+                        return View(model);
+                    }
+                }
+
+                var addResult = await _userManager.AddClaimAsync(user, new Claim(UserDisplayName.ClaimType, model.DisplayName.Trim()));
+                if (!addResult.Succeeded)
+                {
+                    AddErrors(addResult);
+                    return View(model);
+                }
+
+                await _signInManager.RefreshSignInAsync(user);
+                _logger.LogInformation("User {UserId} updated their display name", user.Id);
+                TempData["Success"] = "Your display name was updated.";
+                return RedirectToAction(nameof(Profile));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating display name for the current user");
+                ModelState.AddModelError(string.Empty, "Unable to update your display name. Please try again.");
+                return View(model);
+            }
         }
 
         /// <summary>
@@ -574,5 +656,13 @@ namespace SportsDay.Web.Controllers
         /// <returns><see langword="true"/> when the account is not locked out.</returns>
         private static bool IsActiveUser(IdentityUser user) =>
             !user.LockoutEnd.HasValue || user.LockoutEnd <= DateTimeOffset.Now;
+
+        private void AddErrors(IdentityResult result)
+        {
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+        }
     }
 }

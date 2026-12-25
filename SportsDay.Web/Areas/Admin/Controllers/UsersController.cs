@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SportsDay.Web.Models;
+using SportsDay.Lib.Models;
+using System.Security.Claims;
 
 namespace SportsDay.Web.Areas.Admin.Controllers;
 
@@ -39,6 +41,9 @@ public class UsersController : AdminBaseController
                 {
                     Id = user.Id,
                     UserName = user.UserName,
+                    DisplayName = (await _userManager.GetClaimsAsync(user))
+                        .FirstOrDefault(claim => claim.Type == UserDisplayName.ClaimType)?.Value
+                        ?? UserDisplayName.CreateDefault(user.UserName, user.Email),
                     Email = user.Email,
                     Roles = (await _userManager.GetRolesAsync(user)).ToList(),
                     IsEnabled = IsEnabled(user)
@@ -77,6 +82,16 @@ public class UsersController : AdminBaseController
         {
             var user = new IdentityUser { UserName = model.UserName, Email = model.Email, EmailConfirmed = true, LockoutEnabled = true };
             var result = await _userManager.CreateAsync(user, model.Password);
+            if (!result.Succeeded)
+            {
+                AddErrors(result);
+                await PopulateRolesAsync(model);
+                return View(model);
+            }
+
+            result = await _userManager.AddClaimAsync(user, new Claim(
+                UserDisplayName.ClaimType,
+                UserDisplayName.CreateDefault(user.UserName, user.Email)));
             if (!result.Succeeded)
             {
                 AddErrors(result);
