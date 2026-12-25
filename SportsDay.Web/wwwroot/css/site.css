@@ -259,3 +259,130 @@ body {
 .status-page-card {
     max-width: 42rem;
 }
+
+/* Privacy policy */
+.privacy-policy {
+    max-width: 70rem;
+}
+
+.privacy-policy__hero {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    padding: 1.75rem;
+    color: #fff;
+    background: linear-gradient(135deg, #004d00, #006400);
+    border-radius: 1rem;
+    box-shadow: 0 0.5rem 1.25rem rgba(0, 77, 0, 0.18);
+}
+
+.privacy-policy__icon {
+    display: grid;
+    flex: 0 0 3.5rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 1.75rem;
+    color: #6b4f00;
+    background: #f9d663;
+    border-radius: 50%;
+    place-items: center;
+}
+
+.privacy-policy__eyebrow {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    opacity: 0.85;
+    text-transform: uppercase;
+}
+
+.privacy-policy__hero h1 {
+    font-weight: 700;
+}
+
+.privacy-policy__content {
+    display: grid;
+    gap: 1rem;
+}
+
+.privacy-policy__section {
+    padding: 1.5rem;
+    background: #fff;
+    border: 1px solid #dce7dc;
+    border-radius: 0.75rem;
+    box-shadow: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.04);
+}
+
+.privacy-policy__section h2 {
+    display: flex;
+    gap: 0.625rem;
+    align-items: center;
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #006400;
+}
+
+.privacy-policy__section h2 i {
+    color: #a57800;
+}
+
+.privacy-policy__section p,
+.privacy-policy__section li {
+    color: #3f4a3f;
+    line-height: 1.65;
+}
+
+.privacy-policy__section p:last-child,
+.privacy-policy__section ul:last-child {
+    margin-bottom: 0;
+}
+
+.privacy-policy__section ul {
+    padding-left: 1.25rem;
+}
+
+.privacy-policy__section li + li {
+    margin-top: 0.625rem;
+}
+
+.privacy-policy__section a {
+    color: #006400;
+    font-weight: 600;
+}
+
+.privacy-policy__section a:hover {
+    color: #004d00;
+}
+
+.privacy-policy__section--contact {
+    border-color: #ead38a;
+    background: #fffdf4;
+}
+
+@media (max-width: 575.98px) {
+    .privacy-policy {
+        padding-right: 0.75rem;
+        padding-left: 0.75rem;
+    }
+
+    .privacy-policy__hero,
+    .privacy-policy__section {
+        padding: 1.25rem;
+    }
+
+    .privacy-policy__hero {
+        align-items: flex-start;
+    }
+
+    .privacy-policy__icon {
+        flex-basis: 2.75rem;
+        width: 2.75rem;
+        height: 2.75rem;
+        font-size: 1.4rem;
+    }
+
+    .privacy-policy__hero h1 {
+        font-size: 1.75rem;
+    }
+}
