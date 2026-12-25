@@ -50,7 +50,7 @@
             @Html.AntiForgeryToken()
             
             <!-- Action Bar -->
-            <div class="card mb-4 sticky-top" style="top: 10px; z-index: 100;">
+            <div class="card mb-4 sticky-top event-template-import-toolbar">
                 <div class="card-body bg-light">
                     <div class="row align-items-center">
                         <div class="col-md-4">
@@ -231,100 +231,5 @@
 </div>
 
 @section Scripts {
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const selectAllCheckbox = document.getElementById('selectAll');
-            const classCheckboxes = document.querySelectorAll('.class-select');
-            const genderCheckboxes = document.querySelectorAll('.gender-select');
-            const templateCheckboxes = document.querySelectorAll('.template-checkbox');
-            const importSelectedBtn = document.getElementById('importSelectedBtn');
-            const selectedCountSpan = document.getElementById('selectedCount');
-
-            function updateSelectedCount() {
-                const checkedCount = document.querySelectorAll('.template-checkbox:checked').length;
-                selectedCountSpan.textContent = checkedCount;
-                importSelectedBtn.disabled = checkedCount === 0;
-            }
-
-            function updateParentCheckboxes() {
-                // Update gender checkboxes
-                genderCheckboxes.forEach(genderCb => {
-                    const classVal = genderCb.dataset.class;
-                    const genderVal = genderCb.dataset.gender;
-                    const templates = document.querySelectorAll(
-                        `.template-checkbox[data-class="${classVal}"][data-gender="${genderVal}"]`
-                    );
-                    const checkedTemplates = document.querySelectorAll(
-                        `.template-checkbox[data-class="${classVal}"][data-gender="${genderVal}"]:checked`
-                    );
-                    genderCb.checked = templates.length === checkedTemplates.length && templates.length > 0;
-                    genderCb.indeterminate = checkedTemplates.length > 0 && checkedTemplates.length < templates.length;
-                });
-
-                // Update class checkboxes
-                classCheckboxes.forEach(classCb => {
-                    const classVal = classCb.dataset.class;
-                    const templates = document.querySelectorAll(`.template-checkbox[data-class="${classVal}"]`);
-                    const checkedTemplates = document.querySelectorAll(`.template-checkbox[data-class="${classVal}"]:checked`);
-                    classCb.checked = templates.length === checkedTemplates.length && templates.length > 0;
-                    classCb.indeterminate = checkedTemplates.length > 0 && checkedTemplates.length < templates.length;
-                });
-
-                // Update select all checkbox
-                const allTemplates = templateCheckboxes.length;
-                const allChecked = document.querySelectorAll('.template-checkbox:checked').length;
-                selectAllCheckbox.checked = allTemplates === allChecked && allTemplates > 0;
-                selectAllCheckbox.indeterminate = allChecked > 0 && allChecked < allTemplates;
-            }
-
-            // Select All
-            selectAllCheckbox.addEventListener('change', function() {
-                templateCheckboxes.forEach(cb => cb.checked = this.checked);
-                updateSelectedCount();
-                updateParentCheckboxes();
-            });
-
-            // Class select
-            classCheckboxes.forEach(classCb => {
-                classCb.addEventListener('change', function() {
-                    const classVal = this.dataset.class;
-                    document.querySelectorAll(`.template-checkbox[data-class="${classVal}"]`)
-                        .forEach(cb => cb.checked = this.checked);
-                    updateSelectedCount();
-                    updateParentCheckboxes();
-                });
-            });
-
-            // Gender select
-            genderCheckboxes.forEach(genderCb => {
-                genderCb.addEventListener('change', function() {
-                    const classVal = this.dataset.class;
-                    const genderVal = this.dataset.gender;
-                    document.querySelectorAll(
-                        `.template-checkbox[data-class="${classVal}"][data-gender="${genderVal}"]`
-                    ).forEach(cb => cb.checked = this.checked);
-                    updateSelectedCount();
-                    updateParentCheckboxes();
-                });
-            });
-
-            // Individual template checkboxes
-            templateCheckboxes.forEach(cb => {
-                cb.addEventListener('change', function() {
-                    updateSelectedCount();
-                    updateParentCheckboxes();
-                });
-            });
-
-            // Initial count
-            updateSelectedCount();
-        });
-
-        // Auto-hide alerts
-        window.setTimeout(function() {
-            $(".alert").fadeTo(500, 0).slideUp(500, function() {
-                $(this).remove();
-            });
-        }, 4000);
-    </script>
+    <script src="~/js/admin-event-template-import.js" asp-append-version="true"></script>
 }

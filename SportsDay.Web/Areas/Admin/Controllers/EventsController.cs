@@ -146,7 +146,7 @@ public class EventsController : AdminBaseController
 
     public async Task<IActionResult> Edit(Guid id)
     {
-        var evt = await _context.Events.FindAsync(id);
+        var evt = await _eventService.GetByIdAsync(id);
         if (evt == null)
         {
             return NotFound();
@@ -208,46 +208,65 @@ public class EventsController : AdminBaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var evt = await _context.Events.FindAsync(id);
-        if (evt == null)
+        try
         {
-            return NotFound();
-        }
+            if (!await _eventService.ExistsAsync(id))
+            {
+                return NotFound();
+            }
 
-        _context.Events.Remove(evt);
-        await _context.SaveChangesAsync();
-        return RedirectToAction(nameof(Index));
+            await _eventService.DeleteAsync(id);
+            _logger.LogInformation("Event {EventId} deleted by {User}", id, User.Identity?.Name);
+            TempData["Success"] = "Event deleted successfully.";
+            return RedirectToAction(nameof(Index));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting event {EventId}", id);
+            TempData["Error"] = "An error occurred while deleting the event.";
+            return RedirectToAction(nameof(Index));
+        }
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateStatus(Guid id, EventStatus status)
     {
-        var evt = await _context.Events.FindAsync(id);
-        if (evt == null)
+        try
         {
-            return NotFound();
+            var evt = await _eventService.GetByIdAsync(id);
+            if (evt == null)
+            {
+                return NotFound();
+            }
+
+            evt.Status = status;
+            evt.UpdatedBy = User.Identity?.Name ?? "system";
+            await _eventService.UpdateAsync(evt);
+
+            var update = new EventUpdate
+            {
+                Id = Guid.NewGuid(),
+                EventId = evt.Id,
+                TournamentId = evt.TournamentId,
+                Message = $"Event status changed to {status}",
+                CreatedAt = DateTime.Now,
+                CreatedBy = evt.UpdatedBy
+            };
+            _context.EventUpdates.Add(update);
+            await _context.SaveChangesAsync();
+
+            await _hubContext.Clients.All.SendAsync("ReceiveEventUpdate", evt.Name, status.ToString());
+            _logger.LogInformation("Event {EventId} status changed to {Status} by {User}", id, status, evt.UpdatedBy);
+
+            return RedirectToAction(nameof(Index));
         }
-
-        evt.Status = status;
-        await _context.SaveChangesAsync();
-
-        // Create event update
-        var update = new EventUpdate
+        catch (Exception ex)
         {
-            Id = Guid.NewGuid(),
-            EventId = evt.Id,
-            TournamentId = evt.TournamentId,
-            Message = $"Event status changed to {status}",
-            CreatedAt = DateTime.Now
-        };
-        _context.EventUpdates.Add(update);
-        await _context.SaveChangesAsync();
-
-        // Send real-time update
-        await _hubContext.Clients.All.SendAsync("ReceiveEventUpdate", evt.Name, status.ToString());
-
-        return RedirectToAction(nameof(Index));
+            _logger.LogError(ex, "Error updating status for event {EventId}", id);
+            TempData["Error"] = "An error occurred while updating the event status.";
+            return RedirectToAction(nameof(Index));
+        }
     }
 
     [HttpPost]

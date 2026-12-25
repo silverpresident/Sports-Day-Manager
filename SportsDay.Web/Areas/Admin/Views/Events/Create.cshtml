@@ -217,23 +217,5 @@
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 
-    <script>
-        // Set min datetime to today
-        document.querySelector('input[type="datetime-local"]').min = 
-            new Date().toISOString().slice(0, 16);
-
-        // Update record input based on event type
-        document.querySelector('select[name="Type"]').addEventListener('change', function() {
-            const recordInput = document.querySelector('input[name="Record"]');
-            const recordLabel = recordInput.previousElementSibling;
-            
-            if (this.value === '0') { // Distance
-                recordLabel.innerHTML = '<i class="bi bi-trophy me-2"></i>Current Record (Distance)';
-                recordInput.placeholder = 'Enter distance record';
-            } else if (this.value === '1') { // Speed
-                recordLabel.innerHTML = '<i class="bi bi-trophy me-2"></i>Current Record (Speed)';
-                recordInput.placeholder = 'Enter speed record';
-            }
-        });
-    </script>
+    <script src="~/js/admin-event-form.js" asp-append-version="true"></script>
 }

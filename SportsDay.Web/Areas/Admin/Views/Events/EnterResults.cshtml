@@ -235,50 +235,5 @@
 </div>
 
 @section Scripts {
-    <script>
-        // Prevent multiple checkbox selection
-        document.querySelectorAll('tbody tr').forEach(row => {
-            const dqCheckbox = row.querySelector('input[name$=".IsDisqualified"]');
-            const dnfCheckbox = row.querySelector('input[name$=".IsDNF"]');
-            const dnsCheckbox = row.querySelector('input[name$=".IsDNS"]');
-            const placementInput = row.querySelector('input[name$=".Placement"]');
-            const speedDistanceInput = row.querySelector('input[name$=".SpeedOrDistance"]');
-
-            function updateCheckboxes(changedCheckbox) {
-                if (changedCheckbox.checked) {
-                    // Uncheck other checkboxes
-                    [dqCheckbox, dnfCheckbox, dnsCheckbox].forEach(cb => {
-                        if (cb !== changedCheckbox) {
-                            cb.checked = false;
-                        }
-                    });
-                    // Clear inputs
-                    placementInput.value = '';
-                    speedDistanceInput.value = '';
-                }
-            }
-
-            dqCheckbox?.addEventListener('change', () => updateCheckboxes(dqCheckbox));
-            dnfCheckbox?.addEventListener('change', () => updateCheckboxes(dnfCheckbox));
-            dnsCheckbox?.addEventListener('change', () => updateCheckboxes(dnsCheckbox));
-
-            // Clear checkboxes when entering data
-            [placementInput, speedDistanceInput].forEach(input => {
-                input?.addEventListener('input', () => {
-                    if (input.value) {
-                        dqCheckbox.checked = false;
-                        dnfCheckbox.checked = false;
-                        dnsCheckbox.checked = false;
-                    }
-                });
-            });
-        });
-
-        // Confirm before publishing
-        document.querySelector('button[value="publish"]')?.addEventListener('click', function(e) {
-            if (!confirm('Are you sure you want to publish these results? This will mark the event as completed.')) {
-                e.preventDefault();
-            }
-        });
-    </script>
+    <script src="~/js/admin-event-results.js" asp-append-version="true"></script>
 }
