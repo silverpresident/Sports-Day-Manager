@@ -11,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using SportsDay.Lib.Data;
 using SportsDay.Lib.Models;
+using SportsDay.Lib.Services.Interfaces;
 
 namespace SportsDay.Tests;
 
@@ -130,6 +131,7 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
     [Theory]
     [InlineData("admin@local", "Admin", "/Admin")]
     [InlineData("houseleader@local", "HouseLeader", "/HouseLeader")]
+    [InlineData("user@local", "Password123", "/")]
     public async Task TimeBoundedAutomatedTestLogin_SignsInSelectedUser(string userName, string password, string returnUrl)
     {
         await SeedAutomatedTestUsersAsync();
@@ -153,6 +155,22 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
         Assert.DoesNotContain("/Account/Login", authenticatedResponse.Headers.Location?.OriginalString ?? string.Empty);
     }
 
+    [Theory]
+    [InlineData("admin@local", "Admin", "000-automated-admin")]
+    [InlineData("houseleader@local", "HouseLeader", "000-automated-house-leader")]
+    [InlineData("user@local", "Password123", "000-automated-user")]
+    public async Task AutomatedTestUserService_SelectsExpectedUser(string email, string password, string expectedUserName)
+    {
+        await SeedAutomatedTestUsersAsync();
+
+        using var scope = _factory.Services.CreateScope();
+        var testUserService = scope.ServiceProvider.GetRequiredService<ITestUserService>();
+        var user = await testUserService.GetAutomatedTestUserAsync(email, password);
+
+        Assert.NotNull(user);
+        Assert.Equal(expectedUserName, user.UserName);
+    }
+
     private async Task SeedAutomatedTestUsersAsync()
     {
         using var scope = _factory.Services.CreateScope();
@@ -168,18 +186,18 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
             }
         }
 
-        var administrator = await userManager.FindByNameAsync("automated-admin");
+        var administrator = await userManager.FindByNameAsync("000-automated-admin");
         if (administrator == null)
         {
-            administrator = new IdentityUser { UserName = "automated-admin", Email = "automated-admin@example.test", EmailConfirmed = true };
+            administrator = new IdentityUser { UserName = "000-automated-admin", Email = "automated-admin@example.test", EmailConfirmed = true };
             Assert.True((await userManager.CreateAsync(administrator, "Automated1!")).Succeeded);
             Assert.True((await userManager.AddToRoleAsync(administrator, "Administrator")).Succeeded);
         }
 
-        var houseLeader = await userManager.FindByNameAsync("automated-house-leader");
+        var houseLeader = await userManager.FindByNameAsync("000-automated-house-leader");
         if (houseLeader == null)
         {
-            houseLeader = new IdentityUser { UserName = "automated-house-leader", Email = "automated-house-leader@example.test", EmailConfirmed = true };
+            houseLeader = new IdentityUser { UserName = "000-automated-house-leader", Email = "automated-house-leader@example.test", EmailConfirmed = true };
             Assert.True((await userManager.CreateAsync(houseLeader, "Automated1!")).Succeeded);
             Assert.True((await userManager.AddToRoleAsync(houseLeader, "HouseLeader")).Succeeded);
         }
@@ -192,6 +210,16 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
             context.HouseLeaders.Add(new HouseLeader { HouseId = house.Id, UserId = houseLeader.Id, CreatedAt = DateTime.Now, CreatedBy = "test" });
             await context.SaveChangesAsync();
         }
+
+        var standardUser = await userManager.FindByNameAsync("000-automated-user");
+        if (standardUser == null)
+        {
+            standardUser = new IdentityUser { UserName = "000-automated-user", Email = "automated-user@example.test", EmailConfirmed = true };
+            Assert.True((await userManager.CreateAsync(standardUser, "Automated1!")).Succeeded);
+        }
+
+        Assert.False(await userManager.IsInRoleAsync(standardUser, "Administrator"));
+        Assert.False(await context.HouseLeaders.AnyAsync(leader => leader.UserId == standardUser.Id));
     }
 
     public sealed class TestApplicationFactory : WebApplicationFactory<Program>

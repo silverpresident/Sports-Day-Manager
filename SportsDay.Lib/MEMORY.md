@@ -12,4 +12,4 @@
 - Public house details use the attached Identity user's `display_name` claim when available and otherwise render the neutral `House Leader` label; they never fall back to an Identity user name or email. A tournament with no scored results has no standings; public rank values are unavailable rather than tied at first.
 - Event and event-template records, and result measurements, use SQL Server `decimal(18,4)` to retain four decimal places.
 - Event and template administration forms use `EventFormViewModel` and `EventTemplateFormViewModel`; their mapping methods keep web views from binding domain entities directly.
-- `IHouseLeaderService.GetFirstActiveUserIdAsync` selects the first enabled Identity user with a house-leader assignment for time-bounded verification login.
+- `ITestUserService` owns time-bounded automated-test credential matching and selects enabled users by their required administrator or house-leader state.

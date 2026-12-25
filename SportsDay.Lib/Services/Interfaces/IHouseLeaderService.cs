@@ -16,9 +16,4 @@ public interface IHouseLeaderService
     Task<bool> ExistsAsync(Guid id);
     Task<List<int>> GetHousesByUserIdAsync(string? userId);
 
-    /// <summary>
-    /// Gets the identifier of the first enabled user with a house-leader assignment.
-    /// </summary>
-    /// <returns>The enabled house leader's Identity user identifier, or <see langword="null"/> when none exists.</returns>
-    Task<string?> GetFirstActiveUserIdAsync();
 }

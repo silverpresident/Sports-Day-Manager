@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
 using System.Security.Claims;
-using System.Globalization;
 using SportsDay.Web.Models;
 
 namespace SportsDay.Web.Controllers
@@ -29,20 +28,20 @@ namespace SportsDay.Web.Controllers
         private readonly UserManager<IdentityUser> _userManager;
         private readonly ILogger<AccountController> _logger;
         private readonly IConfiguration _configuration;
-        private readonly IHouseLeaderService _houseLeaderService;
+        private readonly ITestUserService _testUserService;
 
         public AccountController(
             SignInManager<IdentityUser> signInManager,
             UserManager<IdentityUser> userManager,
             ILogger<AccountController> logger,
             IConfiguration configuration,
-            IHouseLeaderService houseLeaderService)
+            ITestUserService testUserService)
         {
             _signInManager = signInManager;
             _userManager = userManager;
             _logger = logger;
             _configuration = configuration;
-            _houseLeaderService = houseLeaderService;
+            _testUserService = testUserService;
         }
 
         /// <summary>
@@ -75,7 +74,18 @@ namespace SportsDay.Web.Controllers
         {
             ViewData["ReturnUrl"] = returnUrl;
 
-            var automatedTestUser = await GetAutomatedTestUserAsync(model);
+            IdentityUser? automatedTestUser;
+            try
+            {
+                automatedTestUser = await _testUserService.GetAutomatedTestUserAsync(model.Email, model.Password);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error resolving automated test login user");
+                ModelState.AddModelError(string.Empty, "An error occurred during login. Please try again.");
+                return View(model);
+            }
+
             if (automatedTestUser != null)
             {
                 await _signInManager.SignInAsync(automatedTestUser, model.RememberMe);
@@ -569,82 +579,6 @@ namespace SportsDay.Web.Controllers
                    (!string.IsNullOrWhiteSpace(domain) && allowedDomains.Contains(domain, StringComparer.OrdinalIgnoreCase));
         }
 
-        /// <summary>
-        /// Returns the user selected by a configured, time-bounded automated test-login shortcut.
-        /// The shortcut is disabled when its configuration is absent, invalid, or expired.
-        /// </summary>
-        /// <param name="model">The submitted login credentials.</param>
-        /// <returns>The selected active user, or <see langword="null"/> when the shortcut is unavailable.</returns>
-        private async Task<IdentityUser?> GetAutomatedTestUserAsync(LoginViewModel model)
-        {
-            if (!TryGetAutomatedTestUserType(model, out var testUserType))
-            {
-                return null;
-            }
-
-            var configuredUntil = _configuration["Authentication:AllowAutomatedTestUserUntil"];
-            if (!DateTime.TryParse(
-                    configuredUntil,
-                    CultureInfo.InvariantCulture,
-                    DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeLocal,
-                    out var allowedUntil) ||
-                DateTime.Now > allowedUntil)
-            {
-                _logger.LogWarning(
-                    "Rejected {TestUserType} automated test-login shortcut because Authentication:AllowAutomatedTestUserUntil is missing, invalid, or expired.",
-                    testUserType);
-                return null;
-            }
-
-            if (testUserType == "Admin")
-            {
-                var administrators = await _userManager.GetUsersInRoleAsync("Administrator");
-                return administrators
-                    .Where(IsActiveUser)
-                    .OrderBy(user => user.UserName)
-                    .ThenBy(user => user.Id)
-                    .FirstOrDefault();
-            }
-
-            var houseLeaderUserId = await _houseLeaderService.GetFirstActiveUserIdAsync();
-            return houseLeaderUserId == null
-                ? null
-                : await _userManager.FindByIdAsync(houseLeaderUserId);
-        }
-
-        /// <summary>
-        /// Determines whether the submitted credentials match one of the fixed automated test-login shortcuts.
-        /// </summary>
-        /// <param name="model">The submitted login credentials.</param>
-        /// <param name="testUserType">The requested test-user type.</param>
-        /// <returns><see langword="true"/> when a shortcut credential pair was supplied.</returns>
-        private static bool TryGetAutomatedTestUserType(LoginViewModel model, out string testUserType)
-        {
-            if (string.Equals(model.Email, "admin@local", StringComparison.Ordinal) &&
-                string.Equals(model.Password, "Admin", StringComparison.Ordinal))
-            {
-                testUserType = "Admin";
-                return true;
-            }
-
-            if (string.Equals(model.Email, "houseleader@local", StringComparison.Ordinal) &&
-                string.Equals(model.Password, "HouseLeader", StringComparison.Ordinal))
-            {
-                testUserType = "HouseLeader";
-                return true;
-            }
-
-            testUserType = string.Empty;
-            return false;
-        }
-
-        /// <summary>
-        /// Determines whether an Identity account is enabled and can be selected for a test login.
-        /// </summary>
-        /// <param name="user">The Identity user to evaluate.</param>
-        /// <returns><see langword="true"/> when the account is not locked out.</returns>
-        private static bool IsActiveUser(IdentityUser user) =>
-            !user.LockoutEnd.HasValue || user.LockoutEnd <= DateTimeOffset.Now;
 
         private void AddErrors(IdentityResult result)
         {

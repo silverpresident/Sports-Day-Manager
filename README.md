@@ -139,7 +139,7 @@ See [security operations](docs/security-operations.md) for monitoring, alerting,
 
 ### Time-bounded automated test login
 
-For short-lived verification only, set `Authentication:AllowAutomatedTestUserUntil` to a future local date and time in secure environment configuration (for example, `2026-12-31T23:59:59`). Until that time, `admin@local` / `Admin` signs in as the first enabled Administrator and `houseleader@local` / `HouseLeader` signs in as the first enabled user with a house-leader assignment. The feature is disabled when the setting is missing, invalid, or expired. Remove the setting immediately after verification; never place it in production source-controlled configuration.
+For short-lived verification only, set `Authentication:AllowAutomatedTestUserUntil` to a future local date and time in secure environment configuration (for example, `2026-12-31T23:59:59`). Until that time, `admin@local` / `Admin` signs in as the first enabled Administrator; `houseleader@local` / `HouseLeader` signs in as the first enabled house leader without the Administrator role; and `user@local` / `Password123` signs in as the first enabled user without the Administrator role or a house-leader assignment. The feature is disabled when the setting is missing, invalid, or expired. Remove the setting immediately after verification; never place it in production source-controlled configuration.
 
 ## Project Structure
 

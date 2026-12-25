@@ -211,23 +211,4 @@ public class HouseLeaderService : IHouseLeaderService
         //return List.Empty<Guid>();
     }
 
-    /// <inheritdoc />
-    public async Task<string?> GetFirstActiveUserIdAsync()
-    {
-        try
-        {
-            return await (
-                from houseLeader in _context.HouseLeaders.AsNoTracking()
-                join user in _context.Users.AsNoTracking() on houseLeader.UserId equals user.Id
-                where user.LockoutEnd == null || user.LockoutEnd <= DateTimeOffset.Now
-                orderby user.UserName, user.Id
-                select houseLeader.UserId)
-                .FirstOrDefaultAsync();
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error retrieving the first active house leader user");
-            throw;
-        }
-    }
 }

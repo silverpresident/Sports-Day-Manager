@@ -17,17 +17,19 @@ The documentation needs some updating. Review the project and the documentation 
 
 ---
 Make a list of each feature that needs to be checked 
+- from public view
 - from the house leader area
 - from admin area
-- from public view
 
-Save this list in the docs
+Save this list in the docs as `feature-verification-checklist.md`
 
 ----
-Here is a feature verification check list.
+`feature-verification-checklist.md` is a feature verification check list.
 Test this site and make a list of what works and what does not work. 
-Apart from the list of what does not work, create a section with detailed information on what does not work (bugs) with as much information as can be help full in fixing the issue.
-
+Apart from the list of what does not work, create a section with detailed information on what does not work (bugs) with as much information as can be helpful in fixing the issue.
+Use the account 'houseleader@local' and password 'HouseLeader' for testing house leader functions.
+Use the account 'admin@local' and password 'Admin' for testing admin functions.
+Use the account 'user@local' with password 'Password123' for testing user with no access.
 ---
 The document `feature-verification-report-3.md` contains an audit of the features of the system when not logged in.
 Look at the bugs identified and make a plan to fix each.
