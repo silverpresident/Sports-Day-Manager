@@ -15,17 +15,20 @@ public class ParticipantsController : AdminBaseController
     private readonly IHouseService _houseService;
     private readonly ITournamentService _tournamentService;
     private readonly ILogger<ParticipantsController> _logger;
+    private readonly IDashboardService _dashboardService;
 
     public ParticipantsController(
         IParticipantService participantService,
         IHouseService houseService,
         ITournamentService tournamentService,
-        ILogger<ParticipantsController> logger)
+        ILogger<ParticipantsController> logger,
+        IDashboardService dashboardService)
     {
         _participantService = participantService;
         _houseService = houseService;
         _tournamentService = tournamentService;
         _logger = logger;
+        _dashboardService = dashboardService;
     }
 
     /// <summary>
@@ -138,6 +141,7 @@ public class ParticipantsController : AdminBaseController
             participant.CreatedBy = User.Identity?.Name ?? "Admin";
 
             await _participantService.CreateAsync(participant);
+            _dashboardService.InvalidateCache();
 
             TempData["Success"] = $"Participant {participant.FullName} has been successfully created!";
             _logger.LogInformation("Admin {User} created participant {ParticipantName} (ID: {ParticipantId})",
@@ -204,6 +208,7 @@ public class ParticipantsController : AdminBaseController
             participant.UpdatedBy = User.Identity?.Name ?? "Admin";
 
             await _participantService.UpdateAsync(participant);
+            _dashboardService.InvalidateCache();
 
             TempData["Success"] = $"Participant {participant.FullName} has been successfully updated!";
             _logger.LogInformation("Admin {User} updated participant {ParticipantId}",
@@ -263,6 +268,7 @@ public class ParticipantsController : AdminBaseController
 
             var participantName = participant.FullName;
             await _participantService.DeleteAsync(id);
+            _dashboardService.InvalidateCache();
 
             TempData["Success"] = $"Participant {participantName} has been successfully deleted.";
             _logger.LogInformation("Admin {User} deleted participant {ParticipantId} ({ParticipantName})",

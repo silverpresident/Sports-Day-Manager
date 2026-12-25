@@ -292,6 +292,44 @@ public class UsersController : AdminBaseController
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>Deletes a user account that is no longer needed.</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(string id)
+    {
+        var user = await _userManager.FindByIdAsync(id);
+        if (user == null)
+        {
+            return NotFound();
+        }
+
+        if (IsCurrentUser(user) || await IsOnlyEnabledAdministratorAsync(user))
+        {
+            TempData["Error"] = "The current or only enabled Administrator account cannot be deleted.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        try
+        {
+            var result = await _userManager.DeleteAsync(user);
+            if (!result.Succeeded)
+            {
+                TempData["Error"] = string.Join(" ", result.Errors.Select(error => error.Description));
+                return RedirectToAction(nameof(Index));
+            }
+
+            _logger.LogInformation("User {UserName} deleted by {Administrator}", user.UserName, User.Identity?.Name);
+            TempData["Success"] = $"User {user.UserName} was deleted.";
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting user {UserId}", id);
+            TempData["Error"] = "Unable to delete the user account.";
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
     private static bool IsEnabled(IdentityUser user) => !user.LockoutEnd.HasValue || user.LockoutEnd <= DateTimeOffset.Now;
 
     private bool IsCurrentUser(IdentityUser user) => _userManager.GetUserId(User) == user.Id;

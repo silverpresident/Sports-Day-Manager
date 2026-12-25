@@ -19,15 +19,21 @@ public class ResultsController : AdminBaseController
     private readonly SportsDayDbContext _context;
     private readonly ITournamentService _tournamentService;
     private readonly IHubContext<SportsHub> _hubContext;
+    private readonly ILogger<ResultsController> _logger;
+    private readonly IDashboardService _dashboardService;
 
     public ResultsController(
         SportsDayDbContext context, 
         ITournamentService tournamentService,
-        IHubContext<SportsHub> hubContext)
+        IHubContext<SportsHub> hubContext,
+        ILogger<ResultsController> logger,
+        IDashboardService dashboardService)
     {
         _context = context;
         _tournamentService = tournamentService;
         _hubContext = hubContext;
+        _logger = logger;
+        _dashboardService = dashboardService;
     }
 
     public async Task<IActionResult> Index()
@@ -55,15 +61,31 @@ public class ResultsController : AdminBaseController
 
     public async Task<IActionResult> Create()
     {
-        var activeTournament = await _tournamentService.GetActiveTournamentAsync();
-        if (activeTournament == null)
+        try
         {
-            TempData["Error"] = "No active tournament found. Please activate a tournament first.";
-            return RedirectToAction("Index", "Tournaments", new { area = "Admin" });
-        }
+            var activeTournament = await _tournamentService.GetActiveTournamentAsync();
+            if (activeTournament == null)
+            {
+                TempData["Error"] = "No active tournament found. Please activate a tournament first.";
+                return RedirectToAction("Index", "Tournaments", new { area = "Admin" });
+            }
 
-        await PopulateViewBagAsync(activeTournament.Id);
-        return View(new Result { TournamentId = activeTournament.Id });
+            await PopulateViewBagAsync(activeTournament.Id);
+            var hasEvents = await _context.Events.AnyAsync(e => e.TournamentId == activeTournament.Id);
+            if (!hasEvents)
+            {
+                TempData["Info"] = "Create and start an event before recording results.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(new Result { TournamentId = activeTournament.Id });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error loading result entry");
+            TempData["Error"] = "Unable to load result entry. Please try again.";
+            return RedirectToAction(nameof(Index));
+        }
     }
 
     [HttpPost]
@@ -151,6 +173,7 @@ public class ResultsController : AdminBaseController
             };
             _context.EventUpdates.Add(update);
             await _context.SaveChangesAsync();
+            _dashboardService.InvalidateCache();
 
             // Send real-time updates
             var resultDisplay = !string.IsNullOrEmpty(result.ResultLabel)
@@ -245,6 +268,7 @@ public class ResultsController : AdminBaseController
                 result.UpdatedAt = DateTime.Now;
                 _context.Update(result);
                 await _context.SaveChangesAsync();
+                _dashboardService.InvalidateCache();
 
                 // Send real-time update
                 var resultParticipant = await _context.Participants.FindAsync(result.ParticipantId);
@@ -285,6 +309,7 @@ public class ResultsController : AdminBaseController
 
         _context.Results.Remove(result);
         await _context.SaveChangesAsync();
+        _dashboardService.InvalidateCache();
         return RedirectToAction(nameof(Index));
     }
 

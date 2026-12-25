@@ -19,15 +19,21 @@ namespace SportsDay.Web.Areas.Admin.Controllers
         private readonly ITournamentService _tournamentService;
         private readonly SportsDayDbContext _context;
         private readonly IHubContext<SportsHub> _hubContext;
+        private readonly IDashboardService _dashboardService;
+        private readonly ILogger<TournamentsController> _logger;
 
         public TournamentsController(
             ITournamentService tournamentService,
             SportsDayDbContext context,
-            IHubContext<SportsHub> hubContext)
+            IHubContext<SportsHub> hubContext,
+            IDashboardService dashboardService,
+            ILogger<TournamentsController> logger)
         {
             _tournamentService = tournamentService;
             _context = context;
             _hubContext = hubContext;
+            _dashboardService = dashboardService;
+            _logger = logger;
         }
 
         public async Task<IActionResult> Index()
@@ -66,6 +72,7 @@ namespace SportsDay.Web.Areas.Admin.Controllers
             if (ModelState.IsValid)
             {
                 await _tournamentService.CreateTournamentAsync(tournament);
+                _dashboardService.InvalidateCache();
                 return RedirectToAction(nameof(Index));
             }
             return View(tournament);
@@ -102,10 +109,11 @@ namespace SportsDay.Web.Areas.Admin.Controllers
                 try
                 {
                     await _tournamentService.UpdateTournamentAsync(tournament);
+                    _dashboardService.InvalidateCache();
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
-                    // Log the exception
+                    _logger.LogError(ex, "Error updating tournament {TournamentId}", id);
                     return NotFound();
                 }
                 return RedirectToAction(nameof(Index));
@@ -136,6 +144,7 @@ namespace SportsDay.Web.Areas.Admin.Controllers
         public async Task<IActionResult> DeleteConfirmed(Guid id)
         {
             await _tournamentService.DeleteTournamentAsync(id);
+            _dashboardService.InvalidateCache();
             return RedirectToAction(nameof(Index));
         }
 
@@ -144,6 +153,16 @@ namespace SportsDay.Web.Areas.Admin.Controllers
         public async Task<IActionResult> SetActive(Guid id)
         {
             await _tournamentService.SetActiveTournamentAsync(id);
+            _dashboardService.InvalidateCache();
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Deactivate(Guid id)
+        {
+            await _tournamentService.DeactivateTournamentAsync(id);
+            _dashboardService.InvalidateCache();
             return RedirectToAction(nameof(Index));
         }
 

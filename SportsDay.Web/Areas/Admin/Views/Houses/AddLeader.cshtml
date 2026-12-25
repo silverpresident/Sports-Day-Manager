@@ -38,16 +38,13 @@
                         
                         <div class="mb-4">
                             <label for="userId" class="form-label">
-                                <i class="bi bi-person-circle me-2"></i>User ID / Email
+                                <i class="bi bi-person-circle me-2"></i>User
                             </label>
-                            <input type="text" 
-                                   class="form-control form-control-lg" 
-                                   id="userId" 
-                                   name="userId" 
-                                   placeholder="Enter user ID or email address"
-                                   required>
+                            <select class="form-select form-select-lg" id="userId" name="userId" asp-items="ViewBag.Users" required>
+                                <option value="">-- Select a user --</option>
+                            </select>
                             <div class="form-text">
-                                Enter the user ID or email address of the person you want to assign as a house leader.
+                                Only users who are not already assigned as a house leader are shown.
                             </div>
                         </div>
 

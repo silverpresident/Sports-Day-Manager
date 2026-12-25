@@ -1,4 +1,5 @@
 @model SportsDay.Lib.Models.Announcement
+@inject SportsDay.Web.Services.IAnnouncementMarkdownRenderer MarkdownRenderer
 @using SportsDay.Lib.Enums
 @{
     ViewData["Title"] = "Announcement Details";
@@ -56,7 +57,7 @@
                 </div>
                 <div class="card-body">
                     <div class="markdown-body mb-4">
-                        @Html.Raw(Markdig.Markdown.ToHtml(Model.Body))
+                        @Html.Raw(MarkdownRenderer.Render(Model.Body))
                     </div>
 
                     <hr class="my-4">

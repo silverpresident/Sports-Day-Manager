@@ -83,7 +83,7 @@
                                                         <i class="bi bi-trophy"></i>
                                                     </button>
                                                 </form>
-                                                <form asp-action="SetActive" asp-route-id="@item.Id" method="post" class="d-inline">
+                                                <form asp-action="Deactivate" asp-route-id="@item.Id" method="post" class="d-inline">
                                                     @Html.AntiForgeryToken()
                                                     <button type="submit" class="btn btn-sm btn-outline-warning" title="Deactivate tournament">
                                                         <i class="bi bi-pause-circle"></i>

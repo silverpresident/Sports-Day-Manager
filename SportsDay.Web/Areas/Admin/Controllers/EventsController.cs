@@ -25,6 +25,7 @@ public class EventsController : AdminBaseController
     private readonly IParticipantService _participantService;
     private readonly IHubContext<SportsHub> _hubContext;
     private readonly ILogger<EventsController> _logger;
+    private readonly IDashboardService _dashboardService;
 
     public EventsController(
         SportsDayDbContext context,
@@ -32,7 +33,8 @@ public class EventsController : AdminBaseController
         IEventService eventService,
         IParticipantService participantService,
         IHubContext<SportsHub> hubContext,
-        ILogger<EventsController> logger)
+        ILogger<EventsController> logger,
+        IDashboardService dashboardService)
     {
         _context = context;
         _tournamentService = tournamentService;
@@ -40,6 +42,7 @@ public class EventsController : AdminBaseController
         _participantService = participantService;
         _hubContext = hubContext;
         _logger = logger;
+        _dashboardService = dashboardService;
     }
 
     public async Task<IActionResult> Index(string statusFilter)
@@ -120,6 +123,7 @@ public class EventsController : AdminBaseController
             {
                 var evt = model.ToEntity(createdBy: User.Identity?.Name ?? "system");
                 var createdEvent = await _eventService.CreateAsync(evt);
+                _dashboardService.InvalidateCache();
                 
                 _logger.LogInformation("Event {EventName} created by {User}", evt.Name, evt.CreatedBy);
                 TempData["Success"] = $"Event '{evt.Name}' created successfully.";
@@ -168,6 +172,7 @@ public class EventsController : AdminBaseController
                 evt.CreatedAt = existing.CreatedAt;
                 evt.CreatedBy = existing.CreatedBy;
                 await _eventService.UpdateAsync(evt);
+                _dashboardService.InvalidateCache();
                 
                 _logger.LogInformation("Event {EventId} updated by {User}", evt.Id, evt.UpdatedBy);
                 TempData["Success"] = $"Event '{evt.Name}' updated successfully.";
@@ -205,6 +210,7 @@ public class EventsController : AdminBaseController
             }
 
             await _eventService.DeleteAsync(id);
+            _dashboardService.InvalidateCache();
             _logger.LogInformation("Event {EventId} deleted by {User}", id, User.Identity?.Name);
             TempData["Success"] = "Event deleted successfully.";
             return RedirectToAction(nameof(Index));

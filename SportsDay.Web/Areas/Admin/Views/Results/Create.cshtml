@@ -198,6 +198,7 @@
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
 
+    @*
     <script>
         // Event data
         const events = @Html.Raw(Json.Serialize(ViewBag.Events.Items.Select((Func<dynamic, object>)(i => new
@@ -321,4 +322,5 @@
         // Initialize on page load
         updateResultInputs();
     </script>
+    *@
 }

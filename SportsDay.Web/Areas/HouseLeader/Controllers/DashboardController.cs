@@ -28,6 +28,7 @@ public class DashboardController : HouseLeaderBaseController
     private readonly ITournamentService _tournamentService;
     private readonly SportsDayDbContext _context;
     private readonly UserManager<IdentityUser> _userManager;
+    private readonly SignInManager<IdentityUser> _signInManager;
     private readonly ILogger<DashboardController> _logger;
 
     private const string HouseLeaderClaimType = "HouseLeaderHouseId";
@@ -39,6 +40,7 @@ public class DashboardController : HouseLeaderBaseController
         ITournamentService tournamentService,
         SportsDayDbContext context,
         UserManager<IdentityUser> userManager,
+        SignInManager<IdentityUser> signInManager,
         ILogger<DashboardController> logger)
     {
         _houseLeaderService = houseLeaderService;
@@ -48,6 +50,7 @@ public class DashboardController : HouseLeaderBaseController
         _tournamentService = tournamentService;
         _context = context;
         _userManager = userManager;
+        _signInManager = signInManager;
         _logger = logger;
     }
 
@@ -167,19 +170,8 @@ public class DashboardController : HouseLeaderBaseController
                 await _userManager.RemoveClaimAsync(user, existingClaim);
             }
 
-            await _userManager.AddClaimAsync(user, new Claim("HouseLeaderHouseId", houseId.ToString()));
-            await _userManager.AddClaimAsync(user, new Claim(ClaimTypes.Role, "HouseLeader"));
-
-            // Refresh the sign-in to update claims
-            await _userManager.UpdateSecurityStampAsync(user);
-            await HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
-
-            // Create new claims principal with updated claims
-            var claims = await _userManager.GetClaimsAsync(user);
-            var identity = new ClaimsIdentity(claims, IdentityConstants.ApplicationScheme);
-            var principal = new ClaimsPrincipal(identity);
-
-            await HttpContext.SignInAsync(IdentityConstants.ApplicationScheme, principal);
+            await _userManager.AddClaimAsync(user, new Claim(HouseLeaderClaimType, houseId.ToString()));
+            await _signInManager.RefreshSignInAsync(user);
 
             _logger.LogInformation("selected house {HouseId}", houseId);
         }
@@ -208,13 +200,13 @@ public class DashboardController : HouseLeaderBaseController
                 return RedirectToAction(nameof(Select));
             }
 
-            // Verify user is a house leader for this house
-            /* var houseLeader = await _houseLeaderService.GetByUserIdAsync(userId);
-            if (houseLeader == null || houseLeader.HouseId != houseId)
+            // Leaders can select only their assigned house. Administrators may view any house.
+            var assignedHouseIds = await _houseLeaderService.GetHousesByUserIdAsync(userId);
+            if (!User.IsInRole("Administrator") && !assignedHouseIds.Contains(houseId))
             {
                 TempData["Error"] = "You are not authorized to manage this house.";
                 return RedirectToAction(nameof(Select));
-            } */
+            }
 
             // Add HouseLeaderHouseId claim
             var user = await _userManager.GetUserAsync(User);
@@ -228,18 +220,8 @@ public class DashboardController : HouseLeaderBaseController
                     await _userManager.RemoveClaimAsync(user, existingClaim);
                 }
 
-                await _userManager.AddClaimAsync(user, new Claim("HouseLeaderHouseId", houseId.ToString()));
-                await _userManager.AddClaimAsync(user, new Claim(ClaimTypes.Role, "HouseLeader"));
-                // Refresh the sign-in to update claims
-                await _userManager.UpdateSecurityStampAsync(user);
-                await HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
-
-                // Create new claims principal with updated claims
-                var claims = await _userManager.GetClaimsAsync(user);
-                var identity = new ClaimsIdentity(claims, IdentityConstants.ApplicationScheme);
-                var principal = new ClaimsPrincipal(identity);
-
-                await HttpContext.SignInAsync(IdentityConstants.ApplicationScheme, principal);
+                await _userManager.AddClaimAsync(user, new Claim(HouseLeaderClaimType, houseId.ToString()));
+                await _signInManager.RefreshSignInAsync(user);
 
                 TempData["Success"] = $"You are now managing {house.Name}!";
                 _logger.LogInformation("User {UserId} selected house {HouseName} (ID: {HouseId})", userId, house.Name, houseId);

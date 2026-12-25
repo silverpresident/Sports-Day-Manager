@@ -16,6 +16,7 @@ namespace SportsDay.Lib.Services.Interfaces
         Task UpdateTournamentAsync(Tournament tournament);
         Task DeleteTournamentAsync(Guid id);
         Task SetActiveTournamentAsync(Guid id);
+        Task DeactivateTournamentAsync(Guid id);
         Task<Tournament?> GetActiveTournamentAsync();
         Task EmptySummariesAsync(Guid id);
         Task AddSummaryAsync(Guid id, DivisionType division, int classGroupNumber, int houseId, int totalPoints, string createdBy);

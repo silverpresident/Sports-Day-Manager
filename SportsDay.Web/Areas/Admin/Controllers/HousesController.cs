@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
 using HouseLeaderModel = SportsDay.Lib.Models.HouseLeader;
@@ -14,15 +16,18 @@ public class HousesController : AdminBaseController
     private readonly IHouseService _houseService;
     private readonly IHouseLeaderService _houseLeaderService;
     private readonly ILogger<HousesController> _logger;
+    private readonly UserManager<IdentityUser> _userManager;
 
     public HousesController(
         IHouseService houseService,
         IHouseLeaderService houseLeaderService,
-        ILogger<HousesController> logger)
+        ILogger<HousesController> logger,
+        UserManager<IdentityUser> userManager)
     {
         _houseService = houseService;
         _houseLeaderService = houseLeaderService;
         _logger = logger;
+        _userManager = userManager;
     }
 
     public async Task<IActionResult> Index()
@@ -71,7 +76,7 @@ public class HousesController : AdminBaseController
     {
         try
         {
-            var house = await _houseService.GetByIdAsync(id);
+            var house = await _houseService.GetByIdWithLeadersAsync(id);
             if (house == null)
             {
                 return NotFound();
@@ -174,6 +179,13 @@ public class HousesController : AdminBaseController
             }
 
             ViewBag.House = house;
+            var assignedUserIds = (await _houseLeaderService.GetAllAsync()).Select(leader => leader.UserId).ToHashSet();
+            var users = _userManager.Users
+                .Where(user => !assignedUserIds.Contains(user.Id))
+                .OrderBy(user => user.UserName)
+                .Select(user => new { user.Id, Name = user.Email ?? user.UserName ?? user.Id })
+                .ToList();
+            ViewBag.Users = new SelectList(users, "Id", "Name");
             return View();
         }
         catch (Exception ex)

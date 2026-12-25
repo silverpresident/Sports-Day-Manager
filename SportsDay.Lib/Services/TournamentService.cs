@@ -74,6 +74,16 @@ namespace SportsDay.Lib.Services
             }
         }
 
+        public async Task DeactivateTournamentAsync(Guid id)
+        {
+            var tournament = await _context.Tournaments.FindAsync(id);
+            if (tournament != null && tournament.IsActive)
+            {
+                tournament.IsActive = false;
+                await _context.SaveChangesAsync();
+            }
+        }
+
         public async Task<Tournament?> GetActiveTournamentAsync()
         {
             return await _context.Tournaments.AsNoTracking().FirstOrDefaultAsync(t => t.IsActive);

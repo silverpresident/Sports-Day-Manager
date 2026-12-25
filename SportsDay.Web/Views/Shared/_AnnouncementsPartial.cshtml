@@ -1,5 +1,6 @@
 @model IEnumerable<SportsDay.Lib.Models.Announcement>
 @using SportsDay.Lib.Enums
+@inject SportsDay.Web.Services.IAnnouncementMarkdownRenderer MarkdownRenderer
 
 <div id="announcements" class="mb-4">
     @foreach (var announcement in Model.Where(a => a.IsEnabled && (!a.ExpiresAt.HasValue || a.ExpiresAt > DateTime.Now)))
@@ -20,7 +21,7 @@
                     <i class="bi @icon fs-4 me-2"></i>
                 </div>
                 <div class="flex-grow-1 markdown-body">
-                    @Html.Raw(Markdig.Markdown.ToHtml(announcement.Body))
+                    @Html.Raw(MarkdownRenderer.Render(announcement.Body))
                 </div>
                 <div class="flex-shrink-0 ms-3">
                     <small class="text-muted d-block text-end">
@@ -47,18 +48,3 @@
     }
 </div>
 
-<script>
-    // Auto-refresh announcements every 2 minutes
-    setInterval(function() {
-        $.get('@Url.Action("GetAnnouncements", "Home")', function(data) {
-            $('#announcements').html(data);
-        });
-    }, 120000);
-
-    // SignalR connection for real-time updates
-    connection.on("ReceiveAnnouncement", function () {
-        $.get('@Url.Action("GetAnnouncements", "Home")', function(data) {
-            $('#announcements').html(data);
-        });
-    });
-</script>

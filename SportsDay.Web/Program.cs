@@ -77,6 +77,7 @@ builder.Services.AddRateLimiter(options =>
 
 // Add HttpContextAccessor and MCP User Context
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<SportsDay.Web.Services.IAnnouncementMarkdownRenderer, SportsDay.Web.Services.AnnouncementMarkdownRenderer>();
 builder.Services.AddScoped<SportsDay.Web.McpTools.McpUserContext>();
 builder.Services.AddScoped<SportsDay.Web.McpTools.McpAuthorizationService>();
 

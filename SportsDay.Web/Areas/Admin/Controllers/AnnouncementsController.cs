@@ -7,8 +7,8 @@ using SportsDay.Lib.Models;
 using SportsDay.Lib.Services;
 using SportsDay.Web.Hubs;
 using SportsDay.Lib.Enums;
-using Markdig;
 using SportsDay.Lib.Services.Interfaces;
+using SportsDay.Web.Services;
 
 namespace SportsDay.Web.Areas.Admin.Controllers;
 
@@ -19,21 +19,21 @@ public class AnnouncementsController : AdminBaseController
     private readonly SportsDayDbContext _context;
     private readonly ITournamentService _tournamentService;
     private readonly IHubContext<SportsHub> _hubContext;
-    private readonly MarkdownPipeline _markdownPipeline;
+    private readonly IAnnouncementMarkdownRenderer _markdownRenderer;
+    private readonly IDashboardService _dashboardService;
 
     public AnnouncementsController(
         SportsDayDbContext context, 
         ITournamentService tournamentService,
-        IHubContext<SportsHub> hubContext)
+        IHubContext<SportsHub> hubContext,
+        IAnnouncementMarkdownRenderer markdownRenderer,
+        IDashboardService dashboardService)
     {
         _context = context;
         _tournamentService = tournamentService;
         _hubContext = hubContext;
-        _markdownPipeline = new MarkdownPipelineBuilder()
-            .UseAdvancedExtensions()
-            .UseBootstrap()
-            .UseEmojiAndSmiley()
-            .Build();
+        _markdownRenderer = markdownRenderer;
+        _dashboardService = dashboardService;
     }
 
     public async Task<IActionResult> Index()
@@ -83,6 +83,7 @@ public class AnnouncementsController : AdminBaseController
             announcement.CreatedAt = DateTime.UtcNow;
             _context.Announcements.Add(announcement);
             await _context.SaveChangesAsync();
+            _dashboardService.InvalidateCache();
 
             // Send real-time update
             await _hubContext.Clients.All.SendAsync("ReceiveAnnouncement");
@@ -120,6 +121,7 @@ public class AnnouncementsController : AdminBaseController
                 announcement.UpdatedAt = DateTime.UtcNow;
                 _context.Update(announcement);
                 await _context.SaveChangesAsync();
+                _dashboardService.InvalidateCache();
 
                 // Send real-time update
                 await _hubContext.Clients.All.SendAsync("ReceiveAnnouncement");
@@ -150,6 +152,7 @@ public class AnnouncementsController : AdminBaseController
 
         _context.Announcements.Remove(announcement);
         await _context.SaveChangesAsync();
+        _dashboardService.InvalidateCache();
 
         // Send real-time update
         await _hubContext.Clients.All.SendAsync("ReceiveAnnouncement");
@@ -169,6 +172,7 @@ public class AnnouncementsController : AdminBaseController
 
         announcement.IsEnabled = !announcement.IsEnabled;
         await _context.SaveChangesAsync();
+        _dashboardService.InvalidateCache();
 
         // Send real-time update
         await _hubContext.Clients.All.SendAsync("ReceiveAnnouncement");
@@ -185,7 +189,7 @@ public class AnnouncementsController : AdminBaseController
             return Json(new { html = "" });
         }
 
-        var html = Markdown.ToHtml(markdown, _markdownPipeline);
+        var html = _markdownRenderer.Render(markdown);
         return Json(new { html });
     }
 }

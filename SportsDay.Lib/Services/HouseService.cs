@@ -95,6 +95,7 @@ public class HouseService : IHouseService
                 .Include(h => h.Participants)
                 .Include(h => h.Results)
                     .ThenInclude(r => r.Event)
+                .Include(h => h.HouseLeaders)
                 .AsNoTracking()
                 .FirstOrDefaultAsync(h => h.Id == id);
         }
