@@ -41,14 +41,16 @@ This is a .NET 10.0 Sports Day tournament management system with three main proj
 - Use nullable reference types (`#nullable enable`)
 - Prefer LINQ for collection operations
 - Use dependency injection for all services
-- Follow the Repository pattern for data access through DbContext
+- Follow the Repository pattern for data access through services
+- Put all data access through Services, do not use the DbContext in controllers
 - Use `var` for local variables when type is obvious
 - Always include XML documentation comments for public APIs
 - Keep methods focused and under 50 lines when possible
 - Do not embed styles in cshtml files, where necessary create a separate css file.
 - Do not embed script in cshtml files, where necessary create a separate js file.
-- Keep the README.md file updated
 - Document the project using *.md files in the docs folder
+- Keep the README.md file updated
+- Keep the docs up to date
 - **Logging**: Use ASP.NET Core's logging framework for consistent logging throughout the application.
 
 ## Logging
@@ -59,9 +61,9 @@ This is a .NET 10.0 Sports Day tournament management system with three main proj
 - Database entities should inherit from `BaseEntity`
 - Use Entity Framework Core migrations for schema changes
 - Always use parameterized queries to prevent SQL injection
-- Database initialization should use the `DatabaseInitialization` class
+- Database initialization should use the `DbInitializer` class
 - Connection strings must be stored in appsettings.json (never hardcoded)
-- Use `ApplicationDbContext` for all database operations
+- Use `SportsDayDbContext` for all database operations
 - Apply `.AsNoTracking()` for read-only queries to improve performance
 
 ### SignalR Real-Time Updates
