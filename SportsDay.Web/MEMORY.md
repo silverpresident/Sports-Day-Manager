@@ -22,7 +22,7 @@
 - Administrators manage Identity accounts at `/Admin/Users`: create, edit (including roles/password), and enable/disable accounts; the current administrator and sole enabled administrator cannot be disabled.
 - Public dashboard updates are owned by `wwwroot/js/dashboard.js`; it creates the sole public `/SportsHub` connection and refreshes only the Dashboard partial endpoints and dedicated containers.
 - Public MVC 400/404 responses re-execute through the anonymous `/Error/{statusCode}` status page. OAuth, MCP, Swagger, and SignalR protocol routes are excluded so their protocol responses remain intact.
-- Public responses include CSP, `nosniff`, frame, referrer, and permissions-policy headers. The CSP currently permits inline code while legacy views are migrated.
+- Public responses include `nosniff`, frame, referrer, and permissions-policy headers. Content-Security-Policy is not currently emitted and must be restored before the next public deployment.
 - House leader house-claim changes must be awaited within the MVC request; do not use `async void` for Identity operations because scoped services are disposed at request completion.
 - `Authentication:AllowAutomatedTestUserUntil` temporarily enables the fixed `admin@local`/`Admin` and `houseleader@local`/`HouseLeader` login shortcuts. It is disabled when absent, invalid, or expired; the target Identity user must be enabled, and the HouseLeader shortcut also requires a house-leader assignment.
 - User-facing names are stored as the `display_name` Identity claim. New accounts receive a non-email default, and users manage it at `/Account/Profile`; public house-leader and navigation displays use this value.

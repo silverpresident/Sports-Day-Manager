@@ -1,9 +1,11 @@
 # Feature Verification Checklist
 
 Use this checklist against a database containing at least one active tournament,
-houses, participants, events, and results. Test with separate Administrator,
-House Leader, and anonymous-browser sessions. Record the environment, account,
-date, and outcome beside each item.
+houses, participants, events, scored results, records, announcements, and event
+updates. Include an unscored event and enough data to exercise each division,
+class group, filter, and standing. Test with separate Administrator, House
+Leader, and anonymous-browser sessions. Record the environment, account, date,
+and outcome beside each item.
 
 ## House Leader area
 
@@ -15,6 +17,7 @@ selected house, while an administrator can select any house.
 - [ ] A signed-in eligible user can register as a house leader by selecting a house.
 - [ ] A user already registered as a leader is not registered twice.
 - [ ] A user can select the house they are permitted to manage; an administrator can select any house.
+- [ ] Selecting a house completes without a redirect loop, and the selected house remains available on the next request.
 - [ ] A user without a house-leader assignment sees the not-allowed/registration path.
 - [ ] The dashboard shows the selected house, active tournament, participant list, participant total, points, event total, and events with registrations.
 - [ ] The dashboard handles the absence of an active tournament with a clear message.
@@ -42,10 +45,6 @@ selected house, while an administrator can select any house.
 - [ ] A leader can unregister one of their house's participants from an event; another house's registration cannot be removed.
 - [ ] Eligibility respects division and class group. Verify edge cases for open division/open class and for each configured class group.
 
-> **Known verification risk:** automatic age-group/class-group assignment is not
-> consistently implemented. Confirm the saved classification before relying on
-> eligibility outcomes; see [project review](project-review.md).
-
 ## Admin area
 
 Access requires an Administrator account. Confirm each changing operation shows a
@@ -60,9 +59,6 @@ success/error message, persists after refresh, and rejects invalid data.
 - [ ] Publishing points standings creates the standings announcement, refreshes tournament summaries, and makes it visible publicly.
 - [ ] Publishing with no placed results shows the expected no-results message and does not create a misleading announcement.
 - [ ] Tournament age date survives both create and edit, then supports correct participant age calculations.
-
-> **Known defect to verify:** the current tournament create/edit POST binding omits
-> `AgeDate`; this check is expected to expose the issue until it is fixed.
 
 ### Houses, leaders, and participants
 
@@ -110,13 +106,16 @@ pages must remain usable without authentication.
 - [ ] The dashboard gracefully handles no active tournament or no data.
 - [ ] Announcement, result/score, and event-status changes made in Admin are reflected by the appropriate live/dashboard components.
 - [ ] The announcements and update-stream refresh endpoints return current content and recover from a temporary SignalR disconnection/reconnection.
+- [ ] The dashboard renders only the current `dashboard.js` wiring: it has no legacy inline SignalR handlers, `/Home/Get*` requests, or browser `connection is not defined` errors.
 
 ### Events, houses, results, and records
 
 - [ ] Events list shows active-tournament events with their schedule/status and links to details.
 - [ ] Event details show event data/results and previous/next event navigation works at both ends of the sequence.
 - [ ] Houses list shows every house; house details show active-tournament standings/results and link to its participants and results.
-- [ ] House participant and results pages show the selected house only and link back to the correct house/event details.
+- [ ] Public house leader names use the attached user's approved display name; user IDs, usernames, and email addresses are never displayed.
+- [ ] With no scored results, overall and division standings show no ranking rather than every house as first; scored ties use the intended shared-rank presentation.
+- [ ] House participant and results pages show the selected house only, use the active tournament, agree with the dashboard athlete count, and link back to the correct house/event details.
 - [ ] Results list supports every supplied filter and reset, reports summary statistics, and links to result details.
 - [ ] Result detail links correctly to its house and event.
 - [ ] Records list supports filters and reset, reports existing/new/total counts, and links to the event record details.
@@ -129,6 +128,8 @@ pages must remain usable without authentication.
 - [ ] A missing public item returns a safe not-found/error page without internal details.
 - [ ] Sign-in, sign-out, access-denied, and password-change paths redirect to the requested public page after completion where applicable.
 - [ ] Administrator and House Leader navigation is shown only to users with the appropriate authenticated role/access.
+- [ ] The branded `/Account/*` pages are the only public authentication surface; default `/Identity/Account/*` UI routes, including self-registration, are unavailable.
+- [ ] Public, login, and branded error responses include HSTS, `nosniff`, frame, referrer, permissions-policy, and Content-Security-Policy headers.
 
 ## Cross-area regression checks
 
@@ -138,3 +139,5 @@ pages must remain usable without authentication.
 - [ ] An event registration made by a House Leader is visible to Admin result entry and public event/house information where that data is displayed.
 - [ ] Authentication and authorization prevent anonymous or incorrectly privileged users from performing House Leader/Admin actions.
 - [ ] Errors are user-friendly, no unhandled exception page is shown, and the server log contains the relevant error entry.
+- [ ] A warm `/Result` request completes within the agreed response-time target and produces no 5xx response; record cold-start behavior separately.
+- [ ] An authenticated session remains valid through an application restart or deployment swap, and monitoring shows no unexplained 502 burst.
