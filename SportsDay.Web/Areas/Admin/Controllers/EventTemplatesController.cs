@@ -8,6 +8,7 @@ using SportsDay.Lib.Enums;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
 using SportsDay.Web.Hubs;
+using SportsDay.Lib.ViewModels;
 
 namespace SportsDay.Web.Areas.Admin.Controllers;
 
@@ -66,7 +67,7 @@ public class EventTemplatesController : AdminBaseController
         ViewBag.CurrentCategoryFilter = categoryFilter;
         PopulateFilterDropdowns();
 
-        return View(templates.ToList());
+        return View(templates.Select(EventTemplateFormViewModel.FromEntity).ToList());
     }
 
     /// <summary>
@@ -75,7 +76,7 @@ public class EventTemplatesController : AdminBaseController
     public IActionResult Create()
     {
         PopulateViewBag();
-        return View(new EventTemplate());
+        return View(new EventTemplateFormViewModel());
     }
 
     /// <summary>
@@ -83,13 +84,13 @@ public class EventTemplatesController : AdminBaseController
     /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(EventTemplate template)
+    public async Task<IActionResult> Create(EventTemplateFormViewModel model)
     {
         if (ModelState.IsValid)
         {
             try
             {
-                template.CreatedBy = User.Identity?.Name ?? "system";
+                var template = model.ToEntity(createdBy: User.Identity?.Name ?? "system");
                 await _eventTemplateService.CreateAsync(template);
                 
                 TempData["Success"] = $"Event template '{template.Name}' created successfully.";
@@ -99,13 +100,13 @@ public class EventTemplatesController : AdminBaseController
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error creating event template: {Name}", template.Name);
+                _logger.LogError(ex, "Error creating event template: {Name}", model.Name);
                 ModelState.AddModelError("", "An error occurred while creating the template.");
             }
         }
 
         PopulateViewBag();
-        return View(template);
+        return View(model);
     }
 
     /// <summary>
@@ -121,7 +122,7 @@ public class EventTemplatesController : AdminBaseController
         }
 
         PopulateViewBag();
-        return View(template);
+        return View(EventTemplateFormViewModel.FromEntity(template));
     }
 
     /// <summary>
@@ -129,9 +130,9 @@ public class EventTemplatesController : AdminBaseController
     /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(Guid id, EventTemplate template)
+    public async Task<IActionResult> Edit(Guid id, EventTemplateFormViewModel model)
     {
-        if (id != template.Id)
+        if (id != model.Id)
         {
             return NotFound();
         }
@@ -140,7 +141,7 @@ public class EventTemplatesController : AdminBaseController
         {
             try
             {
-                template.UpdatedBy = User.Identity?.Name ?? "system";
+                var template = model.ToEntity(updatedBy: User.Identity?.Name ?? "system");
                 await _eventTemplateService.UpdateAsync(template);
                 
                 TempData["Success"] = $"Event template '{template.Name}' updated successfully.";
@@ -161,7 +162,7 @@ public class EventTemplatesController : AdminBaseController
         }
 
         PopulateViewBag();
-        return View(template);
+        return View(model);
     }
 
     /// <summary>
@@ -176,7 +177,7 @@ public class EventTemplatesController : AdminBaseController
             return NotFound();
         }
 
-        return View(template);
+        return View(EventTemplateFormViewModel.FromEntity(template));
     }
 
     /// <summary>
@@ -217,7 +218,7 @@ public class EventTemplatesController : AdminBaseController
         ViewBag.ActiveTournament = activeTournament;
         PopulateFilterDropdowns();
         
-        return View(templates.ToList());
+        return View(templates.Select(EventTemplateFormViewModel.FromEntity).ToList());
     }
 
     /// <summary>

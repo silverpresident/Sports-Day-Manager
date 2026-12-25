@@ -11,6 +11,7 @@ using SportsDay.Lib.Enums;
 using SportsDay.Lib.Services.Interfaces;
 using Microsoft.Extensions.Logging;
 using SportsDay.Web.Models;
+using SportsDay.Lib.ViewModels;
 
 namespace SportsDay.Web.Areas.Admin.Controllers;
 
@@ -62,7 +63,7 @@ public class EventsController : AdminBaseController
             ViewBag.ActiveTournament = activeTournament;
             ViewBag.CurrentFilter = statusFilter;
 
-            return View(events.OrderBy(e => e.EventNumber).ToList());
+            return View(events.OrderBy(e => e.EventNumber).Select(EventFormViewModel.FromEntity).ToList());
         }
         catch (Exception ex)
         {
@@ -86,7 +87,7 @@ public class EventsController : AdminBaseController
             var eligibleParticipants = await _eventService.GetEligibleParticipantsAsync(id);
             ViewBag.EligibleParticipants = eligibleParticipants;
 
-            return View(evt);
+            return View(EventFormViewModel.FromEntity(evt));
         }
         catch (Exception ex)
         {
@@ -106,26 +107,18 @@ public class EventsController : AdminBaseController
         }
 
         await PopulateViewBagAsync(activeTournament.Id);
-        return View(new Event { TournamentId = activeTournament.Id });
+        return View(new EventFormViewModel { TournamentId = activeTournament.Id });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(Event evt)
+    public async Task<IActionResult> Create(EventFormViewModel model)
     {
-        // Remove AgeGroup from validation
-        ModelState.Remove(nameof(evt.AgeGroup));
-        
         if (ModelState.IsValid)
         {
             try
             {
-                // Set AgeGroup based on ClassGroup
-                //evt.AgeGroup = evt.ClassGroup == EventClass.Open ? "0" : ((int)evt.ClassGroup).ToString();
-                //TODO fetch AgeGRoup from classgroup service
-                //TODO generate unique event number within tournament
-                evt.AgeGroup = string.Empty;
-                evt.CreatedBy = User.Identity?.Name ?? "system";
+                var evt = model.ToEntity(createdBy: User.Identity?.Name ?? "system");
                 var createdEvent = await _eventService.CreateAsync(evt);
                 
                 _logger.LogInformation("Event {EventName} created by {User}", evt.Name, evt.CreatedBy);
@@ -135,13 +128,13 @@ public class EventsController : AdminBaseController
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error creating event {EventName}", evt.Name);
+                _logger.LogError(ex, "Error creating event {EventName}", model.Name);
                 ModelState.AddModelError("", "An error occurred while creating the event.");
             }
         }
 
-        await PopulateViewBagAsync(evt.TournamentId);
-        return View(evt);
+        await PopulateViewBagAsync(model.TournamentId);
+        return View(model);
     }
 
     public async Task<IActionResult> Edit(Guid id)
@@ -153,31 +146,27 @@ public class EventsController : AdminBaseController
         }
 
         await PopulateViewBagAsync(evt.TournamentId);
-        return View(evt);
+        return View(EventFormViewModel.FromEntity(evt));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(Guid id, Event evt)
+    public async Task<IActionResult> Edit(Guid id, EventFormViewModel model)
     {
-        if (id != evt.Id)
+        if (id != model.Id)
         {
             return NotFound();
         }
-
-        // Remove AgeGroup from validation
-        ModelState.Remove(nameof(evt.AgeGroup));
 
         if (ModelState.IsValid)
         {
             try
             {
-                // Set AgeGroup based on ClassGroup
-                //evt.AgeGroup = evt.ClassGroup == EventClass.Open ? "0" : ((int)evt.ClassGroup).ToString();
-                //TODO fetch AgeGRoup from classgroup service
-                evt.AgeGroup = string.Empty;
-
-                evt.UpdatedBy = User.Identity?.Name ?? "system";
+                var existing = await _eventService.GetByIdAsync(id);
+                if (existing == null) return NotFound();
+                var evt = model.ToEntity(updatedBy: User.Identity?.Name ?? "system");
+                evt.CreatedAt = existing.CreatedAt;
+                evt.CreatedBy = existing.CreatedBy;
                 await _eventService.UpdateAsync(evt);
                 
                 _logger.LogInformation("Event {EventId} updated by {User}", evt.Id, evt.UpdatedBy);
@@ -200,8 +189,8 @@ public class EventsController : AdminBaseController
             }
         }
 
-        await PopulateViewBagAsync(evt.TournamentId);
-        return View(evt);
+        await PopulateViewBagAsync(model.TournamentId);
+        return View(model);
     }
 
     [HttpPost]
@@ -317,7 +306,7 @@ public class EventsController : AdminBaseController
                 return NotFound();
             }
 
-            return View(evt);
+            return View(EventFormViewModel.FromEntity(evt));
         }
         catch (Exception ex)
         {
