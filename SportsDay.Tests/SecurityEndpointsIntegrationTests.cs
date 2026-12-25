@@ -108,8 +108,8 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
     }
 
     [Theory]
-    [InlineData("Admin", "Admin", "/Admin")]
-    [InlineData("HouseLeader", "HouseLeader", "/HouseLeader")]
+    [InlineData("admin@local", "Admin", "/Admin")]
+    [InlineData("houseleader@local", "HouseLeader", "/HouseLeader")]
     public async Task TimeBoundedAutomatedTestLogin_SignsInSelectedUser(string userName, string password, string returnUrl)
     {
         await SeedAutomatedTestUsersAsync();

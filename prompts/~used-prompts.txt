@@ -127,3 +127,4 @@ okay in the account controller where login happens, add a unsafe manual login wh
 
 - if the is a config "Authentication:AllowAutomatedTestUserUntil" then allow username HouseLeader with password HouseLeader  to log in and set the signed in user to the first active house leader account; allows username 'Admin' with passord 'Admin' to log in and set the user to the first active admin account.
 - Note that AllowAutomatedTestUserUntil is a date after which this should be disabled.
+since the login page requires an email address please use 'houseleader@local' and 'admin@local' instead

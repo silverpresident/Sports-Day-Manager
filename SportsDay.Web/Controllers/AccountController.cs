@@ -2,9 +2,8 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using SportsDay.Lib.Data;
 using SportsDay.Lib.Models;
+using SportsDay.Lib.Services.Interfaces;
 using System.Security.Claims;
 using System.Globalization;
 using SportsDay.Web.Models;
@@ -30,20 +29,20 @@ namespace SportsDay.Web.Controllers
         private readonly UserManager<IdentityUser> _userManager;
         private readonly ILogger<AccountController> _logger;
         private readonly IConfiguration _configuration;
-        private readonly SportsDayDbContext _context;
+        private readonly IHouseLeaderService _houseLeaderService;
 
         public AccountController(
             SignInManager<IdentityUser> signInManager,
             UserManager<IdentityUser> userManager,
             ILogger<AccountController> logger,
             IConfiguration configuration,
-            SportsDayDbContext context)
+            IHouseLeaderService houseLeaderService)
         {
             _signInManager = signInManager;
             _userManager = userManager;
             _logger = logger;
             _configuration = configuration;
-            _context = context;
+            _houseLeaderService = houseLeaderService;
         }
 
         /// <summary>
@@ -607,20 +606,10 @@ namespace SportsDay.Web.Controllers
                     .FirstOrDefault();
             }
 
-            var houseLeaderUserIds = await _context.HouseLeaders
-                .AsNoTracking()
-                .OrderBy(houseLeader => houseLeader.HouseId)
-                .Select(houseLeader => houseLeader.UserId)
-                .Distinct()
-                .ToListAsync();
-
-            return await _userManager.Users
-                .AsNoTracking()
-                .Where(user => houseLeaderUserIds.Contains(user.Id))
-                .Where(user => user.LockoutEnd == null || user.LockoutEnd <= DateTimeOffset.Now)
-                .OrderBy(user => user.UserName)
-                .ThenBy(user => user.Id)
-                .FirstOrDefaultAsync();
+            var houseLeaderUserId = await _houseLeaderService.GetFirstActiveUserIdAsync();
+            return houseLeaderUserId == null
+                ? null
+                : await _userManager.FindByIdAsync(houseLeaderUserId);
         }
 
         /// <summary>
@@ -631,14 +620,14 @@ namespace SportsDay.Web.Controllers
         /// <returns><see langword="true"/> when a shortcut credential pair was supplied.</returns>
         private static bool TryGetAutomatedTestUserType(LoginViewModel model, out string testUserType)
         {
-            if (string.Equals(model.Email, "Admin", StringComparison.Ordinal) &&
+            if (string.Equals(model.Email, "admin@local", StringComparison.Ordinal) &&
                 string.Equals(model.Password, "Admin", StringComparison.Ordinal))
             {
                 testUserType = "Admin";
                 return true;
             }
 
-            if (string.Equals(model.Email, "HouseLeader", StringComparison.Ordinal) &&
+            if (string.Equals(model.Email, "houseleader@local", StringComparison.Ordinal) &&
                 string.Equals(model.Password, "HouseLeader", StringComparison.Ordinal))
             {
                 testUserType = "HouseLeader";

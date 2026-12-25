@@ -11,3 +11,4 @@
 - Public house details project leader display values from Identity users and never expose `HouseLeader.UserId`. Result and record filter options are sourced from active-tournament events; result house options are sourced from all houses, independent of results.
 - Event and event-template records, and result measurements, use SQL Server `decimal(18,4)` to retain four decimal places.
 - Event and template administration forms use `EventFormViewModel` and `EventTemplateFormViewModel`; their mapping methods keep web views from binding domain entities directly.
+- `IHouseLeaderService.GetFirstActiveUserIdAsync` selects the first enabled Identity user with a house-leader assignment for time-bounded verification login.
