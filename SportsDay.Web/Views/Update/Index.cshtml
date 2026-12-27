@@ -56,9 +56,10 @@
                                                             <div class="mb-1">@Html.Raw(update.Message)</div>
                                                             @if (update.Event != null)
                                                             {
-                                                                <small class="text-muted">
+                                                                <a asp-controller="Event" asp-action="Details" asp-route-id="@update.EventId" class="small text-decoration-none">
                                                                     <i class="bi bi-calendar-event me-1"></i>@update.Event.Name
-                                                                </small>
+                                                                    <i class="bi bi-arrow-right ms-1"></i>
+                                                                </a>
                                                             }
                                                         </div>
                                                     </div>

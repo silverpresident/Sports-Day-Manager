@@ -155,6 +155,8 @@ On the public home page
 - in the announcement section, include a link to the announcement details
 - the block on the left with the 4 boxes should link to their respective controllers.
 ===
+The live updates page (UPdateCotroller) the items in the list should link to the event
+===
 Add a feature called HouseMessage
 A house message is a notification sent to a house, it has
 a subject and a body (the body is markdown)
