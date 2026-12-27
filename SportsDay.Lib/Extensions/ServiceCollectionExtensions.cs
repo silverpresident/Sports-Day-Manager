@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using SportsDay.Lib.Services;
 using SportsDay.Lib.Services.Interfaces;
+using SportsDay.Lib.Workers;
 
 namespace SportsDay.Lib.Extensions;
 
@@ -25,6 +26,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IEventUpdateService, EventUpdateService>();
         services.AddScoped<IStandingSummaryService, StandingSummaryService>();
         services.AddScoped<ITestUserService, TestUserService>();
+        services.AddSingleton<IParticipantAgeRecalculationQueue, ParticipantAgeRecalculationQueue>();
+        services.AddHostedService<ParticipantAgeRecalculationWorker>();
 
 #if DEBUG
         // Developer service only available in debug mode

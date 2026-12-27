@@ -140,7 +140,11 @@ The account profile page should:
 - Link to Change Password
 - Link to Change Display Name (what the profile page does now)
 ===
--- if the tournament age date changes recalculate ages for all participants and update classgroupnumber
+-- if the tournament age date changes recalculate ages for all participants and update classgroupnumber  (in a background task)
 -- if participants date of birth changes recalculate age and update classgroupnumber
 -- on pages that list event participants always display a red flag if the participants classgroupnumber is not in keeping with the event class group.
+===
+In the HouseLeader area
+- the 4 controllers are not consistent in determining the current house being viewed. THe house being viewed should be from the session users claim, so that an admin or houseleader with multiple access can choose which house to view. All controller need to be able to consistent retrieve and display the correct house.
+- On the participants page, add a button to assign the participant to an event, on the assignment select and save the assignment
 ===

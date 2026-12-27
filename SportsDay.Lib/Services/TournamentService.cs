@@ -4,6 +4,7 @@ using SportsDay.Lib.Data;
 using SportsDay.Lib.Enums;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
+using SportsDay.Lib.Workers;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -13,16 +14,16 @@ namespace SportsDay.Lib.Services
     public class TournamentService : ITournamentService
     {
         private readonly SportsDayDbContext _context;
-        private readonly IParticipantService _participantService;
+        private readonly IParticipantAgeRecalculationQueue _participantAgeRecalculationQueue;
         private readonly ILogger<TournamentService> _logger;
 
         public TournamentService(
             SportsDayDbContext context,
-            IParticipantService participantService,
+            IParticipantAgeRecalculationQueue participantAgeRecalculationQueue,
             ILogger<TournamentService> logger)
         {
             _context = context;
-            _participantService = participantService;
+            _participantAgeRecalculationQueue = participantAgeRecalculationQueue;
             _logger = logger;
         }
 
@@ -73,12 +74,12 @@ namespace SportsDay.Lib.Services
 
                 if (ageDateChanged)
                 {
-                    await _participantService.RecalculateAgeClassificationsForTournamentAsync(
+                    await _participantAgeRecalculationQueue.QueueAsync(
                         tournament.Id,
                         tournament.UpdatedBy ?? "System");
                 }
 
-                _logger.LogInformation("Tournament {TournamentId} updated; age date changed: {AgeDateChanged}",
+                _logger.LogInformation("Tournament {TournamentId} updated; age date changed and recalculation queued: {AgeDateChanged}",
                     tournament.Id, ageDateChanged);
             }
             catch (Exception ex)
