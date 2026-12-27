@@ -19,6 +19,7 @@ namespace SportsDay.Lib.Data
             {
                 var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
                 var sportsDayDbContext = scope.ServiceProvider.GetRequiredService<SportsDayDbContext>();
+                var logger = scope.ServiceProvider.GetRequiredService<ILogger<SportsDayDbContext>>();
 
                 // Apply any pending migrations
                 try
@@ -27,7 +28,6 @@ namespace SportsDay.Lib.Data
                     //await sportsDayDbContext.Database.EnsureCreatedAsync();
                     if (sportsDayDbContext.Database.IsRelational())
                     {
-                        var logger = scope.ServiceProvider.GetRequiredService<ILogger<SportsDayDbContext>>();
                         logger.LogInformation("Migration requested");
                         await sportsDayDbContext.Database.MigrateAsync();
                         logger.LogInformation("Migration completed");
@@ -35,8 +35,7 @@ namespace SportsDay.Lib.Data
                 }
                 catch (Exception ex)
                 {
-                    var logger = scope.ServiceProvider.GetRequiredService<ILogger<SportsDayDbContext>>();
-                    logger.LogError(ex, "An error occurred while seeding the database.");
+                    logger.LogError(ex, "An error occurred while migrating the database.");
                 }
 
                 // Execute SQL script from setup.sql
@@ -47,16 +46,17 @@ namespace SportsDay.Lib.Data
                 // Seed initial data if needed
                 try
                 {
+                    logger.LogInformation("Seeding started");
                     // Seed EventClassGroups first
                     await SeedEventClassGroupsAsync(scope.ServiceProvider);
 
                     // Seed default admin user
                     await SeedDefaultRolesAsync(scope.ServiceProvider);
                     await SeedDefaultUsersAsync(scope.ServiceProvider);
+                    logger.LogInformation("Seeding completed");
                 }
                 catch (Exception ex)
                 {
-                    var logger = scope.ServiceProvider.GetRequiredService<ILogger<SportsDayDbContext>>();
                     logger.LogError(ex, "An error occurred while seeding the database.");
                 }
             }
