@@ -83,7 +83,7 @@
 <script>
     // SignalR connection for real-time updates
     connection.on("ReceiveResult", function () {
-        $.get('@Url.Action("GetLeaderboard", "Home")', function(data) {
+        $.get('@Url.Action("GetLeaderboard", "Dashboard")', function(data) {
             $('.list-group').html(data);
         });
     });

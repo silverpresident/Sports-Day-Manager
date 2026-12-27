@@ -70,8 +70,8 @@ public class DashboardController : Controller
     {
         try
         {
-            var viewModel = await _dashboardService.GetPublicDashboardAsync();
-            return PartialView("_LeaderboardPartial", viewModel.Summaries);
+            var summaries = await _dashboardService.GetLeaderboardAsync();
+            return PartialView("_LeaderboardPartial", summaries);
         }
         catch (Exception ex)
         {

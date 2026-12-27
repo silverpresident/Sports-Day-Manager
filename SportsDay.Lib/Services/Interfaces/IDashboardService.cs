@@ -1,4 +1,5 @@
 using SportsDay.Lib.ViewModels;
+using SportsDay.Lib.Models;
 
 namespace SportsDay.Lib.Services.Interfaces;
 
@@ -18,6 +19,12 @@ public interface IDashboardService
     /// </summary>
     /// <returns>PublicDashboardViewModel with populated data</returns>
     Task<PublicDashboardViewModel> GetPublicDashboardAsync();
+
+    /// <summary>
+    /// Gets the current active-tournament leaderboard calculated from recorded results.
+    /// </summary>
+    /// <returns>House point totals for each division and the overall competition.</returns>
+    Task<IReadOnlyList<TournamentHouseSummary>> GetLeaderboardAsync();
 
     /// <summary>
     /// Invalidates the admin dashboard cache, forcing a refresh on next request

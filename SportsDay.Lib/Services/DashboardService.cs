@@ -3,6 +3,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using SportsDay.Lib.Data;
 using SportsDay.Lib.Enums;
+using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
 using SportsDay.Lib.ViewModels;
 
@@ -230,13 +231,9 @@ public class DashboardService : IDashboardService
                     .AsNoTracking()
                     .ToListAsync();
 
-                // Get house summaries for leaderboard
-                viewModel.Summaries = await _context.TournamentHouseSummaries
-                    .Include(s => s.House)
-                    .Where(s => s.TournamentId == tournamentId)
-                    .OrderByDescending(s => s.Points)
-                    .AsNoTracking()
-                    .ToListAsync();
+                // Calculate standings from result points so the public leaderboard does not
+                // depend on an asynchronous summary rebuild having already completed.
+                viewModel.Summaries = (await GetLeaderboardForTournamentAsync(tournamentId)).ToList();
 
                 // Get division count
                 viewModel.DivisionCount = viewModel.Summaries
@@ -282,6 +279,23 @@ public class DashboardService : IDashboardService
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<TournamentHouseSummary>> GetLeaderboardAsync()
+    {
+        try
+        {
+            var activeTournament = await _tournamentService.GetActiveTournamentAsync();
+            return activeTournament == null
+                ? Array.Empty<TournamentHouseSummary>()
+                : await GetLeaderboardForTournamentAsync(activeTournament.Id);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error loading the active tournament leaderboard");
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
     public void InvalidateAdminCache()
     {
         _cache.Remove(AdminDashboardCacheKey);
@@ -302,4 +316,59 @@ public class DashboardService : IDashboardService
         InvalidatePublicCache();
         _logger.LogDebug("All dashboard caches invalidated");
     }
+
+    private async Task<IReadOnlyList<TournamentHouseSummary>> GetLeaderboardForTournamentAsync(Guid tournamentId)
+    {
+        var recordedResults = await _context.Results
+            .AsNoTracking()
+            .Where(result => result.TournamentId == tournamentId && result.Placement.HasValue)
+            .Select(result => new
+            {
+                result.HouseId,
+                result.Points,
+                Division = result.Event.GenderGroup
+            })
+            .ToListAsync();
+
+        var resultPoints = recordedResults
+            .Select(result => new LeaderboardPoint(result.HouseId, result.Points, result.Division))
+            .ToList();
+
+        if (resultPoints.Count == 0)
+        {
+            return Array.Empty<TournamentHouseSummary>();
+        }
+
+        var houseIds = resultPoints.Select(result => result.HouseId).Distinct().ToList();
+        var houses = await _context.Houses
+            .AsNoTracking()
+            .Where(house => houseIds.Contains(house.Id))
+            .ToDictionaryAsync(house => house.Id);
+        var summaries = new List<TournamentHouseSummary>();
+
+        foreach (var division in new[] { DivisionType.Boys, DivisionType.Girls })
+        {
+            AddSummaries(resultPoints.Where(result => result.Division == division), division);
+        }
+
+        AddSummaries(resultPoints, DivisionType.Open);
+        return summaries.OrderBy(summary => summary.Division).ThenByDescending(summary => summary.Points).ToList();
+
+        void AddSummaries(IEnumerable<LeaderboardPoint> points, DivisionType division)
+        {
+            summaries.AddRange(points
+                .GroupBy(point => point.HouseId)
+                .Select(group => new TournamentHouseSummary
+                {
+                    TournamentId = tournamentId,
+                    HouseId = group.Key,
+                    House = houses[group.Key],
+                    Division = division,
+                    ClassGroupNumber = 0,
+                    Points = group.Sum(point => point.Points)
+                }));
+        }
+    }
+
+    private sealed record LeaderboardPoint(int HouseId, int Points, DivisionType Division);
 }

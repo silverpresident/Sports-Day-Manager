@@ -16,3 +16,4 @@
 - `ITestUserService` owns time-bounded automated-test credential matching and selects enabled users by their required administrator or house-leader state.
 - `HouseMessageService` manages house-scoped Markdown messages; deletion is soft (`IsDeleted`) and normal reads exclude deleted messages.
 - `PointStandingsTriggerService` queues tournament, house, participant, and event point updates; `PointStandingsUpdateWorker` executes them outside request paths and notifies clients through the host-provided notifier. Tournament and house requests are throttled per target for five minutes.
+- Public dashboard leaderboard totals are calculated directly from active-tournament result points, so their display does not depend on persisted `TournamentHouseSummaries` having been rebuilt.
