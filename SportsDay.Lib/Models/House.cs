@@ -30,4 +30,5 @@ public class House : BaseEntity
     public virtual ICollection<Result> Results { get; set; } = new List<Result>();
     public virtual ICollection<TournamentHouseSummary> TournamentSummaries { get; set; } = new List<TournamentHouseSummary>();
     public virtual ICollection<HouseLeader> HouseLeaders { get; set; } = new List<HouseLeader>();
+    public virtual ICollection<HouseMessage> Messages { get; set; } = new List<HouseMessage>();
 }

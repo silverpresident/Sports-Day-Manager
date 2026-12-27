@@ -605,6 +605,60 @@ namespace SportsDay.Lib.Migrations
                     b.ToTable("HouseLeaders");
                 });
 
+            modelBuilder.Entity("SportsDay.Lib.Models.HouseMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("HouseId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SenderName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HouseId", "IsDeleted", "IsRead");
+
+                    b.ToTable("HouseMessages");
+                });
+
             modelBuilder.Entity("SportsDay.Lib.Models.Participant", b =>
                 {
                     b.Property<Guid>("Id")
@@ -932,6 +986,17 @@ namespace SportsDay.Lib.Migrations
                     b.Navigation("House");
                 });
 
+            modelBuilder.Entity("SportsDay.Lib.Models.HouseMessage", b =>
+                {
+                    b.HasOne("SportsDay.Lib.Models.House", "House")
+                        .WithMany("Messages")
+                        .HasForeignKey("HouseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("House");
+                });
+
             modelBuilder.Entity("SportsDay.Lib.Models.Participant", b =>
                 {
                     b.HasOne("SportsDay.Lib.Models.House", "House")
@@ -1015,6 +1080,8 @@ namespace SportsDay.Lib.Migrations
             modelBuilder.Entity("SportsDay.Lib.Models.House", b =>
                 {
                     b.Navigation("HouseLeaders");
+
+                    b.Navigation("Messages");
 
                     b.Navigation("Participants");
 

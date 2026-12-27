@@ -103,6 +103,7 @@ builder.Services.AddMcpServer()
     .WithTools<SportsDay.Web.McpTools.UserMcpTools>()
     .WithTools<SportsDay.Web.McpTools.EventClassGroupMcpTools>()
     .WithTools<SportsDay.Web.McpTools.AnnouncementMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.HouseMessageMcpTools>()
     .WithTools<SportsDay.Web.McpTools.EventUpdateMcpTools>()
     .WithTools<SportsDay.Web.McpTools.StandingSummaryMcpTools>();
 

@@ -41,6 +41,7 @@
                                 <i class="bi bi-calendar-event me-1"></i>Events
                             </a>
                         </li>
+                        <li class="nav-item"><a class="nav-link" asp-area="HouseLeader" asp-controller="Messages" asp-action="Index"><i class="bi bi-envelope me-1"></i>Messages</a></li>
                         @if (User.IsInRole("Administrator"))
                         {
                             <li class="nav-item">

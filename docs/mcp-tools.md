@@ -27,6 +27,7 @@ The names below are the MCP names exposed by the server, rather than C# method n
 | House leaders | `list_house_leaders`, `create_house_leader`, `update_house_leader`, `delete_house_leader` |
 | Users and roles | `list_users_with_roles`, `list_roles` |
 | Announcements | `list_announcements`, `create_announcement`, `update_announcement`, `delete_announcement` |
+| House messages | `list_house_messages`, `create_house_message`, `update_house_message`, `mark_house_message_read`, `delete_house_message` |
 | Event updates | `list_event_updates`, `create_event_update`, `update_event_update`, `delete_event_update` |
 | Event class groups | `list_event_class_groups`, `update_event_class_group` |
 | Standings | `refresh_tournament_standings` |
@@ -36,7 +37,8 @@ The names below are the MCP names exposed by the server, rather than C# method n
 
 ## Tool authorization
 
-- Administrator-only: tournament creation, updates, and activation; all-event and all-template reads; event and template creation, updates, deletion, status changes, and imports; house and house-leader management; user/role inspection; announcement, event-update, and class-group management; standings rebuilds; and result updates.
+- Administrator-only: tournament creation, updates, and activation; all-event and all-template reads; event and template creation, updates, deletion, status changes, and imports; house and house-leader management; user/role inspection; announcement, event-update, class-group, and house-message creation/update/deletion; standings rebuilds; and result updates.
+- House-message reads and `mark_house_message_read` require an administrator or HouseLeader ownership of the message's house.
 - House-owned mutations: participant creation, updates, deletion, and event registration/removal require an administrator or a HouseLeader assignment for the participant's house. Participant updates recalculate age and class group from the date of birth and tournament age date.
 - The other catalogue entries are authenticated reads. In particular, participant and result reads are not house-scoped by the current implementation.
 

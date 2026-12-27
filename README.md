@@ -22,6 +22,7 @@ A .NET 10 MVC application for managing St. Jago High School's annual sports day 
 - **Participant Registration** - Register participants with automatic age calculation
 - **Result Entry** - Enter results with automatic point calculation and record detection
 - **Announcements** - Create and manage announcements with priority levels
+- **House Messages** - Send private Markdown notifications to houses and track read status
 - **Developer Tools** - Test data generation and cleanup (DEBUG mode only)
 
 ### House Leader Portal
@@ -29,6 +30,7 @@ A .NET 10 MVC application for managing St. Jago High School's annual sports day 
 - **Participant Management** - Add, edit, and delete house participants
 - **Event Registration** - Register participants to events with eligibility checking
 - **Dashboard** - House overview with statistics and quick actions
+- **Messages** - View and acknowledge messages for the selected house
 
 ### Technical Features
 - **Real-time Updates** - SignalR clients receive broadcasts from the privileged staff hub
@@ -135,6 +137,7 @@ The application exposes authenticated MCP tools at `/mcp`, covering tournaments,
 Configure JWT values outside source control (user secrets locally and Azure Key Vault or App Service settings in production). The MCP endpoint accepts either a JWT Bearer token or an authenticated Identity session; tool-level permissions are enforced for write operations.
 
 See [MCP tools](docs/mcp-tools.md) for the tool catalogue and [authentication and authorization](docs/authentication-and-authorization.md) for security configuration and flows.
+See [house messages](docs/house-messages.md) for the house-message workflow and authorization model.
 See [security operations](docs/security-operations.md) for monitoring, alerting, and credential-incident procedures.
 
 ### Time-bounded automated test login

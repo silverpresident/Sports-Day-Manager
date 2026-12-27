@@ -14,3 +14,4 @@
 - Event and event-template records, and result measurements, use SQL Server `decimal(18,4)` to retain four decimal places.
 - Event and template administration forms use `EventFormViewModel` and `EventTemplateFormViewModel`; their mapping methods keep web views from binding domain entities directly.
 - `ITestUserService` owns time-bounded automated-test credential matching and selects enabled users by their required administrator or house-leader state.
+- `HouseMessageService` manages house-scoped Markdown messages; deletion is soft (`IsDeleted`) and normal reads exclude deleted messages.

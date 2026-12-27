@@ -15,6 +15,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IHouseService, HouseService>();
         services.AddScoped<IHouseLeaderService, HouseLeaderService>();
         services.AddScoped<IHouseAuthorizationService, HouseAuthorizationService>();
+        services.AddScoped<IHouseMessageService, HouseMessageService>();
         services.AddScoped<IParticipantService, ParticipantService>();
         services.AddScoped<IEventTemplateService, EventTemplateService>();
         services.AddScoped<IEventService, EventService>();

@@ -155,4 +155,20 @@ On the public home page
 - in the announcement section, include a link to the announcement details
 - the block on the left with the 4 boxes should link to their respective controllers.
 ===
+Add a feature called HouseMessage
+A house message is a notification sent to a house, it has
+a subject and a body (the body is markdown)
+It has a SenderName, SentAt (datetime), a House
+It has flags for Is Read, Is Deleted
+
+It uses soft deletes.
+House message are visible to logged in houseleaders as well as from the admin interface.
+Messages are created by an admin user or by the system.
+
+Build UI in the Admin area to manage messages.
+Build UI in the HouseLeader area to view message for the selected house.
+Update the House Leader dashboard to include notification of messages.
+Create MCP tools for managing the messages
+Create docs for this feature and update the MCP docs.
+===
 

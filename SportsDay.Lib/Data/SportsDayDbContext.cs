@@ -22,6 +22,7 @@ public class SportsDayDbContext : IdentityDbContext
     public DbSet<Result> Results { get; set; } = null!;
     public DbSet<Announcement> Announcements { get; set; } = null!;
     public DbSet<EventUpdate> EventUpdates { get; set; } = null!;
+    public DbSet<HouseMessage> HouseMessages { get; set; } = null!;
     public DbSet<TournamentHouseSummary> TournamentHouseSummaries { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -90,6 +91,12 @@ public class SportsDayDbContext : IdentityDbContext
             .HasForeignKey(hl => hl.HouseId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        modelBuilder.Entity<House>()
+            .HasMany(h => h.Messages)
+            .WithOne(m => m.House)
+            .HasForeignKey(m => m.HouseId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         // Event relationships
         modelBuilder.Entity<Event>()
             .HasMany(e => e.Results)
@@ -147,6 +154,9 @@ public class SportsDayDbContext : IdentityDbContext
         modelBuilder.Entity<Result>()
             .Property(r => r.SpeedOrDistance)
             .HasColumnType("decimal(18,4)");
+
+        modelBuilder.Entity<HouseMessage>()
+            .HasIndex(m => new { m.HouseId, m.IsDeleted, m.IsRead });
 
         // Indexes for Query Performance
         modelBuilder.Entity<Participant>()

@@ -15,6 +15,8 @@ public class HouseLeaderDashboardViewModel
     public int TotalPoints => Participants.Sum(p => p.Points);
     public int EventsWithParticipants { get; set; }
     public int TotalEvents { get; set; }
+    public int UnreadMessageCount { get; set; }
+    public List<HouseMessage> RecentMessages { get; set; } = new();
 }
 
 /// <summary>

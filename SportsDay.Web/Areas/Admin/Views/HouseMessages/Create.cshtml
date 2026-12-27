@@ -1,0 +1,3 @@
+@model SportsDay.Web.Models.HouseMessageFormViewModel
+@{ ViewData["Title"] = "New House Message"; }
+<div class="container"><h1 class="h3 mb-4">New House Message</h1><form asp-action="Create" method="post"><partial name="_Form" model="Model" /><button class="btn btn-success" type="submit">Send Message</button> <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a></form></div>

@@ -25,6 +25,7 @@ public class DashboardController : HouseLeaderBaseController
     private readonly IHouseService _houseService;
     private readonly IParticipantService _participantService;
     private readonly IEventService _eventService;
+    private readonly IHouseMessageService _houseMessageService;
     private readonly ITournamentService _tournamentService;
     private readonly SportsDayDbContext _context;
     private readonly UserManager<IdentityUser> _userManager;
@@ -37,6 +38,7 @@ public class DashboardController : HouseLeaderBaseController
         IHouseService houseService,
         IParticipantService participantService,
         IEventService eventService,
+        IHouseMessageService houseMessageService,
         ITournamentService tournamentService,
         SportsDayDbContext context,
         UserManager<IdentityUser> userManager,
@@ -47,6 +49,7 @@ public class DashboardController : HouseLeaderBaseController
         _houseService = houseService;
         _participantService = participantService;
         _eventService = eventService;
+        _houseMessageService = houseMessageService;
         _tournamentService = tournamentService;
         _context = context;
         _userManager = userManager;
@@ -82,7 +85,9 @@ public class DashboardController : HouseLeaderBaseController
         
         var viewModel = new HouseLeaderDashboardViewModel
         {
-            House = house
+            House = house,
+            UnreadMessageCount = await _houseMessageService.GetUnreadCountAsync(houseId),
+            RecentMessages = (await _houseMessageService.GetByHouseIdAsync(houseId)).Take(3).ToList()
         };
 
         if (activeTournament != null)
