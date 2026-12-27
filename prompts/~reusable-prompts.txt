@@ -1,7 +1,14 @@
 Update the docs and README
 Update the memory bank
+--
+# MCP Check
 Check the implementation of the MCP.
-Check the authentication and authorization flows
+Check that the functions (tools) are properly implimented and action are taken in based on the authenticated user and base don the user's authorization.
+Check that the documentation is accurate, up to date and useful.
+Check the authentication and authorization flows.
+Ensure the mcp tools docs is provided as a resource to the MCP client.
+
+---
 
 Build the project and fix any errors
 

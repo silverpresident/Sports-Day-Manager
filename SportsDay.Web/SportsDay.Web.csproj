@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <None Update="app.db" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <EmbeddedResource Include="..\docs\mcp-tools.md" LogicalName="SportsDay.McpToolsDocumentation.md" />
   </ItemGroup>
 
   <ItemGroup>

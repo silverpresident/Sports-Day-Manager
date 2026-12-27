@@ -33,3 +33,4 @@
 - HouseLeader pages use the `HouseLeaderHouseId` session claim as the authoritative selected house; all non-selection actions are gated by `HouseLeaderHouseFilter`. Participant assignment is available from the HouseLeader participant list and limits choices to eligible scheduled events in the active tournament.
 - Admin users manage house messages at `/Admin/HouseMessages`; selected-house leaders read and acknowledge them at `/HouseLeader/Messages`. Their dashboard has an unread count and recent-message preview.
 - The admin dashboard queues background point-standings updates for the active tournament, selected house, athlete, and event. Equivalent administrator MCP tools are `queue_*_point_standings_update`.
+- The authenticated MCP resource `sportsday://documentation/mcp-tools` serves the build-embedded `docs/mcp-tools.md` catalogue, so MCP clients can retrieve documentation matching the deployed version.

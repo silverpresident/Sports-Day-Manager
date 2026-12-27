@@ -133,7 +133,7 @@ The following Azure resources are needed for production deployment:
 
 ## MCP API
 
-The application exposes authenticated MCP tools at `/mcp`, covering tournaments, events, participants, results, houses, records, event templates, and dashboard summaries. Interactive clients use Authorization Code + PKCE at `/connect/authorize` and exchange the resulting code at `POST /connect/token`; password grant is not supported. Swagger is available at `/swagger` for the HTTP endpoints.
+The application exposes authenticated MCP tools at `/mcp`, covering tournaments, events, participants, results, houses, records, event templates, and dashboard summaries. Interactive clients use Authorization Code + PKCE at `/connect/authorize` and exchange the resulting code at `POST /connect/token`; password grant is not supported. Swagger is available at `/swagger` for the HTTP endpoints. Authenticated MCP clients can discover and read the deployed tool documentation at `sportsday://documentation/mcp-tools`.
 
 Configure JWT values outside source control (user secrets locally and Azure Key Vault or App Service settings in production). The MCP endpoint accepts either a JWT Bearer token or an authenticated Identity session; tool-level permissions are enforced for write operations.
 

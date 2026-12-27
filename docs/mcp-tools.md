@@ -2,6 +2,10 @@
 
 The application exposes an authenticated Model Context Protocol (MCP) endpoint at `/mcp`. It is registered in `SportsDay.Web/Program.cs` and uses the HTTP transport supplied by `ModelContextProtocol.AspNetCore`.
 
+## Client documentation resource
+
+After authenticating to `/mcp`, clients can discover this exact, versioned tool catalogue through MCP `resources/list` and read it with `resources/read` at `sportsday://documentation/mcp-tools` (`text/markdown`). The document is embedded in the web application at build time, so the resource always corresponds to the deployed application version rather than relying on a source-tree file being present.
+
 ## Access
 
 `/mcp` requires the `McpAccess` authorization policy. A caller must authenticate with either an Identity session or a bearer token that has the `mcp` scope and one of these roles: `Administrator`, `Judge`, `Scorekeeper`, or `HouseLeader`.

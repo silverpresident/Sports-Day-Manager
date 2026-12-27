@@ -89,6 +89,16 @@ namespace SportsDay.Tests
         }
 
         [Fact]
+        public void McpDocumentationResource_ReturnsThePackagedToolCatalogue()
+        {
+            var documentation = new McpDocumentationResource().GetMcpToolsDocumentation();
+
+            Assert.Contains("# SportsDay MCP server", documentation);
+            Assert.Contains("sportsday://documentation/mcp-tools", documentation);
+            Assert.Contains("## Tool catalogue", documentation);
+        }
+
+        [Fact]
         public async Task TournamentMcpTools_GetActiveTournament_ReturnsActiveTournament()
         {
             // Arrange

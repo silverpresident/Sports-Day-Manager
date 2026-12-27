@@ -108,7 +108,8 @@ builder.Services.AddMcpServer()
     .WithTools<SportsDay.Web.McpTools.HouseMessageMcpTools>()
     .WithTools<SportsDay.Web.McpTools.EventUpdateMcpTools>()
     .WithTools<SportsDay.Web.McpTools.StandingSummaryMcpTools>()
-    .WithTools<SportsDay.Web.McpTools.PointStandingsMcpTools>();
+    .WithTools<SportsDay.Web.McpTools.PointStandingsMcpTools>()
+    .WithResources<SportsDay.Web.McpTools.McpDocumentationResource>();
 
 // Register filters
 builder.Services.AddScoped<HouseLeaderHouseFilter>();
