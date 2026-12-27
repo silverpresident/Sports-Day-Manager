@@ -16,12 +16,14 @@
                 Manage events for @activeTournament?.Name
             </p>
         </div>
-            <a asp-action="Import" class="btn btn-success">
+        <div class="btn-group">
+            <a asp-controller="EventTemplates" asp-action="Import" class="btn btn-success">
                 <i class="bi bi-download me-2"></i>Create From Template
             </a>
         <a asp-action="Create" class="btn btn-outline-success">
             <i class="bi bi-plus-circle me-2"></i>New Event
         </a>
+        </div>
     </div>
 
     @if (TempData["Error"] != null)

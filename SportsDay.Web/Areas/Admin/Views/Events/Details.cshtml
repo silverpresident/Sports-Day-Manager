@@ -17,6 +17,9 @@
             <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-success">
                 <i class="bi bi-pencil me-2"></i>Edit Event
             </a>
+                        <a asp-action="EnterResults" asp-route-id="@Model.Id" class="btn btn-primary">
+                            <i class="bi bi-pencil-square me-2"></i>Enter Results
+                        </a>
             <a asp-action="Index" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left me-2"></i>Back to List
             </a>
@@ -146,6 +149,41 @@
                 </div>
             </div>
 
+
+            <!-- Add Participants -->
+            @if (ViewBag.EligibleParticipants != null && ((IEnumerable<SportsDay.Lib.Models.Participant>)ViewBag.EligibleParticipants).Any())
+            {
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <i class="bi bi-person-plus me-2"></i>Add Participants
+                    </div>
+                    <div class="card-body">
+                        <form asp-action="AddParticipant" method="post" class="mb-3">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="eventId" value="@Model.Id" />
+                            <div class="input-group">
+                                <select name="participantId" class="form-select" required>
+                                    <option value="">Select Participant</option>
+                                    @foreach (var participant in (IEnumerable<SportsDay.Lib.Models.Participant>)ViewBag.EligibleParticipants)
+                                    {
+                                        <option value="@participant.Id">@participant.FullName (@participant.House?.Name)</option>
+                                    }
+                                </select>
+                                <button type="submit" class="btn btn-info">
+                                    <i class="bi bi-plus-circle me-1"></i>Add
+                                </button>
+                            </div>
+                        </form>
+                        <div class="small text-muted">
+                            <i class="bi bi-info-circle me-1"></i>@((IEnumerable<SportsDay.Lib.Models.Participant>)ViewBag.EligibleParticipants).Count() eligible participants available
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Results -->
+        <div class="col-md-8">
             <!-- Quick Actions -->
             <div class="card mb-4">
                 <div class="card-header bg-success text-white">
@@ -190,40 +228,6 @@
                 </div>
             </div>
 
-            <!-- Add Participants -->
-            @if (ViewBag.EligibleParticipants != null && ((IEnumerable<SportsDay.Lib.Models.Participant>)ViewBag.EligibleParticipants).Any())
-            {
-                <div class="card">
-                    <div class="card-header bg-info text-white">
-                        <i class="bi bi-person-plus me-2"></i>Add Participants
-                    </div>
-                    <div class="card-body">
-                        <form asp-action="AddParticipant" method="post" class="mb-3">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="eventId" value="@Model.Id" />
-                            <div class="input-group">
-                                <select name="participantId" class="form-select" required>
-                                    <option value="">Select Participant</option>
-                                    @foreach (var participant in (IEnumerable<SportsDay.Lib.Models.Participant>)ViewBag.EligibleParticipants)
-                                    {
-                                        <option value="@participant.Id">@participant.FullName (@participant.House?.Name)</option>
-                                    }
-                                </select>
-                                <button type="submit" class="btn btn-info">
-                                    <i class="bi bi-plus-circle me-1"></i>Add
-                                </button>
-                            </div>
-                        </form>
-                        <div class="small text-muted">
-                            <i class="bi bi-info-circle me-1"></i>@((IEnumerable<SportsDay.Lib.Models.Participant>)ViewBag.EligibleParticipants).Count() eligible participants available
-                        </div>
-                    </div>
-                </div>
-            }
-        </div>
-
-        <!-- Results -->
-        <div class="col-md-8">
             <div class="card">
                 <div class="card-header bg-success text-white">
                     <div class="d-flex justify-content-between align-items-center">
