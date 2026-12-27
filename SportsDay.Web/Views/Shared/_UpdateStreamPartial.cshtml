@@ -11,6 +11,9 @@
                         <div>
                             <i class="bi bi-activity text-success me-2"></i>
                             @Html.Raw(update.Message)
+                            <a asp-controller="Event" asp-action="Details" asp-route-id="@update.EventId" class="ms-2">
+                                View event<i class="bi bi-arrow-right ms-1"></i>
+                            </a>
                         </div>
                         <small class="text-muted">
                             @update.CreatedAt.ToString("HH:mm")

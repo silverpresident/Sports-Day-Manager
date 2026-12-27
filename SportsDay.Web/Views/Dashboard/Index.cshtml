@@ -90,40 +90,40 @@
                 <!-- Quick Stats -->
                 <div class="row g-3 mb-4">
                     <div class="col-6">
-                        <div class="card bg-primary text-white h-100">
+                        <a asp-controller="Event" asp-action="Index" class="card bg-primary text-white h-100 text-decoration-none" aria-label="View all events">
                             <div class="card-body text-center py-3">
                                 <i class="bi bi-calendar-event fs-2"></i>
                                 <h3 class="mb-0">@Model.TotalEvents</h3>
                                 <small>Events</small>
                             </div>
-                        </div>
+                        </a>
                     </div>
                     <div class="col-6">
-                        <div class="card bg-info text-white h-100">
+                        <a asp-controller="House" asp-action="Index" class="card bg-info text-white h-100 text-decoration-none" aria-label="View athletes by house">
                             <div class="card-body text-center py-3">
                                 <i class="bi bi-people fs-2"></i>
                                 <h3 class="mb-0">@Model.TotalParticipants</h3>
                                 <small>Athletes</small>
                             </div>
-                        </div>
+                        </a>
                     </div>
                     <div class="col-6">
-                        <div class="card bg-warning text-dark h-100">
+                        <a asp-controller="Result" asp-action="Index" class="card bg-warning text-dark h-100 text-decoration-none" aria-label="View all results">
                             <div class="card-body text-center py-3">
                                 <i class="bi bi-list-ol fs-2"></i>
                                 <h3 class="mb-0">@Model.TotalResults</h3>
                                 <small>Results</small>
                             </div>
-                        </div>
+                        </a>
                     </div>
                     <div class="col-6">
-                        <div class="card bg-danger text-white h-100">
+                        <a asp-controller="Record" asp-action="Index" class="card bg-danger text-white h-100 text-decoration-none" aria-label="View all records">
                             <div class="card-body text-center py-3">
                                 <i class="bi bi-trophy fs-2"></i>
                                 <h3 class="mb-0">@Model.NewRecords</h3>
                                 <small>Records</small>
                             </div>
-                        </div>
+                        </a>
                     </div>
                 </div>
 

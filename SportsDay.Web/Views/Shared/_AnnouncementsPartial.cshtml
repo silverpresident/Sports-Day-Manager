@@ -22,6 +22,9 @@
                 </div>
                 <div class="flex-grow-1 markdown-body">
                     @Html.Raw(MarkdownRenderer.Render(announcement.Body))
+                    <a asp-controller="Announcement" asp-action="Details" asp-route-id="@announcement.Id" class="d-inline-block mt-2">
+                        View details<i class="bi bi-arrow-right ms-1"></i>
+                    </a>
                 </div>
                 <div class="flex-shrink-0 ms-3">
                     <small class="text-muted d-block text-end">
