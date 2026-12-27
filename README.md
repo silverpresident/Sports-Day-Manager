@@ -23,6 +23,7 @@ A .NET 10 MVC application for managing St. Jago High School's annual sports day 
 - **Result Entry** - Enter results with automatic point calculation and record detection
 - **Announcements** - Create and manage announcements with priority levels
 - **House Messages** - Send private Markdown notifications to houses and track read status
+- **Background Point Standings Updates** - Queue tournament, house, athlete, and event point recalculations from the admin dashboard or MCP
 - **Developer Tools** - Test data generation and cleanup (DEBUG mode only)
 
 ### House Leader Portal

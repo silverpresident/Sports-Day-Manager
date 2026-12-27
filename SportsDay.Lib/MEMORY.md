@@ -15,3 +15,4 @@
 - Event and template administration forms use `EventFormViewModel` and `EventTemplateFormViewModel`; their mapping methods keep web views from binding domain entities directly.
 - `ITestUserService` owns time-bounded automated-test credential matching and selects enabled users by their required administrator or house-leader state.
 - `HouseMessageService` manages house-scoped Markdown messages; deletion is soft (`IsDeleted`) and normal reads exclude deleted messages.
+- `PointStandingsTriggerService` queues tournament, house, participant, and event point updates; `PointStandingsUpdateWorker` executes them outside request paths and notifies clients through the host-provided notifier. Tournament and house requests are throttled per target for five minutes.

@@ -237,6 +237,80 @@
         </div>
     }
 
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <i class="bi bi-arrow-repeat me-2"></i>Point Standings Updates
+        </div>
+        <div class="card-body">
+            @if (Model.ActiveTournament == null)
+            {
+                <p class="text-muted mb-0">Activate a tournament to queue point standings updates.</p>
+            }
+            else
+            {
+                <p class="text-muted">Updates run in the background. Active-tournament and house updates can be requested once every five minutes.</p>
+                <div class="row g-3">
+                    <div class="col-md-6 col-xl-3">
+                        <form asp-action="UpdateActiveTournamentPoints" method="post" class="h-100">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-success w-100 h-100 text-start">
+                                <i class="bi bi-trophy me-2"></i>Update active tournament standings
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <form asp-action="UpdateHousePoints" method="post">
+                            @Html.AntiForgeryToken()
+                            <label class="form-label" for="houseId">House</label>
+                            <select id="houseId" name="houseId" class="form-select mb-2" required>
+                                <option value="">Select a house</option>
+                                @foreach (var house in Model.Houses)
+                                {
+                                    <option value="@house.Id">@house.Name</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-outline-success w-100">
+                                <i class="bi bi-house-gear me-2"></i>Update house standings
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <form asp-action="UpdateParticipantPoints" method="post">
+                            @Html.AntiForgeryToken()
+                            <label class="form-label" for="participantId">Athlete</label>
+                            <select id="participantId" name="participantId" class="form-select mb-2" required>
+                                <option value="">Select an athlete</option>
+                                @foreach (var participant in Model.Participants)
+                                {
+                                    <option value="@participant.Id">@participant.Name</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-outline-success w-100">
+                                <i class="bi bi-person-gear me-2"></i>Update athlete points
+                            </button>
+                        </form>
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <form asp-action="UpdateEventPoints" method="post">
+                            @Html.AntiForgeryToken()
+                            <label class="form-label" for="eventId">Event</label>
+                            <select id="eventId" name="eventId" class="form-select mb-2" required>
+                                <option value="">Select an event</option>
+                                @foreach (var evt in Model.Events)
+                                {
+                                    <option value="@evt.Id">@evt.Name</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-outline-success w-100">
+                                <i class="bi bi-calendar-check me-2"></i>Update event points
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
     <!-- Quick Actions and Recent Updates -->
     <div class="row mb-4">
         <div class="col-md-6">

@@ -26,9 +26,14 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAnnouncementService, AnnouncementService>();
         services.AddScoped<IEventUpdateService, EventUpdateService>();
         services.AddScoped<IStandingSummaryService, StandingSummaryService>();
+        services.AddScoped<IPointStandingsService, PointStandingsService>();
+        services.AddScoped<IPointStandingsTriggerService, PointStandingsTriggerService>();
+        services.AddSingleton<IPointStandingsUpdateNotifier, PointStandingsUpdateNotifier>();
         services.AddScoped<ITestUserService, TestUserService>();
         services.AddSingleton<IParticipantAgeRecalculationQueue, ParticipantAgeRecalculationQueue>();
+        services.AddSingleton<IPointStandingsUpdateQueue, PointStandingsUpdateQueue>();
         services.AddHostedService<ParticipantAgeRecalculationWorker>();
+        services.AddHostedService<PointStandingsUpdateWorker>();
 
 #if DEBUG
         // Developer service only available in debug mode

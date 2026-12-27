@@ -177,3 +177,14 @@ Create MCP tools for managing the messages
 Create docs for this feature and update the MCP docs.
 ===
 There is an issue where if results for an event entered in the UI have places and no SpeedOrDistance, the points are not assigned. This should not be. While SpeedOrDistance take priority if only placement is provided, it should be used.
+===
+Create triggers for the following.
+- Update the point standings for a specific house in the active tournament (with a 5 minute throttle)
+- Update the point standings for the active tournament (with a 5 minute throttle)
+- Update the point standings for an athlete
+- Update the point standings for an event
+
+For each trigger it should 
+- be done in the background
+- have a UI at an appropriate place on the admin dashboard 
+- and should also have an MCP tool call

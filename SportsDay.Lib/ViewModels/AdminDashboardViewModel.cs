@@ -8,6 +8,21 @@ namespace SportsDay.Lib.ViewModels;
 public class AdminDashboardViewModel
 {
     /// <summary>
+    /// Houses available for a targeted active-tournament standings update.
+    /// </summary>
+    public List<PointStandingsTargetViewModel> Houses { get; set; } = new();
+
+    /// <summary>
+    /// Athletes available for an individual point-total update.
+    /// </summary>
+    public List<PointStandingsTargetViewModel> Participants { get; set; } = new();
+
+    /// <summary>
+    /// Events available for a point-allocation update.
+    /// </summary>
+    public List<PointStandingsTargetViewModel> Events { get; set; } = new();
+
+    /// <summary>
     /// The currently active tournament, if any
     /// </summary>
     public Tournament? ActiveTournament { get; set; }
@@ -61,6 +76,18 @@ public class AdminDashboardViewModel
     /// Statistics for the active tournament
     /// </summary>
     public ActiveTournamentStats? ActiveTournamentStats { get; set; }
+}
+
+/// <summary>
+/// A selectable target for a dashboard point-standings update.
+/// </summary>
+public class PointStandingsTargetViewModel
+{
+    /// <summary>The target identifier.</summary>
+    public string Id { get; set; } = string.Empty;
+
+    /// <summary>The user-facing target name.</summary>
+    public string Name { get; set; } = string.Empty;
 }
 
 /// <summary>

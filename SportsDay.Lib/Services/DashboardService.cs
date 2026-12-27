@@ -72,6 +72,37 @@ public class DashboardService : IDashboardService
                 viewModel.TotalResults = await _context.Results
                     .CountAsync(r => r.TournamentId == tournamentId);
 
+                viewModel.Houses = await _context.Houses
+                    .OrderBy(house => house.Name)
+                    .Select(house => new PointStandingsTargetViewModel
+                    {
+                        Id = house.Id.ToString(),
+                        Name = house.Name
+                    })
+                    .AsNoTracking()
+                    .ToListAsync();
+                viewModel.Participants = await _context.Participants
+                    .Where(participant => participant.TournamentId == tournamentId)
+                    .OrderBy(participant => participant.LastName)
+                    .ThenBy(participant => participant.FirstName)
+                    .Select(participant => new PointStandingsTargetViewModel
+                    {
+                        Id = participant.Id.ToString(),
+                        Name = participant.LastName + ", " + participant.FirstName
+                    })
+                    .AsNoTracking()
+                    .ToListAsync();
+                viewModel.Events = await _context.Events
+                    .Where(evt => evt.TournamentId == tournamentId)
+                    .OrderBy(evt => evt.EventNumber)
+                    .Select(evt => new PointStandingsTargetViewModel
+                    {
+                        Id = evt.Id.ToString(),
+                        Name = $"{evt.EventNumber}: {evt.Name}"
+                    })
+                    .AsNoTracking()
+                    .ToListAsync();
+
                 viewModel.ActiveAnnouncements = await _context.Announcements
                     .CountAsync(a => a.TournamentId == tournamentId 
                         && a.IsEnabled 

@@ -285,11 +285,6 @@ public class HouseStandingViewModel
     public string HouseName { get; set; } = string.Empty;
 
     /// <summary>
-    /// The house display colour.
-    /// </summary>
-    public string HouseColor { get; set; } = string.Empty;
-
-    /// <summary>
     /// The house's overall rank, or null when no points have been scored.
     /// </summary>
     public int? Rank { get; set; }

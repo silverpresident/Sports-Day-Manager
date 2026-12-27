@@ -30,14 +30,14 @@ The names below are the MCP names exposed by the server, rather than C# method n
 | House messages | `list_house_messages`, `create_house_message`, `update_house_message`, `mark_house_message_read`, `delete_house_message` |
 | Event updates | `list_event_updates`, `create_event_update`, `update_event_update`, `delete_event_update` |
 | Event class groups | `list_event_class_groups`, `update_event_class_group` |
-| Standings | `refresh_tournament_standings` |
+| Standings | `refresh_tournament_standings`, `queue_active_tournament_point_standings_update`, `queue_house_point_standings_update`, `queue_athlete_point_standings_update`, `queue_event_point_standings_update` |
 | Records | `list_records`, `list_new_records`, `get_record_by_event` |
 | Event templates | `list_event_templates`, `list_all_event_templates`, `get_event_template_by_id`, `get_event_templates_by_class_group`, `get_event_templates_by_gender_group`, `get_event_templates_by_category`, `create_event_template`, `update_event_template`, `delete_event_template`, `import_templates_to_tournament`, `import_selected_templates_to_tournament` |
 | Dashboards | `get_admin_dashboard_summary`, `get_public_dashboard_summary` |
 
 ## Tool authorization
 
-- Administrator-only: tournament creation, updates, and activation; all-event and all-template reads; event and template creation, updates, deletion, status changes, and imports; house and house-leader management; user/role inspection; announcement, event-update, class-group, and house-message creation/update/deletion; standings rebuilds; and result updates.
+- Administrator-only: tournament creation, updates, and activation; all-event and all-template reads; event and template creation, updates, deletion, status changes, and imports; house and house-leader management; user/role inspection; announcement, event-update, class-group, and house-message creation/update/deletion; standings rebuilds and queued standings updates; and result updates.
 - House-message reads and `mark_house_message_read` require an administrator or HouseLeader ownership of the message's house.
 - House-owned mutations: participant creation, updates, deletion, and event registration/removal require an administrator or a HouseLeader assignment for the participant's house. Participant updates recalculate age and class group from the date of birth and tournament age date.
 - The other catalogue entries are authenticated reads. In particular, participant and result reads are not house-scoped by the current implementation.

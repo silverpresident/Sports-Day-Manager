@@ -87,6 +87,8 @@ builder.Services.AddScoped<SportsDay.Web.McpTools.McpAuthorizationService>();
 
 // Add custom services
 builder.Services.AddSportsDayServices();
+builder.Services.AddSingleton<SportsDay.Lib.Services.Interfaces.IPointStandingsUpdateNotifier,
+    SportsDay.Web.Services.SportsHubPointStandingsUpdateNotifier>();
 
 // Add McpServer & Tools
 builder.Services.AddMcpServer()
@@ -105,7 +107,8 @@ builder.Services.AddMcpServer()
     .WithTools<SportsDay.Web.McpTools.AnnouncementMcpTools>()
     .WithTools<SportsDay.Web.McpTools.HouseMessageMcpTools>()
     .WithTools<SportsDay.Web.McpTools.EventUpdateMcpTools>()
-    .WithTools<SportsDay.Web.McpTools.StandingSummaryMcpTools>();
+    .WithTools<SportsDay.Web.McpTools.StandingSummaryMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.PointStandingsMcpTools>();
 
 // Register filters
 builder.Services.AddScoped<HouseLeaderHouseFilter>();
