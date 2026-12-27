@@ -65,17 +65,14 @@
                                 <thead>
                                     <tr>
                                         <th>
-                                            <i class="bi bi-hash me-2"></i>
-                                            <span class="d-hidden">Event Number</span>
+                                            <i class="bi bi-card-text me-2"></i>
+                                            <span class="d-hidden">Event</span>
                                         </th>
                                         <th>
                                             <i class="bi bi-flag me-2"></i>Status
                                         </th>
                                         <th>
                                             <i class="bi bi-eye me-2"></i>Published
-                                        </th>
-                                        <th>
-                                            <i class="bi bi-card-text me-2"></i>Event
                                         </th>
                                         <th>
                                             <i class="bi bi-tag me-2"></i>Category
@@ -101,21 +98,12 @@
                                     @foreach (var evt in classGroup.OrderBy(e => e.ScheduledTime))
                                     {
                                         <tr>
-                                            <td>@evt.EventNumber</td>
                                             <td>
-                                                @{
-                                                    var (statusIcon, statusClass) = evt.Status switch
-                                                    {
-                                                        EventStatus.Scheduled => ("bi-calendar", "text-primary"),
-                                                        EventStatus.InProgress => ("bi-play-circle", "text-warning"),
-                                                        EventStatus.Completed => ("bi-check-circle", "text-success"),
-                                                        EventStatus.Cancelled => ("bi-x-circle", "text-danger"),
-                                                        _ => ("bi-question-circle", "text-secondary")
-                                                    };
-                                                }
-                                                <span class="@statusClass">
-                                                    <i class="bi @statusIcon me-1"></i>@evt.Status
-                                                </span>
+                                                @evt.EventNumber 
+                                                <strong>@evt.Name</strong>
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(modelItem => evt.Status, "EventStatusText") 
                                             </td>
                                             <td>
                                                 @if (evt.IsPublished)
@@ -131,7 +119,6 @@
                                                     </span>
                                                 }
                                             </td>
-                                            <td>@evt.Name</td>
                                             <td>@evt.Category</td>
                                             <td>@evt.Type</td>
                                             <td>
