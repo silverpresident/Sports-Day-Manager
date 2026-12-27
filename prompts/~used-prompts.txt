@@ -150,3 +150,9 @@ In the HouseLeader area
 - Create a participants Details page. Also show events and points per event for that participant and total points.
 - On the participants list page also show the number of events registered.
 ===
+On the public home page
+- in the live update section, include a link to the event details
+- in the announcement section, include a link to the announcement details
+- the block on the left with the 4 boxes should link to their respective controllers.
+===
+

@@ -7,12 +7,12 @@ public class HouseResultsViewModel
 {
     public House House { get; set; } = null!;
     public Tournament? ActiveTournament { get; set; }
-    public IEnumerable<ParticipantDetailsViewModel> Participants { get; set; } = new List<ParticipantDetailsViewModel>();
+    public IEnumerable<HouseParticipantResultViewModel> Participants { get; set; } = new List<HouseParticipantResultViewModel>();
     public int TotalParticipants { get; set; }
     public int TotalPoints { get; set; }
 }
 
-public class ParticipantDetailsViewModel
+public class HouseParticipantResultViewModel
 {
     public Guid ParticipantId { get; set; }
     public string FullName { get; set; } = string.Empty;

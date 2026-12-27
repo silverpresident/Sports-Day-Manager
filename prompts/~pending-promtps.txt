@@ -13,11 +13,7 @@ Build UI in the HouseLeader area to view message for the selected house.
 Update the House Leader dashboard to include notification of messages.
 Create MCP tools for managing the messages
 Create docs for this feature and update the MCP docs.
-==
-On the public home page
-- in the live update section, include a link to the event details
-- in the announcement section, include a link to the announcement details
-- the block on the left with the 4 boxes should link to their respective controllers.
+
 
 ===
 In the Event controller (public one)

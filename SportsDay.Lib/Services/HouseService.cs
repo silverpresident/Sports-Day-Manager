@@ -341,7 +341,7 @@ public class HouseService : IHouseService
                 : new List<Participant>();
 
             var participantViewModels = participants
-                .Select(p => new ParticipantDetailsViewModel
+                .Select(p => new HouseParticipantResultViewModel
                 {
                     ParticipantId = p.Id,
                     FullName = p.FullName,
