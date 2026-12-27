@@ -38,7 +38,12 @@
         <div class="col-md-3">
             <div class="card mb-4">
                 <div class="card-header bg-success text-white">
+                    <div>
                     <i class="bi bi-info-circle me-2"></i>Event Info
+                    </div>
+                    <div>
+                @Html.DisplayFor(modelItem => Model.Status, "EventStatus") 
+                    </div>
                 </div>
                 <div class="card-body p-0">
                     <div class="list-group list-group-flush">

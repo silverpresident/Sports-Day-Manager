@@ -35,9 +35,7 @@
                         <h5 class="card-title mb-0">
                             <i class="bi bi-info-circle me-2"></i>Event Overview
                         </h5>
-                        <span class="badge bg-warning text-dark">
-                            <i class="bi bi-flag me-1"></i>@Model.Status
-                        </span>
+                        @Html.DisplayFor(modelItem => Model.Status, "EventStatus") 
                     </div>
                 </div>
                 <div class="card-body p-0">
