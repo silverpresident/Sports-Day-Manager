@@ -85,6 +85,10 @@
                                                        class="btn btn-outline-primary" title="Edit">
                                                         <i class="bi bi-pencil"></i>
                                                     </a>
+                                                    <a asp-action="AssignEvent" asp-route-id="@participant.Id"
+                                                       class="btn btn-outline-success" title="Assign to event">
+                                                        <i class="bi bi-calendar-plus"></i>
+                                                    </a>
                                                     <a asp-action="Delete" asp-route-id="@participant.Id" 
                                                        class="btn btn-outline-danger" title="Delete">
                                                         <i class="bi bi-trash"></i>

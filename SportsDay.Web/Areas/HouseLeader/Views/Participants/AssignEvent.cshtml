@@ -1,0 +1,44 @@
+@model AssignParticipantToEventViewModel
+
+@{
+    ViewData["Title"] = "Assign Participant to Event";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header" style="background-color: @Model.House.Color; color: white;">
+                    <h2 class="mb-0"><i class="bi bi-calendar-plus me-2"></i>Assign to Event</h2>
+                </div>
+                <div class="card-body">
+                    <p class="mb-4"><strong>@Model.Participant.FullName</strong> — @Model.Participant.GenderGroup, @Model.Participant.ClassGroupLabel</p>
+
+                    @if (Model.AvailableEvents.Any())
+                    {
+                        <form asp-action="AssignEvent" asp-route-id="@Model.Participant.Id" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <label asp-for="SelectedEventId" class="form-label">Event</label>
+                                <select asp-for="SelectedEventId" class="form-select" required>
+                                    <option value="">-- Select an event --</option>
+                                    @foreach (var evt in Model.AvailableEvents)
+                                    {
+                                        <option value="@evt.Id">#@evt.EventNumber — @evt.Name (@evt.GenderGroup, @evt.ClassGroupLabel)</option>
+                                    }
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-success"><i class="bi bi-check-circle me-2"></i>Save Assignment</button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-secondary mb-0">No scheduled events are currently eligible for this participant.</div>
+                        <a asp-action="Index" class="btn btn-outline-secondary mt-3">Back to Participants</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
