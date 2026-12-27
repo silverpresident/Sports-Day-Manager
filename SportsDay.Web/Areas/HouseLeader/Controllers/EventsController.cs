@@ -16,6 +16,7 @@ namespace SportsDay.Web.Areas.HouseLeader.Controllers;
 public class EventsController : HouseLeaderBaseController
 {
     private readonly IHouseLeaderService _houseLeaderService;
+    private readonly IHouseService _houseService;
     private readonly IParticipantService _participantService;
     private readonly IEventService _eventService;
     private readonly ITournamentService _tournamentService;
@@ -25,6 +26,7 @@ public class EventsController : HouseLeaderBaseController
 
     public EventsController(
         IHouseLeaderService houseLeaderService,
+        IHouseService houseService,
         IParticipantService participantService,
         IEventService eventService,
         ITournamentService tournamentService,
@@ -33,6 +35,7 @@ public class EventsController : HouseLeaderBaseController
         ILogger<EventsController> logger)
     {
         _houseLeaderService = houseLeaderService;
+        _houseService = houseService;
         _participantService = participantService;
         _eventService = eventService;
         _tournamentService = tournamentService;
@@ -46,18 +49,8 @@ public class EventsController : HouseLeaderBaseController
     /// </summary>
     public async Task<IActionResult> Index()
     {
-        var userId = _userManager.GetUserId(User);
-        /* if (string.IsNullOrEmpty(userId))
-        {
-            return RedirectToPage("/Account/Login", new { area = "Identity" });
-        } */
-
-        var houseLeader = await _houseLeaderService.GetByUserIdAsync(userId);
-        if (houseLeader == null)
-        {
-            TempData["Error"] = "You must be a house leader to view events.";
-            return RedirectToAction("Register", "Dashboard");
-        }
+        var selectedHouse = await GetSelectedHouseAsync();
+        if (selectedHouse == null) return RedirectToAction("Select", "Dashboard");
 
         var activeTournament = await _tournamentService.GetActiveTournamentAsync();
         if (activeTournament == null)
@@ -74,7 +67,7 @@ public class EventsController : HouseLeaderBaseController
             // Get participants registered for this event from this house
             var houseParticipants = await _context.Results
                 .Include(r => r.Participant)
-                .Where(r => r.EventId == evt.Id && r.HouseId == houseLeader.HouseId)
+                .Where(r => r.EventId == evt.Id && r.HouseId == selectedHouse.Id)
                 .Select(r => r.Participant)
                 .ToListAsync();
 
@@ -94,8 +87,7 @@ public class EventsController : HouseLeaderBaseController
 
         var viewModel = new HouseLeaderEventsViewModel
         {
-            HouseLeader = houseLeader,
-            House = houseLeader.House!,
+            House = selectedHouse,
             ActiveTournament = activeTournament,
             Events = eventViewModels
         };
@@ -108,18 +100,8 @@ public class EventsController : HouseLeaderBaseController
     /// </summary>
     public async Task<IActionResult> Details(Guid id)
     {
-        var userId = _userManager.GetUserId(User);
-        /* if (string.IsNullOrEmpty(userId))
-        {
-            return RedirectToPage("/Account/Login", new { area = "Identity" });
-        } */
-
-        var houseLeader = await _houseLeaderService.GetByUserIdAsync(userId);
-        if (houseLeader == null)
-        {
-            TempData["Error"] = "You must be a house leader to view event details.";
-            return RedirectToAction("Register", "Dashboard");
-        }
+        var selectedHouse = await GetSelectedHouseAsync();
+        if (selectedHouse == null) return RedirectToAction("Select", "Dashboard");
 
         var evt = await _eventService.GetByIdWithResultsAsync(id);
         if (evt == null)
@@ -131,7 +113,7 @@ public class EventsController : HouseLeaderBaseController
         // Get participants registered for this event from this house
         var houseParticipants = await _context.Results
             .Include(r => r.Participant)
-            .Where(r => r.EventId == evt.Id && r.HouseId == houseLeader.HouseId)
+            .Where(r => r.EventId == evt.Id && r.HouseId == selectedHouse.Id)
             .Select(r => r.Participant)
             .ToListAsync();
 
@@ -148,7 +130,7 @@ public class EventsController : HouseLeaderBaseController
             HouseParticipants = houseParticipants
         };
 
-        ViewBag.HouseLeader = houseLeader;
+        ViewBag.House = selectedHouse;
         return View(eventViewModel);
     }
 
@@ -157,18 +139,8 @@ public class EventsController : HouseLeaderBaseController
     /// </summary>
     public async Task<IActionResult> RegisterParticipant(Guid id)
     {
-        var userId = _userManager.GetUserId(User);
-        /* if (string.IsNullOrEmpty(userId))
-        {
-            return RedirectToPage("/Account/Login", new { area = "Identity" });
-        } */
-
-        var houseLeader = await _houseLeaderService.GetByUserIdAsync(userId);
-        if (houseLeader == null)
-        {
-            TempData["Error"] = "You must be a house leader to register participants.";
-            return RedirectToAction("Register", "Dashboard");
-        }
+        var selectedHouse = await GetSelectedHouseAsync();
+        if (selectedHouse == null) return RedirectToAction("Select", "Dashboard");
 
         var evt = await _eventService.GetByIdAsync(id);
         if (evt == null)
@@ -186,11 +158,11 @@ public class EventsController : HouseLeaderBaseController
 
         // Get all participants from this house for the active tournament
         var allHouseParticipants = await _participantService.GetByTournamentAndHouseAsync(
-            activeTournament.Id, houseLeader.HouseId);
+            activeTournament.Id, selectedHouse.Id);
 
         // Get participants already registered for this event
         var registeredParticipantIds = await _context.Results
-            .Where(r => r.EventId == evt.Id && r.HouseId == houseLeader.HouseId)
+            .Where(r => r.EventId == evt.Id && r.HouseId == selectedHouse.Id)
             .Select(r => r.ParticipantId)
             .ToListAsync();
 
@@ -218,7 +190,7 @@ public class EventsController : HouseLeaderBaseController
         var viewModel = new RegisterParticipantToEventViewModel
         {
             Event = evt,
-            House = houseLeader.House!,
+            House = selectedHouse,
             AvailableParticipants = availableParticipants,
             RegisteredParticipants = registeredParticipants
         };
@@ -241,12 +213,8 @@ public class EventsController : HouseLeaderBaseController
 
         try
         {
-            var houseLeader = await _houseLeaderService.GetByUserIdAsync(userId);
-            if (houseLeader == null)
-            {
-                TempData["Error"] = "You must be a house leader to register participants.";
-                return RedirectToAction("Register", "Dashboard");
-            }
+            var selectedHouse = await GetSelectedHouseAsync();
+            if (selectedHouse == null) return RedirectToAction("Select", "Dashboard");
 
             var evt = await _eventService.GetByIdAsync(id);
             if (evt == null)
@@ -263,7 +231,7 @@ public class EventsController : HouseLeaderBaseController
             }
 
             // Verify participant belongs to house leader's house
-            if (participant.HouseId != houseLeader.HouseId)
+            if (participant.HouseId != selectedHouse.Id)
             {
                 TempData["Error"] = "You can only register participants from your own house.";
                 return RedirectToAction(nameof(RegisterParticipant), new { id });
@@ -283,7 +251,7 @@ public class EventsController : HouseLeaderBaseController
             if (evt.ParticipantLimit > 0)
             {
                 var currentCount = await _context.Results
-                    .Where(r => r.EventId == id && r.HouseId == houseLeader.HouseId)
+                    .Where(r => r.EventId == id && r.HouseId == selectedHouse.Id)
                     .CountAsync();
 
                 if (currentCount >= evt.ParticipantLimit)
@@ -299,7 +267,7 @@ public class EventsController : HouseLeaderBaseController
                 Id = Guid.NewGuid(),
                 EventId = id,
                 ParticipantId = participantId,
-                HouseId = houseLeader.HouseId,
+                HouseId = selectedHouse.Id,
                 TournamentId = evt.TournamentId,
                 CreatedBy = userId!,
                 CreatedAt = DateTime.Now
@@ -337,12 +305,8 @@ public class EventsController : HouseLeaderBaseController
 
         try
         {
-            var houseLeader = await _houseLeaderService.GetByUserIdAsync(userId);
-            if (houseLeader == null)
-            {
-                TempData["Error"] = "You must be a house leader to unregister participants.";
-                return RedirectToAction("Register", "Dashboard");
-            }
+            var selectedHouse = await GetSelectedHouseAsync();
+            if (selectedHouse == null) return RedirectToAction("Select", "Dashboard");
 
             var result = await _context.Results
                 .Include(r => r.Participant)
@@ -356,7 +320,7 @@ public class EventsController : HouseLeaderBaseController
             }
 
             // Verify participant belongs to house leader's house
-            if (result.HouseId != houseLeader.HouseId)
+            if (result.HouseId != selectedHouse.Id)
             {
                 TempData["Error"] = "You can only unregister participants from your own house.";
                 return RedirectToAction(nameof(RegisterParticipant), new { id = eventId });
@@ -387,5 +351,16 @@ public class EventsController : HouseLeaderBaseController
             TempData["Error"] = "An error occurred while unregistering the participant. Please try again.";
             return RedirectToAction(nameof(RegisterParticipant), new { id = eventId });
         }
+    }
+
+    private async Task<House?> GetSelectedHouseAsync()
+    {
+        if (SelectedHouseId is not int houseId)
+        {
+            TempData["Info"] = "Please select a house to manage.";
+            return null;
+        }
+
+        return await _houseService.GetByIdAsync(houseId);
     }
 }

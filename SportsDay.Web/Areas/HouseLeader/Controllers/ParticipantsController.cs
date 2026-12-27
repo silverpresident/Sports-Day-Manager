@@ -403,12 +403,24 @@ public class ParticipantsController : HouseLeaderBaseController
     private async Task<List<Event>> GetEligibleEventsAsync(Participant participant, Guid tournamentId)
     {
         var events = await _eventService.GetByTournamentIdAsync(tournamentId);
-        return events
+        var candidateEvents = events
             .Where(evt => evt.Status == EventStatus.Scheduled)
             .Where(evt => evt.GenderGroup == DivisionType.Open || evt.GenderGroup == participant.GenderGroup)
             .Where(evt => evt.ClassGroupNumber == (int)EventClass.Open || evt.ClassGroupNumber == participant.ClassGroupNumber)
             .OrderBy(evt => evt.EventNumber)
             .ToList();
+
+        var eligibleEvents = new List<Event>();
+        foreach (var evt in candidateEvents)
+        {
+            var eligibleParticipants = await _eventService.GetEligibleParticipantsAsync(evt.Id);
+            if (eligibleParticipants.Any(candidate => candidate.Id == participant.Id))
+            {
+                eligibleEvents.Add(evt);
+            }
+        }
+
+        return eligibleEvents;
     }
 
     private async Task<House?> GetSelectedHouseAsync()

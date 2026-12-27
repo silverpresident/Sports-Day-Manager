@@ -65,24 +65,24 @@ public class DashboardController : HouseLeaderBaseController
             return RedirectToPage("/Account/Login", new { area = "Identity" });
         } */
 
-        var claim = User.FindFirstValue(HouseLeaderClaimType);
-        if (claim == null){
-            
+        if (SelectedHouseId is not int houseId)
+        {
             TempData["Info"] = "Please select a house to manage.";
             return RedirectToAction(nameof(Select));
         }
-        int houseId = 0;
-        if (int.TryParse(claim, out houseId) == false || (houseId == 0)){
-            TempData["Info"] = "Please select a house to manage.";
+
+        var house = await _houseService.GetByIdAsync(houseId);
+        if (house == null)
+        {
+            TempData["Error"] = "The selected house could not be found.";
             return RedirectToAction(nameof(Select));
-        } 
+        }
 
         var activeTournament = await _tournamentService.GetActiveTournamentAsync();
         
         var viewModel = new HouseLeaderDashboardViewModel
         {
-            //HouseLeader = ,
-            House = (await _houseService.GetByIdAsync(houseId))!
+            House = house
         };
 
         if (activeTournament != null)

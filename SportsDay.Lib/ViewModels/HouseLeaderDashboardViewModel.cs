@@ -64,3 +64,14 @@ public class AddParticipantViewModel
     public Tournament ActiveTournament { get; set; } = null!;
     public Participant Participant { get; set; } = new();
 }
+
+/// <summary>
+/// ViewModel for assigning a house participant to an eligible event.
+/// </summary>
+public class AssignParticipantToEventViewModel
+{
+    public Participant Participant { get; set; } = null!;
+    public House House { get; set; } = null!;
+    public List<Event> AvailableEvents { get; set; } = new();
+    public Guid SelectedEventId { get; set; }
+}
