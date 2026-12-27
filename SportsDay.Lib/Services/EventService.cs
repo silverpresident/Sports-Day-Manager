@@ -141,10 +141,7 @@ public class EventService : IEventService
             evt.CreatedAt = DateTime.Now;
             evt.CreatedBy = evt.CreatedBy ?? "system";
 
-            if (evt.EventNumber == 0)
-            {
-                evt.EventNumber = await GetNextEventNumberAsync(evt.TournamentId);
-            }
+            await EnsureAvailableEventNumberAsync(evt);
             if (evt.Category == "Track")
             {
                 evt.Type = EventType.Speed;
@@ -183,6 +180,8 @@ public class EventService : IEventService
             {
                 evt.Type = EventType.Distance;
             }
+            await EnsureAvailableEventNumberAsync(evt);
+
             _context.Events.Update(evt);
             await _context.SaveChangesAsync();
 
@@ -245,6 +244,19 @@ public class EventService : IEventService
         {
             _logger.LogError(ex, "Error getting next event number for tournament {TournamentId}", tournamentId);
             throw;
+        }
+    }
+
+    private async Task EnsureAvailableEventNumberAsync(Event evt)
+    {
+        var eventNumberInUse = evt.EventNumber != 0 && await _context.Events
+            .AnyAsync(e => e.TournamentId == evt.TournamentId
+                        && e.EventNumber == evt.EventNumber
+                        && e.Id != evt.Id);
+
+        if (evt.EventNumber == 0 || eventNumberInUse)
+        {
+            evt.EventNumber = await GetNextEventNumberAsync(evt.TournamentId);
         }
     }
 
