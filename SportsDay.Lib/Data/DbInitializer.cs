@@ -27,7 +27,10 @@ namespace SportsDay.Lib.Data
                     //await sportsDayDbContext.Database.EnsureCreatedAsync();
                     if (sportsDayDbContext.Database.IsRelational())
                     {
+                        var logger = scope.ServiceProvider.GetRequiredService<ILogger<SportsDayDbContext>>();
+                        logger.LogInformation("Migration requested");
                         await sportsDayDbContext.Database.MigrateAsync();
+                        logger.LogInformation("Migration completed");
                     }
                 }
                 catch (Exception ex)
@@ -46,7 +49,7 @@ namespace SportsDay.Lib.Data
                 {
                     // Seed EventClassGroups first
                     await SeedEventClassGroupsAsync(scope.ServiceProvider);
-                    
+
                     // Seed default admin user
                     await SeedDefaultRolesAsync(scope.ServiceProvider);
                     await SeedDefaultUsersAsync(scope.ServiceProvider);
@@ -146,7 +149,7 @@ namespace SportsDay.Lib.Data
         {
             var config = serviceProvider.GetRequiredService<IConfiguration>();
             var userManager = serviceProvider.GetRequiredService<UserManager<IdentityUser>>();
-        
+
             var defaultUsers = config.GetSection("DefaultUsers").Get<DefaultUser[]>();
             if (defaultUsers == null) return;
             foreach (var defaultUser in defaultUsers)
@@ -167,12 +170,15 @@ namespace SportsDay.Lib.Data
                             await userManager.AddToRoleAsync(user, defaultUser.Role);
                         }
                     }
-                    if (defaultUser.ResetPassword && !string.IsNullOrEmpty(defaultUser.Password)){
+                    if (defaultUser.ResetPassword && !string.IsNullOrEmpty(defaultUser.Password))
+                    {
                         var hasPassword = await userManager.HasPasswordAsync(user);
                         if (hasPassword == false)
                         {
                             await userManager.AddPasswordAsync(user, defaultUser.Password);
-                        } else {
+                        }
+                        else
+                        {
                             await userManager.RemovePasswordAsync(user);
                             await userManager.AddPasswordAsync(user, defaultUser.Password);
                         }
