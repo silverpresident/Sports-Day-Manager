@@ -78,18 +78,7 @@
                                         <i class="bi bi-clock me-1"></i>@evt.ScheduledTime?.ToString("MMM dd, HH:mm")
                                     </td>
                                     <td>
-                                        @{
-                                            var (statusIcon, statusClass, statusText) = evt.Status switch
-                                            {
-                                                EventStatus.Scheduled => ("bi-calendar", "text-primary", "Scheduled"),
-                                                EventStatus.InProgress => ("bi-play-circle", "text-warning", "In Progress"),
-                                                EventStatus.Completed => ("bi-check-circle", "text-success", "Completed"),
-                                                _ => ("bi-question-circle", "text-secondary", "Unknown")
-                                            };
-                                        }
-                                        <span class="@statusClass">
-                                            <i class="bi @statusIcon me-1"></i>@statusText
-                                        </span>
+                                        @Html.DisplayFor(modelItem => evt.Status, "EventStatus") 
                                     </td>
                                     <td>@evt.PointSystem</td>
                                     <td class="text-center">

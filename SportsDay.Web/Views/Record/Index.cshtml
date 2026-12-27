@@ -170,7 +170,10 @@
                             {
                                 <tr>
                                     <td>
+                                        <a asp-controller="Event" asp-action="Details" asp-route-id="@record.EventId" class="btn btn-sm btn-outline-success btn-action me-2" aria-label="View event details">
+                                        
                                         <strong>@record.EventName</strong>
+                                        </a>
                                         <span class="badge bg-warning text-dark ms-1">NEW</span>
                                     </td>
                                     <td>

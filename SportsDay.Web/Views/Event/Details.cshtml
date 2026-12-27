@@ -1,15 +1,7 @@
 @model SportsDay.Lib.Models.Event
 @using SportsDay.Lib.Enums
 @{
-    ViewData["Title"] = Model.Name;
-    var statusInfo = Model.Status switch
-    {
-        EventStatus.Scheduled => (Icon: "bi-calendar", Class: "bg-primary", Text: "Scheduled"),
-        EventStatus.InProgress => (Icon: "bi-play-circle", Class: "bg-warning", Text: "In Progress"),
-        EventStatus.Completed => (Icon: "bi-check-circle", Class: "bg-success", Text: "Completed"),
-        EventStatus.Cancelled => (Icon: "bi-x-circle", Class: "bg-danger", Text: "Cancelled"),
-        _ => (Icon: "bi-question-circle", Class: "bg-secondary", Text: "Unknown")
-    };
+    ViewData["Title"] = $"[#{Model.EventNumber}] {Model.Name}";
 }
 
 <div class="container py-4">
@@ -27,9 +19,8 @@
                 <i class="bi bi-trophy-fill text-success me-2"></i>@Model.Name
             </h1>
             <p class="text-muted mt-2">
-                <span class="badge @statusInfo.Class">
-                    <i class="bi @statusInfo.Icon me-1"></i>@statusInfo.Text
-                </span>
+                @Html.DisplayFor(modelItem => Model.Status, "EventStatus") 
+                
                 <span class="ms-2">Event #@Model.EventNumber</span>
             </p>
         </div>
@@ -187,7 +178,8 @@
                                             <td>
                                                 @if (result.Participant != null)
                                                 {
-                                                    @result.Participant.FirstName @result.Participant.LastName
+                                                    <span>@result.Participant.FirstName </span>
+                                                    <span>@result.Participant.LastName</span>
                                                     @if (Model.ClassGroupNumber != 0 && result.Participant.ClassGroupNumber != Model.ClassGroupNumber)
                                                     {
                                                         <span class="badge bg-danger ms-1" title="Participant class does not match this event's class.">
