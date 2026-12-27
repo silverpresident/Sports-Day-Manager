@@ -43,6 +43,12 @@
                                                 <div class="list-group-item d-flex justify-content-between align-items-center">
                                                     <div>
                                                         <strong>@participant.FullName</strong>
+                                                        @if (Model.Event.ClassGroupNumber != 0 && participant.ClassGroupNumber != Model.Event.ClassGroupNumber)
+                                                        {
+                                                            <span class="badge bg-danger ms-1" title="Participant class does not match this event's class.">
+                                                                <i class="bi bi-flag-fill me-1"></i>Class mismatch
+                                                            </span>
+                                                        }
                                                         <br />
                                                         <small class="text-muted">
                                                             @participant.GenderGroup | @participant.ClassGroupLabel | @participant.AgeInYears years
@@ -84,6 +90,12 @@
                                                 <div class="list-group-item d-flex justify-content-between align-items-center">
                                                     <div>
                                                         <strong>@participant.FullName</strong>
+                                                        @if (Model.Event.ClassGroupNumber != 0 && participant.ClassGroupNumber != Model.Event.ClassGroupNumber)
+                                                        {
+                                                            <span class="badge bg-danger ms-1" title="Participant class does not match this event's class.">
+                                                                <i class="bi bi-flag-fill me-1"></i>Class mismatch
+                                                            </span>
+                                                        }
                                                         <br />
                                                         <small class="text-muted">
                                                             @participant.GenderGroup | @participant.ClassGroupLabel | @participant.AgeInYears years

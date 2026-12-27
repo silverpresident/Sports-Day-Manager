@@ -188,6 +188,12 @@
                                                 @if (result.Participant != null)
                                                 {
                                                     @result.Participant.FirstName @result.Participant.LastName
+                                                    @if (Model.ClassGroupNumber != 0 && result.Participant.ClassGroupNumber != Model.ClassGroupNumber)
+                                                    {
+                                                        <span class="badge bg-danger ms-1" title="Participant class does not match this event's class.">
+                                                            <i class="bi bi-flag-fill me-1"></i>Class mismatch
+                                                        </span>
+                                                    }
                                                 }
                                                 else
                                                 {

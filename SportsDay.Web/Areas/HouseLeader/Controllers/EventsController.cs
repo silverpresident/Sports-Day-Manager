@@ -207,8 +207,9 @@ public class EventsController : HouseLeaderBaseController
             .ThenBy(p => p.FirstName)
             .ToList();
 
-        // Get registered participants
-        var registeredParticipants = eligibleParticipants
+        // Keep previously registered participants visible even when a later age/classification
+        // update means they are no longer eligible for this event.
+        var registeredParticipants = allHouseParticipants
             .Where(p => registeredParticipantIds.Contains(p.Id))
             .OrderBy(p => p.LastName)
             .ThenBy(p => p.FirstName)

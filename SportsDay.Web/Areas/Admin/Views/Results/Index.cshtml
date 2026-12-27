@@ -102,7 +102,15 @@
                             @foreach (var result in eventGroup.OrderBy(r => r.Placement))
                             {
                                 <tr>
-                                    <td>@result.Participant.FullName</td>
+                                    <td>
+                                        @result.Participant.FullName
+                                        @if (evt.ClassGroupNumber != 0 && result.Participant.ClassGroupNumber != evt.ClassGroupNumber)
+                                        {
+                                            <span class="badge bg-danger ms-1" title="Participant class does not match this event's class.">
+                                                <i class="bi bi-flag-fill me-1"></i>Class mismatch
+                                            </span>
+                                        }
+                                    </td>
                                     <td>
                                         <span class="badge" style="background-color: @result.House.Color">
                                             @result.House.Name

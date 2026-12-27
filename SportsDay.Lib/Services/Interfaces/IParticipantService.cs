@@ -11,6 +11,12 @@ public interface IParticipantService
     Task<IEnumerable<Participant>> GetByTournamentAndHouseAsync(Guid tournamentId, int houseId);
     Task<Participant> CreateAsync(Participant participant);
     Task UpdateAsync(Participant participant);
+    /// <summary>
+    /// Recalculates the age and class group for every participant in a tournament.
+    /// </summary>
+    /// <param name="tournamentId">The tournament whose participants should be recalculated.</param>
+    /// <param name="updatedBy">The user or process initiating the recalculation.</param>
+    Task RecalculateAgeClassificationsForTournamentAsync(Guid tournamentId, string updatedBy);
     Task DeleteAsync(Guid id);
     Task<bool> ExistsAsync(Guid id);
 }

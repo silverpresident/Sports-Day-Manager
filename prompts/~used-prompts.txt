@@ -139,3 +139,8 @@ The account profile page should:
 - Display details of the current user
 - Link to Change Password
 - Link to Change Display Name (what the profile page does now)
+===
+-- if the tournament age date changes recalculate ages for all participants and update classgroupnumber
+-- if participants date of birth changes recalculate age and update classgroupnumber
+-- on pages that list event participants always display a red flag if the participants classgroupnumber is not in keeping with the event class group.
+===

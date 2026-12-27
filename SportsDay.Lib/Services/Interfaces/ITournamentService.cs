@@ -13,6 +13,9 @@ namespace SportsDay.Lib.Services.Interfaces
         Task<List<Tournament>> GetTournamentsAsync();
         Task<Tournament?> GetTournamentByIdAsync(Guid id);
         Task CreateTournamentAsync(Tournament tournament);
+        /// <summary>
+        /// Updates a tournament and recalculates its participants when the age date changes.
+        /// </summary>
         Task UpdateTournamentAsync(Tournament tournament);
         Task DeleteTournamentAsync(Guid id);
         Task SetActiveTournamentAsync(Guid id);

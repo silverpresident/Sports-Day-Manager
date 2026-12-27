@@ -157,6 +157,12 @@
                                             <tr>
                                                 <td>
                                                     <strong>@result.Participant.FullName</strong>
+                                                    @if (Model.ClassGroupNumber != 0 && result.Participant.ClassGroupNumber != Model.ClassGroupNumber)
+                                                    {
+                                                        <span class="badge bg-danger ms-1" title="Participant class does not match this event's class.">
+                                                            <i class="bi bi-flag-fill me-1"></i>Class mismatch
+                                                        </span>
+                                                    }
                                                     <input type="hidden" name="results[@i].ResultId" value="@result.Id" />
                                                     <input type="hidden" name="results[@i].ParticipantId" value="@result.ParticipantId" />
                                                     <input type="hidden" name="results[@i].ParticipantName" value="@result.Participant.FullName" />

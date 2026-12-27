@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using SportsDay.Lib.Data;
 using SportsDay.Lib.Enums;
 using SportsDay.Lib.Models;
@@ -12,10 +13,17 @@ namespace SportsDay.Lib.Services
     public class TournamentService : ITournamentService
     {
         private readonly SportsDayDbContext _context;
+        private readonly IParticipantService _participantService;
+        private readonly ILogger<TournamentService> _logger;
 
-        public TournamentService(SportsDayDbContext context)
+        public TournamentService(
+            SportsDayDbContext context,
+            IParticipantService participantService,
+            ILogger<TournamentService> logger)
         {
             _context = context;
+            _participantService = participantService;
+            _logger = logger;
         }
 
         public async Task<List<Tournament>> GetTournamentsAsync()
@@ -45,8 +53,39 @@ namespace SportsDay.Lib.Services
 
         public async Task UpdateTournamentAsync(Tournament tournament)
         {
-            _context.Entry(tournament).State = EntityState.Modified;
-            await _context.SaveChangesAsync();
+            try
+            {
+                var existingTournament = await _context.Tournaments.FindAsync(tournament.Id)
+                    ?? throw new InvalidOperationException($"Tournament {tournament.Id} not found");
+                _context.ChangeTracker.DetectChanges();
+                var originalAgeDate = _context.Entry(existingTournament).Property(t => t.AgeDate).OriginalValue;
+                var ageDateChanged = originalAgeDate.Date != tournament.AgeDate.Date;
+
+                existingTournament.Name = tournament.Name;
+                existingTournament.TournamentDate = tournament.TournamentDate;
+                existingTournament.AgeDate = tournament.AgeDate;
+                existingTournament.IsActive = tournament.IsActive;
+                existingTournament.UpdatedAt = tournament.UpdatedAt == default ? DateTime.Now : tournament.UpdatedAt;
+                existingTournament.UpdatedBy = string.IsNullOrWhiteSpace(tournament.UpdatedBy)
+                    ? existingTournament.UpdatedBy
+                    : tournament.UpdatedBy;
+                await _context.SaveChangesAsync();
+
+                if (ageDateChanged)
+                {
+                    await _participantService.RecalculateAgeClassificationsForTournamentAsync(
+                        tournament.Id,
+                        tournament.UpdatedBy ?? "System");
+                }
+
+                _logger.LogInformation("Tournament {TournamentId} updated; age date changed: {AgeDateChanged}",
+                    tournament.Id, ageDateChanged);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating tournament {TournamentId}", tournament.Id);
+                throw;
+            }
         }
 
         public async Task DeleteTournamentAsync(Guid id)

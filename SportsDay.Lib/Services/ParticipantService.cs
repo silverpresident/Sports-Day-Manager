@@ -160,6 +160,35 @@ public class ParticipantService : IParticipantService
         }
     }
 
+    /// <inheritdoc />
+    public async Task RecalculateAgeClassificationsForTournamentAsync(Guid tournamentId, string updatedBy)
+    {
+        try
+        {
+            var tournament = await _context.Tournaments.FindAsync(tournamentId)
+                ?? throw new InvalidOperationException($"Tournament {tournamentId} not found");
+            var participants = await _context.Participants
+                .Where(p => p.TournamentId == tournamentId)
+                .ToListAsync();
+
+            foreach (var participant in participants)
+            {
+                await AssignAgeClassificationAsync(participant, tournament.AgeDate);
+                participant.UpdatedAt = DateTime.Now;
+                participant.UpdatedBy = updatedBy;
+            }
+
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("Recalculated age and class group for {Count} participants in tournament {TournamentId}",
+                participants.Count, tournamentId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error recalculating participant age and class groups for tournament {TournamentId}", tournamentId);
+            throw;
+        }
+    }
+
     public async Task DeleteAsync(Guid id)
     {
         try
@@ -198,12 +227,12 @@ public class ParticipantService : IParticipantService
     /// <summary>
     /// Calculates the participant's tournament age and assigns its configured age/class group.
     /// </summary>
-    private async Task AssignAgeClassificationAsync(Participant participant)
+    private async Task AssignAgeClassificationAsync(Participant participant, DateTime? ageDate = null)
     {
         var tournament = await _context.Tournaments.FindAsync(participant.TournamentId)
             ?? throw new InvalidOperationException($"Tournament {participant.TournamentId} not found");
 
-        participant.AgeInYears = _eventClassGroupService.CalculateAge(participant.DateOfBirth, tournament.AgeDate);
+        participant.AgeInYears = _eventClassGroupService.CalculateAge(participant.DateOfBirth, ageDate ?? tournament.AgeDate);
 
         var classGroup = await _eventClassGroupService.GetClassGroupByAgeAsync(participant.AgeInYears)
             ?? throw new InvalidOperationException("No class group is configured for participant classification.");

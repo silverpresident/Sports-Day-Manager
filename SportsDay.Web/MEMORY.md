@@ -13,6 +13,7 @@
 - MCP bearer tokens require the `mcp` scope and include client binding (`azp`); JWT security-stamp validation rejects tokens after a security-stamp change.
 - VS Code launches `SportsDay Web (Development)` from `.vscode/launch.json` with a build pre-launch task; use the separate `watch` task for hot reload. The watch task suppresses static-file handling to work around the .NET SDK Linux `obj\\Debug` path warning; the `test` task runs the solution test suite.
 - Admin tournament create and edit POST actions explicitly bind `AgeDate`, which controls participant age and class-group assignment.
+- Event participant rosters flag a participant in red when a non-open event's class group no longer matches the participant's recalculated class group; house-leader registration keeps those existing registrations visible.
 - `update_participant` is available through MCP for personal details and notes; it authorizes the participant's existing house and uses `ParticipantService` to recalculate age/classification.
 - `update_tournament` is available through MCP to administrators for a tournament's name, tournament date, and age calculation date; activation remains a separate MCP operation.
 - `update_event` and `update_event_template` are administrator-only MCP tools. Event updates preserve the tournament association; template updates apply all configurable event settings.

@@ -100,7 +100,15 @@
                                     @foreach (var participant in Model.HouseParticipants)
                                     {
                                         <tr>
-                                            <td><strong>@participant.FullName</strong></td>
+                                            <td>
+                                                <strong>@participant.FullName</strong>
+                                                @if (Model.Event.ClassGroupNumber != 0 && participant.ClassGroupNumber != Model.Event.ClassGroupNumber)
+                                                {
+                                                    <span class="badge bg-danger ms-1" title="Participant class does not match this event's class.">
+                                                        <i class="bi bi-flag-fill me-1"></i>Class mismatch
+                                                    </span>
+                                                }
+                                            </td>
                                             <td><span class="badge bg-secondary">@participant.GenderGroup</span></td>
                                             <td><span class="badge bg-info">@participant.ClassGroupLabel</span></td>
                                             <td>@participant.AgeInYears years</td>
