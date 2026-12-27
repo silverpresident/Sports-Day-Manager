@@ -11,7 +11,7 @@
     @if (Model.Any())
     {
         <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>House</th><th>Subject</th><th>Sender</th><th>Sent</th><th>Status</th><th></th></tr></thead><tbody>
-        @foreach (var message in Model) { <tr><td>@message.HouseName</td><td>@message.Subject</td><td>@message.SenderName</td><td>@message.SentAt.ToString("MMM dd, yyyy HH:mm")</td><td><span class="badge @(message.IsRead ? "bg-secondary" : "bg-success")">@(message.IsRead ? "Read" : "Unread")</span></td><td class="text-end"><a asp-action="Edit" asp-route-id="@message.Id" class="btn btn-sm btn-outline-primary">Edit</a> <form asp-action="Delete" asp-route-id="@message.Id" method="post" class="d-inline">@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form></td></tr> }
+        @foreach (var message in Model) { <tr><td>@message.HouseName</td><td>@message.Subject</td><td>@message.SenderName</td><td>@message.SentAt.ToString("MMM dd, yyyy HH:mm")</td><td><span class="badge @(message.IsRead ? "bg-secondary" : "bg-success")">@(message.IsRead ? "Read" : "Unread")</span></td><td class="text-end"><a asp-action="Details" asp-route-id="@message.Id" class="btn btn-sm btn-outline-secondary">Details</a> <a asp-action="Edit" asp-route-id="@message.Id" class="btn btn-sm btn-outline-primary">Edit</a> <form asp-action="Delete" asp-route-id="@message.Id" method="post" class="d-inline">@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form></td></tr> }
         </tbody></table></div>
     }
     else { <div class="alert alert-info">No house messages have been sent.</div> }

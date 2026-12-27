@@ -34,6 +34,30 @@ public class MessagesController : HouseLeaderBaseController
         return View(messages);
     }
 
+    /// <summary>Displays a message for the selected house and marks it read.</summary>
+    public async Task<IActionResult> Details(Guid id)
+    {
+        if (SelectedHouseId is not int houseId) return RedirectToAction("Select", "Dashboard");
+
+        try
+        {
+            var message = await _messageService.GetByIdAsync(id);
+            if (message == null || message.HouseId != houseId) return NotFound();
+            await _messageService.MarkAsReadAsync(id, User.Identity?.Name ?? "House Leader");
+            return View(new HouseLeaderMessageViewModel
+            {
+                Id = message.Id, Subject = message.Subject, BodyHtml = _markdownRenderer.Render(message.Body),
+                SenderName = message.SenderName, SentAt = message.SentAt, IsRead = true
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error displaying house message {MessageId}", id);
+            TempData["Error"] = "The message could not be displayed.";
+            return RedirectToAction(nameof(Index));
+        }
+    }
+
     /// <summary>Marks a selected-house message as read.</summary>
     [HttpPost]
     [ValidateAntiForgeryToken]

@@ -32,6 +32,16 @@ public class AdminHouseMessageViewModel
     public bool IsRead { get; set; }
 }
 
+/// <summary>Message data displayed in the administration details view.</summary>
+public class AdminHouseMessageDetailsViewModel : AdminHouseMessageViewModel
+{
+    public string BodyHtml { get; set; } = string.Empty;
+    public DateTime CreatedAt { get; set; }
+    public string CreatedBy { get; set; } = string.Empty;
+    public DateTime? UpdatedAt { get; set; }
+    public string? UpdatedBy { get; set; }
+}
+
 /// <summary>Message data displayed to a house leader.</summary>
 public class HouseLeaderMessageViewModel
 {

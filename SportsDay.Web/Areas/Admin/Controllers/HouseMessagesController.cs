@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
 using SportsDay.Web.Models;
+using SportsDay.Web.Services;
 
 namespace SportsDay.Web.Areas.Admin.Controllers;
 
@@ -12,13 +13,33 @@ public class HouseMessagesController : AdminBaseController
     private readonly IHouseMessageService _messageService;
     private readonly IHouseService _houseService;
     private readonly ILogger<HouseMessagesController> _logger;
+    private readonly IAnnouncementMarkdownRenderer _markdownRenderer;
 
     /// <summary>Initializes the controller.</summary>
-    public HouseMessagesController(IHouseMessageService messageService, IHouseService houseService, ILogger<HouseMessagesController> logger)
+    public HouseMessagesController(IHouseMessageService messageService, IHouseService houseService,
+        IAnnouncementMarkdownRenderer markdownRenderer, ILogger<HouseMessagesController> logger)
     {
         _messageService = messageService;
         _houseService = houseService;
+        _markdownRenderer = markdownRenderer;
         _logger = logger;
+    }
+
+    /// <summary>Displays a complete house message and its audit metadata.</summary>
+    public async Task<IActionResult> Details(Guid id)
+    {
+        var message = await _messageService.GetByIdAsync(id);
+        if (message == null) return NotFound();
+        var house = await _houseService.GetByIdAsync(message.HouseId);
+        if (house == null) return NotFound();
+
+        return View(new AdminHouseMessageDetailsViewModel
+        {
+            Id = message.Id, HouseId = message.HouseId, HouseName = house.Name, Subject = message.Subject,
+            BodyHtml = _markdownRenderer.Render(message.Body), SenderName = message.SenderName,
+            SentAt = message.SentAt, IsRead = message.IsRead, CreatedAt = message.CreatedAt,
+            CreatedBy = message.CreatedBy, UpdatedAt = message.UpdatedAt, UpdatedBy = message.UpdatedBy
+        });
     }
 
     /// <summary>Lists active messages for all houses.</summary>
