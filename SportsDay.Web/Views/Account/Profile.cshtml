@@ -20,6 +20,14 @@
                         <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Email)</dt><dd class="col-sm-8">@Model.Email</dd>
                         <dt class="col-sm-4">Roles</dt><dd class="col-sm-8">@(Model.Roles.Count == 0 ? "None" : string.Join(", ", Model.Roles))</dd>
                     </dl>
+                    <h2 class="h5 fw-bold text-success">Claims</h2>
+                    <dl class="row mb-4">
+                        @foreach (var claim in User.Claims)
+                        {
+                            <dt class="col-sm-4 text-break">@claim.Type</dt>
+                            <dd class="col-sm-8 text-break">@claim.Value</dd>
+                        }
+                    </dl>
                     <div class="d-grid gap-2">
                         <a asp-action="ChangeDisplayName" class="btn btn-success">Change display name</a>
                         <a asp-action="ChangePassword" class="btn btn-outline-success">Change password</a>
