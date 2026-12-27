@@ -1,0 +1,85 @@
+@model ParticipantDetailsViewModel
+
+@{
+    ViewData["Title"] = "Participant Details";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header" style="background-color: @Model.House.Color; color: white;">
+                    <h2 class="mb-0"><i class="bi bi-person-vcard me-2"></i>@Model.Participant.FullName</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <dl class="row mb-0">
+                                <dt class="col-sm-3">House</dt>
+                                <dd class="col-sm-9">@Model.House.Name</dd>
+                                <dt class="col-sm-3">Gender</dt>
+                                <dd class="col-sm-9">@Model.Participant.GenderGroup</dd>
+                                <dt class="col-sm-3">Class</dt>
+                                <dd class="col-sm-9">@Model.Participant.ClassGroupLabel</dd>
+                                <dt class="col-sm-3">Age</dt>
+                                <dd class="col-sm-9">@Model.Participant.AgeInYears years</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-success text-white text-center">
+                                <div class="card-body">
+                                    <div class="small">Total Points</div>
+                                    <div class="display-6">@Model.TotalPoints</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h4><i class="bi bi-calendar-event me-2"></i>Event Registrations</h4>
+                    @if (Model.Results.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Event</th>
+                                        <th>Division</th>
+                                        <th>Class</th>
+                                        <th>Placement</th>
+                                        <th>Points</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var result in Model.Results)
+                                    {
+                                        <tr>
+                                            <td>@result.Event.EventNumber</td>
+                                            <td>@result.Event.Name</td>
+                                            <td>@result.Event.GenderGroup</td>
+                                            <td>@result.Event.ClassGroupLabel</td>
+                                            <td>@(result.Placement?.ToString() ?? "—")</td>
+                                            <td><span class="badge bg-success">@result.Points pts</span></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-success">
+                                        <th colspan="5" class="text-end">Total points</th>
+                                        <th>@Model.TotalPoints pts</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-secondary">This participant has not been assigned to any events.</div>
+                    }
+
+                    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-2"></i>Back to Participants</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

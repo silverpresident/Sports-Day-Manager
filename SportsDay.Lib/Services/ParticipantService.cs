@@ -30,6 +30,7 @@ public class ParticipantService : IParticipantService
                 .Include(p => p.House)
                 .Include(p => p.Tournament)
                 .Include(p => p.Results)
+                    .ThenInclude(result => result.Event)
                 .FirstOrDefaultAsync(p => p.Id == id);
         }
         catch (Exception ex)
@@ -103,6 +104,7 @@ public class ParticipantService : IParticipantService
             return await _context.Participants
                 .Include(p => p.House)
                 .Include(p => p.Tournament)
+                .Include(p => p.Results)
                 .Where(p => p.TournamentId == tournamentId && p.HouseId == houseId)
                 .OrderBy(p => p.LastName)
                 .ThenBy(p => p.FirstName)

@@ -70,6 +70,33 @@ public class ParticipantsController : HouseLeaderBaseController
     }
 
     /// <summary>
+    /// Displays a selected-house participant and their event registrations and points.
+    /// </summary>
+    public async Task<IActionResult> Details(Guid id)
+    {
+        var selectedHouse = await GetSelectedHouseAsync();
+        if (selectedHouse == null) return RedirectToAction("Select", "Dashboard");
+
+        var participant = await _participantService.GetByIdAsync(id);
+        if (participant == null || participant.HouseId != selectedHouse.Id)
+        {
+            TempData["Error"] = "Participant not found in the selected house.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        var results = participant.Results
+            .OrderBy(result => result.Event.EventNumber)
+            .ToList();
+
+        return View(new ParticipantDetailsViewModel
+        {
+            Participant = participant,
+            House = selectedHouse,
+            Results = results
+        });
+    }
+
+    /// <summary>
     /// GET: Add a new participant
     /// </summary>
     public async Task<IActionResult> Add()

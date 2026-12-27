@@ -75,3 +75,14 @@ public class AssignParticipantToEventViewModel
     public List<Event> AvailableEvents { get; set; } = new();
     public Guid SelectedEventId { get; set; }
 }
+
+/// <summary>
+/// ViewModel for a participant's event registrations and results.
+/// </summary>
+public class ParticipantDetailsViewModel
+{
+    public Participant Participant { get; set; } = null!;
+    public House House { get; set; } = null!;
+    public List<Result> Results { get; set; } = new();
+    public int TotalPoints => Results.Sum(result => result.Points);
+}
