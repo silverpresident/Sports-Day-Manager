@@ -28,6 +28,83 @@ public class ResultService : IResultService
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyCollection<Models.Result>> UpdateEventResultsAsync(
+        Guid eventId,
+        IEnumerable<ResultUpdateRequest> results,
+        string updatedBy)
+    {
+        try
+        {
+            var evt = await _context.Events
+                .Include(e => e.Results)
+                    .ThenInclude(r => r.Participant)
+                .FirstOrDefaultAsync(e => e.Id == eventId)
+                ?? throw new KeyNotFoundException("Event not found.");
+
+            var updates = results
+                .Where(result => result.ResultId != Guid.Empty)
+                .ToDictionary(result => result.ResultId);
+
+            if (updates.Keys.Any(resultId => evt.Results.All(result => result.Id != resultId)))
+            {
+                throw new InvalidOperationException("A result does not belong to the specified event.");
+            }
+
+            foreach (var result in evt.Results.Where(result => updates.ContainsKey(result.Id)))
+            {
+                var update = updates[result.Id];
+                result.ResultLabel = string.IsNullOrWhiteSpace(update.ResultLabel) ? null : update.ResultLabel;
+
+                if (result.ResultLabel != null)
+                {
+                    result.Points = 0;
+                    result.Placement = null;
+                    result.SpeedOrDistance = null;
+                    result.IsNewRecord = false;
+                    result.IsDisqualified = result.ResultLabel == "DQ";
+                }
+                else
+                {
+                    result.IsDisqualified = false;
+                    result.Placement = update.Placement;
+                    result.SpeedOrDistance = update.SpeedOrDistance;
+                    result.Points = update.SpeedOrDistance.HasValue
+                        ? 0
+                        : CalculatePoints(evt.PointSystem, update.Placement);
+                }
+
+                result.UpdatedAt = DateTime.Now;
+                result.UpdatedBy = updatedBy;
+            }
+
+            var measuredResults = evt.Results
+                .Where(result => result.SpeedOrDistance.HasValue && !result.IsDisqualified)
+                .ToList();
+            var rankedResults = evt.Type == EventType.Speed
+                ? measuredResults.OrderBy(result => result.SpeedOrDistance).ToList()
+                : measuredResults.OrderByDescending(result => result.SpeedOrDistance).ToList();
+
+            for (var index = 0; index < rankedResults.Count; index++)
+            {
+                var result = rankedResults[index];
+                result.Placement = index + 1;
+                result.Points = CalculatePoints(evt.PointSystem, result.Placement);
+
+                UpdateRecord(evt, result);
+            }
+
+            await _context.SaveChangesAsync();
+            _logger.LogInformation("Results for event {EventId} updated by {UpdatedBy}", eventId, updatedBy);
+            return evt.Results.ToList();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating results for event {EventId}", eventId);
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
     public async Task<Models.Result> UpdateResultAsync(
         Guid resultId,
         Guid participantId,
@@ -505,5 +582,26 @@ public class ResultService : IResultService
 
         var points = pointSystem.Split(',').Select(int.Parse).ToList();
         return placement.Value <= points.Count ? points[placement.Value - 1] : 0;
+    }
+
+    private static void UpdateRecord(Models.Event evt, Models.Result result)
+    {
+        if (!result.SpeedOrDistance.HasValue)
+        {
+            return;
+        }
+
+        var isRecord = !evt.Record.HasValue
+            || (evt.Type == EventType.Speed && result.SpeedOrDistance < evt.Record)
+            || (evt.Type == EventType.Distance && result.SpeedOrDistance > evt.Record);
+
+        if (!isRecord)
+        {
+            return;
+        }
+
+        result.IsNewRecord = true;
+        evt.Record = result.SpeedOrDistance;
+        evt.RecordHolder = result.Participant?.FullName;
     }
 }

@@ -11,6 +11,19 @@ namespace SportsDay.Lib.Services.Interfaces;
 public interface IResultService
 {
     /// <summary>
+    /// Updates results entered for one event, ranking measured results before applying
+    /// points to placement-only results.
+    /// </summary>
+    /// <param name="eventId">The event containing the results.</param>
+    /// <param name="results">The entered result values.</param>
+    /// <param name="updatedBy">The user making the update.</param>
+    /// <returns>The updated results.</returns>
+    Task<IReadOnlyCollection<Result>> UpdateEventResultsAsync(
+        Guid eventId,
+        IEnumerable<ResultUpdateRequest> results,
+        string updatedBy);
+
+    /// <summary>
     /// Updates a result and recalculates its points from the event point system.
     /// </summary>
     /// <param name="resultId">The result to update.</param>

@@ -23,6 +23,7 @@ public class EventsController : AdminBaseController
     private readonly ITournamentService _tournamentService;
     private readonly IEventService _eventService;
     private readonly IParticipantService _participantService;
+    private readonly IResultService _resultService;
     private readonly IHubContext<SportsHub> _hubContext;
     private readonly ILogger<EventsController> _logger;
     private readonly IDashboardService _dashboardService;
@@ -32,6 +33,7 @@ public class EventsController : AdminBaseController
         ITournamentService tournamentService,
         IEventService eventService,
         IParticipantService participantService,
+        IResultService resultService,
         IHubContext<SportsHub> hubContext,
         ILogger<EventsController> logger,
         IDashboardService dashboardService)
@@ -40,6 +42,7 @@ public class EventsController : AdminBaseController
         _tournamentService = tournamentService;
         _eventService = eventService;
         _participantService = participantService;
+        _resultService = resultService;
         _hubContext = hubContext;
         _logger = logger;
         _dashboardService = dashboardService;
@@ -335,112 +338,17 @@ public class EventsController : AdminBaseController
             }
 
             var updatedBy = User.Identity?.Name ?? "system";
-            var pointsArray = evt.PointSystem.Split(',').Select(int.Parse).ToArray();
-
-            // Process each result
-            foreach (var resultEntry in results.Where(r => r.ResultId != Guid.Empty))
+            var resultUpdates = results.Select(result => new ResultUpdateRequest
             {
-                var result = await _context.Results.FindAsync(resultEntry.ResultId);
-                if (result == null) continue;
-
-                // Handle DNS/DNF/DQ
-                if (resultEntry.IsDNS)
-                {
-                    result.ResultLabel = "DNS";
-                    result.Placement = 0;
-                    result.SpeedOrDistance = null;
-                    result.Points = 0;
-                }
-                else if (resultEntry.IsDNF)
-                {
-                    result.ResultLabel = "DNF";
-                    result.Placement = 0;
-                    result.SpeedOrDistance = null;
-                    result.Points = 0;
-                }
-                else if (resultEntry.IsDisqualified)
-                {
-                    result.ResultLabel = "DQ";
-                    result.IsDisqualified = true;
-                    result.Placement = 0;
-                    result.SpeedOrDistance = null;
-                    result.Points = 0;
-                }
-                else
-                {
-                    result.ResultLabel = null;
-                    result.IsDisqualified = false;
-                    
-                    // Set speed or distance
-                    if (resultEntry.SpeedOrDistance.HasValue)
-                    {
-                        result.SpeedOrDistance = resultEntry.SpeedOrDistance;
-                    }
-                    else if (resultEntry.Placement.HasValue)
-                    {
-                        result.Placement = resultEntry.Placement;
-                    }
-                }
-
-                result.UpdatedAt = DateTime.Now;
-                result.UpdatedBy = updatedBy;
-            }
-
-            // Calculate placements from speed/distance if needed
-            var resultsWithValues = await _context.Results
-                .Where(r => r.EventId == id && r.SpeedOrDistance.HasValue && !r.IsDisqualified)
-                .Include(r => r.Participant)
-                .ToListAsync();
-
-            if (resultsWithValues.Any())
-            {
-                // Sort based on event type
-                var sortedResults = evt.Type == EventType.Speed
-                    ? resultsWithValues.OrderBy(r => r.SpeedOrDistance).ToList()
-                    : resultsWithValues.OrderByDescending(r => r.SpeedOrDistance).ToList();
-
-                for (int i = 0; i < sortedResults.Count; i++)
-                {
-                    sortedResults[i].Placement = i + 1;
-                    sortedResults[i].Points = i < pointsArray.Length ? pointsArray[i] : 0;
-
-                    // Check for new record
-                    if (evt.Record.HasValue)
-                    {
-                        if (evt.Type == EventType.Speed && sortedResults[i].SpeedOrDistance < evt.Record)
-                        {
-                            sortedResults[i].IsNewRecord = true;
-                            evt.Record = sortedResults[i].SpeedOrDistance;
-                            evt.RecordHolder = sortedResults[i].Participant?.FullName;
-                        }
-                        else if (evt.Type == EventType.Distance && sortedResults[i].SpeedOrDistance > evt.Record)
-                        {
-                            sortedResults[i].IsNewRecord = true;
-                            evt.Record = sortedResults[i].SpeedOrDistance;
-                            evt.RecordHolder = sortedResults[i].Participant?.FullName;
-                        }
-                    }
-                    else if (i == 0 && sortedResults[i].SpeedOrDistance.HasValue)
-                    {
-                        sortedResults[i].IsNewRecord = true;
-                        evt.Record = sortedResults[i].SpeedOrDistance;
-                        evt.RecordHolder = sortedResults[i].Participant?.FullName;
-                    }
-                }
-            }
-
-            // Assign points based on placement for results without speed/distance
-            var resultsWithPlacement = await _context.Results
-                .Where(r => r.EventId == id && r.Placement.HasValue && r.Placement > 0 && !r.SpeedOrDistance.HasValue)
-                .ToListAsync();
-
-            foreach (var result in resultsWithPlacement)
-            {
-                var placementIndex = result.Placement!.Value - 1;
-                result.Points = placementIndex < pointsArray.Length ? pointsArray[placementIndex] : 0;
-            }
-
-            await _context.SaveChangesAsync();
+                ResultId = result.ResultId,
+                Placement = result.Placement,
+                SpeedOrDistance = result.SpeedOrDistance,
+                ResultLabel = result.IsDNS ? "DNS"
+                    : result.IsDNF ? "DNF"
+                    : result.IsDisqualified ? "DQ"
+                    : null
+            });
+            await _resultService.UpdateEventResultsAsync(id, resultUpdates, updatedBy);
 
             await _hubContext.Clients.All.SendAsync(
                 "ReceiveResult",

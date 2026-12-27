@@ -171,4 +171,4 @@ Update the House Leader dashboard to include notification of messages.
 Create MCP tools for managing the messages
 Create docs for this feature and update the MCP docs.
 ===
-
+There is an issue where if results for an event entered in the UI have places and no SpeedOrDistance, the points are not assigned. This should not be. While SpeedOrDistance take priority if only placement is provided, it should be used.
