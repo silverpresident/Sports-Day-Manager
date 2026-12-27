@@ -80,8 +80,14 @@ public class UsersController : AdminBaseController
 
         try
         {
-            var user = new IdentityUser { UserName = model.UserName, Email = model.Email, EmailConfirmed = true, LockoutEnabled = true };
-            var result = await _userManager.CreateAsync(user, model.Password);
+            var userName = string.IsNullOrWhiteSpace(model.UserName) ? model.Email : model.UserName.Trim();
+            var displayName = string.IsNullOrWhiteSpace(model.DisplayName)
+                ? UserDisplayName.CreateDefault(userName, model.Email)
+                : model.DisplayName.Trim();
+            var user = new IdentityUser { UserName = userName, Email = model.Email, EmailConfirmed = true, LockoutEnabled = true };
+            var result = string.IsNullOrWhiteSpace(model.Password)
+                ? await _userManager.CreateAsync(user)
+                : await _userManager.CreateAsync(user, model.Password);
             if (!result.Succeeded)
             {
                 AddErrors(result);
@@ -91,7 +97,7 @@ public class UsersController : AdminBaseController
 
             result = await _userManager.AddClaimAsync(user, new Claim(
                 UserDisplayName.ClaimType,
-                UserDisplayName.CreateDefault(user.UserName, user.Email)));
+                displayName));
             if (!result.Succeeded)
             {
                 AddErrors(result);
@@ -135,6 +141,9 @@ public class UsersController : AdminBaseController
             Id = user.Id,
             UserName = user.UserName ?? string.Empty,
             Email = user.Email ?? string.Empty,
+            DisplayName = (await _userManager.GetClaimsAsync(user))
+                .FirstOrDefault(claim => claim.Type == UserDisplayName.ClaimType)?.Value
+                ?? UserDisplayName.CreateDefault(user.UserName, user.Email),
             SelectedRoles = (await _userManager.GetRolesAsync(user)).ToList(),
             AvailableRoles = await GetRoleNamesAsync()
         });
@@ -177,6 +186,10 @@ public class UsersController : AdminBaseController
             user.UserName = model.UserName;
             user.Email = model.Email;
             var result = await _userManager.UpdateAsync(user);
+            if (result.Succeeded)
+            {
+                result = await ReplaceDisplayNameAsync(user, model.DisplayName);
+            }
             if (result.Succeeded && !string.IsNullOrWhiteSpace(model.NewPassword))
             {
                 var token = await _userManager.GeneratePasswordResetTokenAsync(user);
@@ -363,6 +376,21 @@ public class UsersController : AdminBaseController
         var validRoles = (await GetRoleNamesAsync()).Intersect(requestedRoles, StringComparer.OrdinalIgnoreCase).ToList();
         var removeResult = await _userManager.RemoveFromRolesAsync(user, currentRoles.Except(validRoles, StringComparer.OrdinalIgnoreCase));
         return removeResult.Succeeded ? await _userManager.AddToRolesAsync(user, validRoles.Except(currentRoles, StringComparer.OrdinalIgnoreCase)) : removeResult;
+    }
+
+    private async Task<IdentityResult> ReplaceDisplayNameAsync(IdentityUser user, string displayName)
+    {
+        var existingClaims = await _userManager.GetClaimsAsync(user);
+        foreach (var claim in existingClaims.Where(claim => claim.Type == UserDisplayName.ClaimType))
+        {
+            var removeResult = await _userManager.RemoveClaimAsync(user, claim);
+            if (!removeResult.Succeeded)
+            {
+                return removeResult;
+            }
+        }
+
+        return await _userManager.AddClaimAsync(user, new Claim(UserDisplayName.ClaimType, displayName.Trim()));
     }
 
     private void AddErrors(IdentityResult result)

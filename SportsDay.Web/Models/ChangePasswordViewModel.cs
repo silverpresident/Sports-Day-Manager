@@ -9,10 +9,9 @@ public class ChangePasswordViewModel
         /// <summary>
         /// Current password for verification
         /// </summary>
-        [Required(ErrorMessage = "Current password is required")]
         [DataType(DataType.Password)]
         [Display(Name = "Current Password")]
-        public string CurrentPassword { get; set; } = string.Empty;
+        public string? CurrentPassword { get; set; }
 
         /// <summary>
         /// New password to set

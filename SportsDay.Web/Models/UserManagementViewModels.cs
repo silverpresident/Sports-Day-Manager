@@ -32,9 +32,13 @@ public class UserListItemViewModel
 public class CreateUserViewModel
 {
     /// <summary>Gets or sets the user name.</summary>
-    [Required]
     [Display(Name = "User name")]
-    public string UserName { get; set; } = string.Empty;
+    public string? UserName { get; set; }
+
+    /// <summary>Gets or sets the user-facing display name.</summary>
+    [StringLength(100)]
+    [Display(Name = "Display name")]
+    public string? DisplayName { get; set; }
 
     /// <summary>Gets or sets the user's email address.</summary>
     [Required]
@@ -42,10 +46,9 @@ public class CreateUserViewModel
     public string Email { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the initial password.</summary>
-    [Required]
     [DataType(DataType.Password)]
     [Display(Name = "Password")]
-    public string Password { get; set; } = string.Empty;
+    public string? Password { get; set; }
 
     /// <summary>Gets or sets the role names to assign.</summary>
     [Display(Name = "Roles")]
@@ -73,6 +76,12 @@ public class EditUserViewModel
     [Required]
     [EmailAddress]
     public string Email { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the user-facing display name.</summary>
+    [Required]
+    [StringLength(100)]
+    [Display(Name = "Display name")]
+    public string DisplayName { get; set; } = string.Empty;
 
     /// <summary>Gets or sets an optional replacement password.</summary>
     [DataType(DataType.Password)]

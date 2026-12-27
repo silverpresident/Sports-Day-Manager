@@ -366,6 +366,32 @@ namespace SportsDay.Web.Controllers
                 .FirstOrDefault(claim => claim.Type == UserDisplayName.ClaimType)?.Value;
             return View(new ProfileViewModel
             {
+                UserName = user.UserName ?? string.Empty,
+                Email = user.Email ?? string.Empty,
+                DisplayName = string.IsNullOrWhiteSpace(displayName)
+                    ? UserDisplayName.CreateDefault(user.UserName, user.Email)
+                    : displayName,
+                Roles = (await _userManager.GetRolesAsync(user)).ToList()
+            });
+        }
+
+        /// <summary>
+        /// Displays the display-name change form.
+        /// </summary>
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> ChangeDisplayName()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return Challenge();
+            }
+
+            var displayName = (await _userManager.GetClaimsAsync(user))
+                .FirstOrDefault(claim => claim.Type == UserDisplayName.ClaimType)?.Value;
+            return View(new ChangeDisplayNameViewModel
+            {
                 DisplayName = string.IsNullOrWhiteSpace(displayName)
                     ? UserDisplayName.CreateDefault(user.UserName, user.Email)
                     : displayName
@@ -378,7 +404,7 @@ namespace SportsDay.Web.Controllers
         [HttpPost]
         [Authorize]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Profile(ProfileViewModel model)
+        public async Task<IActionResult> ChangeDisplayName(ChangeDisplayNameViewModel model)
         {
             if (!ModelState.IsValid)
             {
@@ -469,13 +495,19 @@ namespace SportsDay.Web.Controllers
                         _logger.LogInformation("User {Email} successfully set their password", user.Email);
                         await _signInManager.RefreshSignInAsync(user);
                         TempData["SuccessMessage"] = "Your password has been set successfully.";
-                        return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+                        return RedirectToAction(nameof(Profile));
                     }
                     
                     foreach (var error in addPasswordResult.Errors)
                     {
                         ModelState.AddModelError(string.Empty, error.Description);
                     }
+                    return View(model);
+                }
+
+                if (string.IsNullOrWhiteSpace(model.CurrentPassword))
+                {
+                    ModelState.AddModelError(nameof(model.CurrentPassword), "Current password is required.");
                     return View(model);
                 }
 
@@ -490,7 +522,7 @@ namespace SportsDay.Web.Controllers
                     _logger.LogInformation("User {Email} successfully changed their password", user.Email);
                     await _signInManager.RefreshSignInAsync(user);
                     TempData["SuccessMessage"] = "Your password has been changed successfully.";
-                    return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+                    return RedirectToAction(nameof(Profile));
                 }
 
                 foreach (var error in changePasswordResult.Errors)

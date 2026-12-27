@@ -6,7 +6,7 @@ The web application uses ASP.NET Core Identity with roles. Its cookie is the def
 
 New external users are created only when their email address or domain appears in `Authentication:External:AllowedEmails` or `AllowedEmailDomains`. An existing linked account can sign in without being re-evaluated against that allowlist.
 
-Each account has a `display_name` Identity claim. New accounts receive a default based on their user name (or the local part of their email address), never an email address. Signed-in users can update it at `GET`/`POST /Account/Profile`; it is used by the navigation, public house-leader display, and OAuth name responses.
+Each account has a `display_name` Identity claim. Administrators can create an account with only an email address; its user name then defaults to that email, and its display name defaults to the user name or email local part. Signed-in users can review their details at `GET /Account/Profile` and update the display name at `GET`/`POST /Account/ChangeDisplayName`; it is used by the navigation, public house-leader display, and OAuth name responses.
 
 For time-bounded verification only, `Authentication:AllowAutomatedTestUserUntil` can enable fixed local test credentials until the configured local date and time: `admin@local` / `Admin` selects the first enabled Administrator; `houseleader@local` / `HouseLeader` selects the first enabled house leader without the Administrator role; and `user@local` / `Password123` selects the first enabled user without the Administrator role or a house-leader assignment. The feature fails closed when the setting is absent, invalid, or expired. Configure it only through secure environment settings and remove it as soon as verification completes.
 
