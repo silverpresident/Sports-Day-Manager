@@ -157,6 +157,9 @@ On the public home page
 ===
 The live updates page (UPdateCotroller) the items in the list should link to the event
 ===
+The top of this public results page should have a timetamp section that list the houses with rank and points and points per division.
+Also put in the left across from the heading a link to the the events page
+===
 Add a feature called HouseMessage
 A house message is a notification sent to a house, it has
 a subject and a body (the body is markdown)

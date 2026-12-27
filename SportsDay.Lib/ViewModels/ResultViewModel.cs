@@ -194,6 +194,11 @@ public class ResultViewModel
 public class ResultsIndexViewModel
 {
     /// <summary>
+    /// House standings for the active tournament, independent of the selected result filters.
+    /// </summary>
+    public IEnumerable<HouseStandingViewModel> HouseStandings { get; set; } = Enumerable.Empty<HouseStandingViewModel>();
+
+    /// <summary>
     /// All results matching the current filters.
     /// </summary>
     public IEnumerable<ResultViewModel> Results { get; set; } = Enumerable.Empty<ResultViewModel>();
@@ -262,6 +267,52 @@ public class ResultsIndexViewModel
     /// Total points from all results.
     /// </summary>
     public int TotalPoints => Results.Sum(r => r.Points);
+}
+
+/// <summary>
+/// Represents a house's overall and division point totals in the active tournament.
+/// </summary>
+public class HouseStandingViewModel
+{
+    /// <summary>
+    /// The house identifier.
+    /// </summary>
+    public int HouseId { get; set; }
+
+    /// <summary>
+    /// The house name.
+    /// </summary>
+    public string HouseName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The house display colour.
+    /// </summary>
+    public string HouseColor { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The house's overall rank, or null when no points have been scored.
+    /// </summary>
+    public int? Rank { get; set; }
+
+    /// <summary>
+    /// The total points scored across all divisions.
+    /// </summary>
+    public int TotalPoints { get; set; }
+
+    /// <summary>
+    /// The points scored in the Boys division.
+    /// </summary>
+    public int BoysPoints { get; set; }
+
+    /// <summary>
+    /// The points scored in the Girls division.
+    /// </summary>
+    public int GirlsPoints { get; set; }
+
+    /// <summary>
+    /// The points scored in the Open division.
+    /// </summary>
+    public int OpenPoints { get; set; }
 }
 
 /// <summary>

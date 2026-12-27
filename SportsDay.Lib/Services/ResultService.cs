@@ -183,10 +183,14 @@ public class ResultService : IResultService
             var categories = await GetCategoriesWithResultsAsync();
             var houses = await GetHousesWithResultsAsync();
             var events = await GetEventsWithResultsAsync();
+            var houseStandings = activeTournament == null
+                ? Enumerable.Empty<HouseStandingViewModel>()
+                : await GetHouseStandingsAsync(activeTournament.Id);
 
             return new ResultsIndexViewModel
             {
                 Results = results.ToList(),
+                HouseStandings = houseStandings,
                 Categories = categories,
                 Houses = houses,
                 Events = events,
@@ -538,6 +542,75 @@ public class ResultService : IResultService
             .ToListAsync();
 
         return results.Select(MapToViewModel);
+    }
+
+    /// <summary>
+    /// Gets the active tournament's overall and division house standings.
+    /// </summary>
+    private async Task<IEnumerable<HouseStandingViewModel>> GetHouseStandingsAsync(Guid tournamentId)
+    {
+        var houses = await _context.Houses
+            .AsNoTracking()
+            .OrderBy(house => house.Name)
+            .Select(house => new { house.Id, house.Name, house.Color })
+            .ToListAsync();
+
+        var pointsByHouseAndDivision = await _context.Results
+            .Where(result => result.TournamentId == tournamentId && result.Placement.HasValue)
+            .GroupBy(result => new { result.HouseId, result.Event.GenderGroup })
+            .Select(group => new
+            {
+                group.Key.HouseId,
+                Division = group.Key.GenderGroup,
+                Points = group.Sum(result => result.Points)
+            })
+            .AsNoTracking()
+            .ToListAsync();
+
+        var standings = houses
+            .Select(house => new HouseStandingViewModel
+            {
+                HouseId = house.Id,
+                HouseName = house.Name,
+                HouseColor = house.Color,
+                BoysPoints = pointsByHouseAndDivision
+                    .Where(points => points.HouseId == house.Id && points.Division == DivisionType.Boys)
+                    .Sum(points => points.Points),
+                GirlsPoints = pointsByHouseAndDivision
+                    .Where(points => points.HouseId == house.Id && points.Division == DivisionType.Girls)
+                    .Sum(points => points.Points),
+                OpenPoints = pointsByHouseAndDivision
+                    .Where(points => points.HouseId == house.Id && points.Division == DivisionType.Open)
+                    .Sum(points => points.Points)
+            })
+            .Select(standing =>
+            {
+                standing.TotalPoints = standing.BoysPoints + standing.GirlsPoints + standing.OpenPoints;
+                return standing;
+            })
+            .OrderByDescending(standing => standing.TotalPoints)
+            .ThenBy(standing => standing.HouseName)
+            .ToList();
+
+        if (!standings.Any(standing => standing.TotalPoints != 0))
+        {
+            return standings;
+        }
+
+        var rank = 0;
+        var previousPoints = int.MinValue;
+        for (var index = 0; index < standings.Count; index++)
+        {
+            if (standings[index].TotalPoints != previousPoints)
+            {
+                rank = index + 1;
+                previousPoints = standings[index].TotalPoints;
+            }
+
+            standings[index].Rank = rank;
+        }
+
+        return standings;
     }
 
     /// <summary>

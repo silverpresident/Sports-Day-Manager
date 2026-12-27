@@ -9,9 +9,7 @@ For each trigger it should
 - have a UI at an appropriate place on the admin dashboard 
 - and should also have an MCP tool call
 ===
-The top of this public results page should have a timetamp section that list the houses with rank and points and points per division.
-Also put in the left across from the heading a link to the the events page
-===
+[NOt needed]
 In the Event controller (public one)
 Create a view named "Schedule"
 It should show a list of the events with link to details sort by the datetime for which it is scheduled. mute text of entries whose schedule date have passed, and highlight those in the past 30 min to next hour
