@@ -228,25 +228,11 @@
                                     <td>
                                         @if (!string.IsNullOrEmpty(result.ResultLabel))
                                         {
-                                            var labelClass = result.ResultLabel switch
-                                            {
-                                                "DQ" => "bg-danger",
-                                                "DNS" => "bg-secondary",
-                                                "DNF" => "bg-warning text-dark",
-                                                "1st" => "bg-success",
-                                                "2nd" => "bg-info text-dark",
-                                                "3rd" => "bg-primary",
-                                                _ => "bg-light text-dark"
-                                            };
-                                            <span class="badge @labelClass">
-                                                @result.ResultLabel
-                                            </span>
+                                            @Html.DisplayFor(modelItem => result.ResultLabel, "ResultLabel") 
                                         }
                                         else if (result.Placement.HasValue)
                                         {
-                                            <span class="badge @result.PlacementBadgeClass">
-                                                <i class="bi @result.PlacementIcon me-1"></i>@result.FormattedPlacement
-                                            </span>
+                                            @Html.DisplayFor(modelItem => result.Placement, "PlacementText") 
                                         }
                                         else
                                         {

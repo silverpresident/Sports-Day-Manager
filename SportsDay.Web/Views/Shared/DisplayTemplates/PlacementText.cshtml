@@ -9,11 +9,40 @@
 @{
     var placementIcon = Model switch
     {
-        1 => "bi-trophy-fill text-warning",
-        2 => "bi-award-fill text-secondary",
-        3 => "bi-award text-info",
+        1 => "bi-trophy-fill text-gold",
+        2 => "bi-award-fill text-silver",
+        3 => "bi-award text-bronze",
         _ => "bi-circle"
     };
+        /// <summary>
+    /// Converts a number to its ordinal representation.
+    /// </summary>
+    string GetOrdinal(int number)
+    {
+        if (number <= 0) return number.ToString();
+
+        var suffix = (number % 100) switch
+        {
+            11 or 12 or 13 => "th",
+            _ => (number % 10) switch
+            {
+                1 => "st",
+                2 => "nd",
+                3 => "rd",
+                _ => "th"
+            }
+        };
+
+        return $"{number}{suffix}";
+    }
+
 }
 
-<i class="bi @placementIcon me-1"></i>@Model
+<i class="bi @placementIcon me-1"></i>@GetOrdinal(Model.Value)
+
+
+@*
+        <span class="badge @result.PlacementBadgeClass">
+            <i class="bi @result.PlacementIcon me-1"></i>@GetOrdinal(Model.Value)
+        </span>
+        *@

@@ -1,0 +1,24 @@
+@model string?
+
+   @if (Model == null)
+    {
+        <span>-</span>
+        return;
+    }
+
+@{
+     var labelClass = Model switch
+    {
+        "DQ" => "bg-danger",
+        "DNS" => "bg-secondary",
+        "DNF" => "bg-warning text-dark",
+        "1st" => "bg-success",
+        "2nd" => "bg-info text-dark",
+        "3rd" => "bg-primary",
+        _ => "bg-light text-dark"
+    };
+}
+
+<span class="badge @labelClass">
+    @Model
+</span>

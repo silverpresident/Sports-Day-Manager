@@ -386,3 +386,27 @@ body {
         font-size: 1.75rem;
     }
 }
+
+/* Bronze */
+.bg-bronze {
+  background-color: #cd7f32;
+}
+.text-bronze {
+  color: #cd7f32;
+}
+
+/* Silver */
+.bg-silver {
+  background-color: #c0c0c0;
+}
+.text-silver {
+  color: #c0c0c0;
+}
+
+/* Gold */
+.bg-gold {
+  background-color: #ffd700;
+}
+.text-gold {
+  color: #ffd700;
+}
