@@ -161,6 +161,21 @@ public sealed class McpStandingSummaryResponse
     public int Points { get; init; }
 }
 
+/// <summary>Flat response model for a tournament.</summary>
+public sealed class McpTournamentResponse
+{
+    /// <summary>Tournament identifier.</summary>
+    public Guid Id { get; init; }
+    /// <summary>Tournament name.</summary>
+    public string Name { get; init; } = string.Empty;
+    /// <summary>Date on which the tournament takes place.</summary>
+    public DateTime TournamentDate { get; init; }
+    /// <summary>Date used for participant age calculations.</summary>
+    public DateTime AgeDate { get; init; }
+    /// <summary>Whether the tournament is active.</summary>
+    public bool IsActive { get; init; }
+}
+
 /// <summary>Maps domain entities to non-cyclic MCP response models.</summary>
 public static class McpResponseMapper
 {
@@ -230,5 +245,12 @@ public static class McpResponseMapper
     {
         Id = summary.Id, TournamentId = summary.TournamentId, HouseId = summary.HouseId,
         Division = summary.Division, ClassGroupNumber = summary.ClassGroupNumber, Points = summary.Points
+    };
+
+    /// <summary>Maps a tournament without its related entities.</summary>
+    public static McpTournamentResponse ToMcpResponse(this Tournament tournament) => new()
+    {
+        Id = tournament.Id, Name = tournament.Name, TournamentDate = tournament.TournamentDate,
+        AgeDate = tournament.AgeDate, IsActive = tournament.IsActive
     };
 }

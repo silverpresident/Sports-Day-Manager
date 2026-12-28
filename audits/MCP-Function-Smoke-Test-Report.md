@@ -283,6 +283,69 @@ All artefacts created during the run were deleted and the cleanup was verified.
 6. **Hydrate nested collections** in `get_active_tournament` / `get_tournament_by_id` / `list_active_tournament_events`, or rename/document the fields so a consumer cannot mistake "not loaded" for "empty".
 7. **Tune the rate limiter or document its numbers** — an agent doing a read sweep needs to know it must pace at ≲ 2 calls / 10 s.
 
+
+---
+
+## 9. Gap analysis — missing MCP tools / params
+
+Derived from the 76-tool inventory: places where a verb is missing, a lifecycle is
+one-sided, or a required parameter is not exposed. (Broken-but-existing tools are in §4.2,
+not here.)
+
+### A. Blocking — a workflow cannot be completed at all
+
+| # | Gap | Why it matters |
+|---|---|---|
+| A1 | **No `create_result` / `delete_result`** | `update_result` and the read tools exist, but there is no way to **record** a result over MCP. An agent cannot score an event. Consider a bulk `score_event(eventId, results[])` instead of one-call-per-athlete. |
+| A2 | **No `get_result_by_id`** | Every other entity has some by-id access (event, participant, template); results only have list endpoints. |
+| A3 | **No "list registrations for an event" / "list events for a participant"** | `get_eligible_participants_for_event` shows eligibility only. Nothing shows who is *actually registered*, so `add_participant_to_event` / `remove_participant_from_event` cannot be verified (and remove currently reports success for a non-existent registration — Q3). |
+| A4 | **`import_selected_templates_to_tournament` cannot be aimed** | Its only parameter is `tournamentId`; the "selection" has no setter or getter over MCP. Either add `templateIds: uuid[]`, or add `set_template_selection` / `get_template_selection`. As-is the tool is effectively unusable. |
+| A5 | **`update_participant` cannot change house** | Params are `participantId, firstName, lastName, dateOfBirth, genderGroup, notes` — no `houseId` (and no `tournamentId`). Transferring a participant to another house is impossible via MCP. |
+
+### B. One-sided lifecycles
+
+| # | Gap | Why it matters |
+|---|---|---|
+| B1 | **`create_tournament` exists, no `delete_tournament`** (and no archive/close) | This is exactly why the import tests were skipped in §4.3 — a single call permanently litters the database with no way back. |
+| B2 | **`update_house` exists, no `create_house` / `delete_house`** | Houses can only be created in the web UI. |
+| B3 | **No rollback for template imports** | After `import_templates_to_tournament` there is no "delete all events imported from template X" or "clear tournament events". With ~140 templates imported and no bulk delete, a bad import is unrecoverable. |
+| B4 | **Users/roles are read-only** | `list_roles` / `list_users_with_roles` exist; there is no `assign_role` / `remove_role` / `invite_user`. Since `create_house_leader` only accepts a `userId`, you can only appoint people who already exist in Identity. |
+
+### C. Data correction & publishing
+
+| # | Gap | Why it matters |
+|---|---|---|
+| C1 | **Records are read-only** | `list_records`, `list_new_records`, `get_record_by_event` only. No set / correct / void. Concrete case from this run: two 100m results of **1.20 s** and **1.25 s** are flagged `isNewRecord: true` — nobody can fix that over MCP. |
+| C2 | **No publish / unpublish** | `isPublished` exists on events and results, but there is no `publish_event_results(eventId)` / `unpublish_event(eventId)` / `publish_standings_announcement(tournamentId)`. Your own checklist describes "publishing points standings creates the standings announcement" as a feature — it has no MCP surface. |
+| C3 | **No age / class-group recalculation** | `refresh_tournament_standings` and the four `queue_*` tools cover *points* only. After `ageDate` changes there is no way to re-derive participant ages and class groups (see Q7 — Class 1 has `maxParticipantAge: 0`). |
+| C4 | **No tournament clone / carry-over** | Copying events + participants from last year's tournament is the obvious annual chore. `clone_tournament(sourceId, targetId, includeEvents, includeParticipants)` would be the highest-leverage new tool. |
+
+### D. Ergonomics — amplified by the 429 rate limit
+
+| # | Gap | Why it matters |
+|---|---|---|
+| D1 | **No filtering, paging or search on any `list_*` tool** | `list_active_tournament_events` returns all 154 rows, `list_all_event_templates` ~140, with no `limit`/`offset`, and no `status` / `genderGroup` / `classGroupNumber` / `category` / `eventNumber` filters. Every read costs a large payload and a rate-limit slot. |
+| D2 | **No search tools** | e.g. participant by name, event by number. |
+| D3 | **No batch endpoint** | Given the HTTP 429 throttling, a `batch(operations[])` tool (or at least the documented limit) would turn 30 calls into 1. |
+| D4 | **No `whoami` / `get_my_permissions`** | An agent cannot tell whether it is Administrator or Viewer before attempting dozens of writes. |
+| D5 | **No `get_health` / `get_server_info`** | A single cheap call returning version, rate limit, active tournament id would make every agent session cheaper and more reliable. |
+
+### E. Consistency nits
+
+| # | Gap |
+|---|---|
+| E1 | No get-by-id for announcement / house message / event update / house leader (list only), unlike events/templates/participants. |
+| E2 | `mark_house_message_read` exists but there is no "mark all read" for a house. |
+| E3 | Errors carry no status code or message (see §8 item 5) — not a missing tool, but the single highest-value fix for all of the above. |
+
+### Suggested priority
+
+1. **A1 + A3** — without result creation and registration visibility, the MCP cannot run the core "score the meet" loop.
+2. **A5 + A4** — small parameter fixes that unblock whole workflows.
+3. **B1 / B3** — you need an undo for anything MCP can create.
+4. **D1 + D3** — the rate limit makes payload size and call count a design problem, not a nicety.
+5. Then C1, C2, C4.
+
 ---
 
 ### Appendix — method

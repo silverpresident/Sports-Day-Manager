@@ -23,7 +23,7 @@ namespace SportsDay.Web.McpTools
         }
 
         [McpServerTool(Name = "get_active_tournament")]
-        [Description("Gets the currently active tournament details.")]
+        [Description("Gets the details of the currently active tournament without related entities. Use get_tournament_by_id for full details.")]
         public async Task<Tournament?> GetActiveTournamentAsync()
         {
             return await _tournamentService.GetActiveTournamentAsync();
@@ -38,9 +38,10 @@ namespace SportsDay.Web.McpTools
 
         [McpServerTool(Name = "get_tournament_by_id")]
         [Description("Gets tournament details by tournament ID.")]
-        public async Task<Tournament?> GetTournamentByIdAsync(Guid id)
+        public async Task<McpTournamentResponse?> GetTournamentByIdAsync(Guid id)
         {
-            return await _tournamentService.GetTournamentByIdAsync(id);
+            var tournament = await _tournamentService.GetTournamentByIdAsync(id);
+            return tournament?.ToMcpResponse();
         }
 
         [McpServerTool(Name = "create_tournament")]
