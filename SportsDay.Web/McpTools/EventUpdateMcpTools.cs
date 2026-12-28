@@ -32,10 +32,12 @@ public class EventUpdateMcpTools
 
     [McpServerTool(Name = "list_event_updates")]
     [Description("Lists event updates for a tournament. Requires Administrator role.")]
-    public async Task<IEnumerable<EventUpdate>> ListAsync(Guid tournamentId)
+    public async Task<IEnumerable<McpEventUpdateResponse>> ListAsync(Guid tournamentId)
     {
         _authorizationService.RequireAdministrator("list_event_updates");
-        return await _eventUpdateService.GetByTournamentIdAsync(tournamentId);
+        return (await _eventUpdateService.GetByTournamentIdAsync(tournamentId))
+            .Select(update => update.ToMcpResponse())
+            .ToList();
     }
 
     [McpServerTool(Name = "create_event_update")]

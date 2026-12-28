@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using ModelContextProtocol.Server;
 using SportsDay.Lib.Services.Interfaces;
-using SportsDay.Lib.ViewModels;
 
 namespace SportsDay.Web.McpTools
 {
@@ -24,17 +23,17 @@ namespace SportsDay.Web.McpTools
 
         [McpServerTool(Name = "get_admin_dashboard_summary")]
         [Description("Gets admin dashboard summary including tournament status and key metrics.")]
-        public async Task<AdminDashboardViewModel> GetAdminDashboardSummaryAsync()
+        public async Task<McpDashboardResponse> GetAdminDashboardSummaryAsync()
         {
             _authorizationService.RequireAdministrator("get_admin_dashboard_summary");
-            return await _dashboardService.GetAdminDashboardAsync();
+            return (await _dashboardService.GetAdminDashboardAsync()).ToMcpResponse();
         }
 
         [McpServerTool(Name = "get_public_dashboard_summary")]
         [Description("Gets public dashboard overview including current standings and ongoing events.")]
-        public async Task<PublicDashboardViewModel> GetPublicDashboardSummaryAsync()
+        public async Task<McpDashboardResponse> GetPublicDashboardSummaryAsync()
         {
-            return await _dashboardService.GetPublicDashboardAsync();
+            return (await _dashboardService.GetPublicDashboardAsync()).ToMcpResponse();
         }
     }
 }

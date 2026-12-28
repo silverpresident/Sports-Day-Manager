@@ -353,7 +353,9 @@ namespace SportsDay.Tests
                 true);
 
             // Assert
-            Assert.Same(result, updatedResult);
+            Assert.Equal(result.Id, updatedResult.Id);
+            Assert.Equal("100m Dash", updatedResult.EventName);
+            Assert.Equal("Jane Doe", updatedResult.ParticipantName);
             resultServiceMock.VerifyAll();
         }
 
@@ -414,7 +416,9 @@ namespace SportsDay.Tests
                 "Updated note");
 
             // Assert
-            Assert.Same(participant, result);
+            Assert.Equal(participant.Id, result.Id);
+            Assert.Equal("Jane", result.FirstName);
+            Assert.Equal("Smith", result.LastName);
             Assert.Equal("Jane", participant.FirstName);
             Assert.Equal("Smith", participant.LastName);
             Assert.Equal(new DateTime(2011, 2, 2), participant.DateOfBirth);

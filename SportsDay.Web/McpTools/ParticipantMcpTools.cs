@@ -25,28 +25,29 @@ namespace SportsDay.Web.McpTools
 
         [McpServerTool(Name = "list_all_participants")]
         [Description("Lists all participants across the system.")]
-        public async Task<IEnumerable<Participant>> ListAllParticipantsAsync()
+        public async Task<IEnumerable<McpParticipantResponse>> ListAllParticipantsAsync()
         {
-            return await _participantService.GetAllAsync();
+            return (await _participantService.GetAllAsync()).Select(participant => participant.ToMcpResponse()).ToList();
         }
 
         [McpServerTool(Name = "get_participants_by_house")]
         [Description("Gets all participants belonging to a specific house.")]
-        public async Task<IEnumerable<Participant>> GetParticipantsByHouseAsync(int houseId)
+        public async Task<IEnumerable<McpParticipantResponse>> GetParticipantsByHouseAsync(int houseId)
         {
-            return await _participantService.GetByHouseIdAsync(houseId);
+            return (await _participantService.GetByHouseIdAsync(houseId)).Select(participant => participant.ToMcpResponse()).ToList();
         }
 
         [McpServerTool(Name = "get_participant_by_id")]
         [Description("Gets participant details by ID.")]
-        public async Task<Participant?> GetParticipantByIdAsync(Guid participantId)
+        public async Task<McpParticipantResponse?> GetParticipantByIdAsync(Guid participantId)
         {
-            return await _participantService.GetByIdAsync(participantId);
+            var participant = await _participantService.GetByIdAsync(participantId);
+            return participant?.ToMcpResponse();
         }
 
         [McpServerTool(Name = "create_participant")]
         [Description("Registers a new participant. Its age and class group are assigned automatically from date of birth and the tournament age date. Action performed on behalf of authenticated user.")]
-        public async Task<Participant> CreateParticipantAsync(
+        public async Task<McpParticipantResponse> CreateParticipantAsync(
             Guid tournamentId,
             int houseId,
             string firstName,
@@ -69,12 +70,12 @@ namespace SportsDay.Web.McpTools
                 CreatedAt = DateTime.Now
             };
 
-            return await _participantService.CreateAsync(participant);
+            return (await _participantService.CreateAsync(participant)).ToMcpResponse();
         }
 
         [McpServerTool(Name = "update_participant")]
         [Description("Updates a participant's personal details. Age and class group are reassigned automatically from date of birth and the tournament age date. Action performed on behalf of authenticated user.")]
-        public async Task<Participant> UpdateParticipantAsync(
+        public async Task<McpParticipantResponse> UpdateParticipantAsync(
             Guid participantId,
             string firstName,
             string lastName,
@@ -95,7 +96,7 @@ namespace SportsDay.Web.McpTools
             participant.UpdatedBy = _userContext.UserName;
 
             await _participantService.UpdateAsync(participant);
-            return participant;
+            return participant.ToMcpResponse();
         }
 
         [McpServerTool(Name = "delete_participant")]

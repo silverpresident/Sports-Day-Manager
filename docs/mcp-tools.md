@@ -51,3 +51,7 @@ The names below are the MCP names exposed by the server, rather than C# method n
 - The other catalogue entries are authenticated reads. In particular, participant and result reads are not house-scoped by the current implementation.
 
 MCP tools call the same service layer as the MVC application. Developer-only generation and cleanup actions remain intentionally unavailable outside DEBUG builds.
+
+## Response shapes
+
+MCP responses for participant, event-detail, event-update, house-leader, result-update, standings-refresh, and dashboard tools are flat protocol models. They expose related item IDs and display names where applicable, rather than Entity Framework navigation graphs; clients must use the corresponding lookup tools for further detail.

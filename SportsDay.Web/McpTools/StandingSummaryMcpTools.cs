@@ -33,7 +33,7 @@ public class StandingSummaryMcpTools
 
     [McpServerTool(Name = "refresh_tournament_standings")]
     [Description("Rebuilds standings for a tournament, optionally for one division or house. Requires Administrator role.")]
-    public async Task<IEnumerable<TournamentHouseSummary>> RefreshAsync(
+    public async Task<IEnumerable<McpStandingSummaryResponse>> RefreshAsync(
         Guid tournamentId,
         DivisionType? division = null,
         int? houseId = null)
@@ -43,6 +43,6 @@ public class StandingSummaryMcpTools
             tournamentId, division, houseId, _userContext.UserName);
         _dashboardService.InvalidateCache();
         await _hubContext.Clients.All.SendAsync("ReceiveLeaderboardUpdate");
-        return summaries;
+        return summaries.Select(summary => summary.ToMcpResponse()).ToList();
     }
 }

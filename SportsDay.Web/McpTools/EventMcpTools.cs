@@ -40,9 +40,10 @@ namespace SportsDay.Web.McpTools
 
         [McpServerTool(Name = "get_event_by_id")]
         [Description("Gets event details by Event ID, including details and results.")]
-        public async Task<Event?> GetEventByIdAsync(Guid eventId)
+        public async Task<McpEventResponse?> GetEventByIdAsync(Guid eventId)
         {
-            return await _eventService.GetByIdWithDetailsAsync(eventId);
+            var evt = await _eventService.GetByIdWithDetailsAsync(eventId);
+            return evt?.ToMcpResponse();
         }
 
         [McpServerTool(Name = "list_all_events")]
@@ -183,14 +184,16 @@ namespace SportsDay.Web.McpTools
 
         [McpServerTool(Name = "get_eligible_participants_for_event")]
         [Description("Gets all participants eligible to register/participate in an event.")]
-        public async Task<IEnumerable<Participant>> GetEligibleParticipantsAsync(Guid eventId)
+        public async Task<IEnumerable<McpParticipantResponse>> GetEligibleParticipantsAsync(Guid eventId)
         {
-            return await _eventService.GetEligibleParticipantsAsync(eventId);
+            return (await _eventService.GetEligibleParticipantsAsync(eventId))
+                .Select(participant => participant.ToMcpResponse())
+                .ToList();
         }
 
         [McpServerTool(Name = "add_participant_to_event")]
         [Description("Registers/assigns a participant to an event. Actions taken on behalf of authenticated user.")]
-        public async Task<Result> AddParticipantToEventAsync(Guid eventId, Guid participantId)
+        public async Task<McpResultResponse> AddParticipantToEventAsync(Guid eventId, Guid participantId)
         {
             var participant = await _participantService.GetByIdAsync(participantId)
                 ?? throw new KeyNotFoundException("Participant not found.");
@@ -202,7 +205,8 @@ namespace SportsDay.Web.McpTools
             }
 
             await _authorizationService.RequireHouseManagementAsync(participant.HouseId, "add_participant_to_event");
-            return await _eventService.AddParticipantToEventAsync(eventId, participantId, _userContext.UserName);
+            return (await _eventService.AddParticipantToEventAsync(eventId, participantId, _userContext.UserName))
+                .ToMcpResponse();
         }
 
         [McpServerTool(Name = "remove_participant_from_event")]

@@ -64,7 +64,7 @@ namespace SportsDay.Web.McpTools
 
         [McpServerTool(Name = "update_result")]
         [Description("Updates a result, including placement, measurement, status, and publication. Points are recalculated automatically. Requires Administrator role.")]
-        public async Task<SportsDay.Lib.Models.Result> UpdateResultAsync(
+        public async Task<McpResultResponse> UpdateResultAsync(
             Guid resultId,
             Guid participantId,
             int houseId,
@@ -95,7 +95,7 @@ namespace SportsDay.Web.McpTools
                 result.Participant.FullName,
                 resultDisplay);
 
-            return result;
+            return result.ToMcpResponse();
         }
     }
 }

@@ -29,10 +29,12 @@ public class HouseLeaderMcpTools
 
     [McpServerTool(Name = "list_house_leaders")]
     [Description("Lists all house-leader assignments. Requires Administrator role.")]
-    public async Task<IEnumerable<HouseLeader>> ListAsync()
+    public async Task<IEnumerable<McpHouseLeaderResponse>> ListAsync()
     {
         _authorizationService.RequireAdministrator("list_house_leaders");
-        return await _houseLeaderService.GetAllAsync();
+        return (await _houseLeaderService.GetAllAsync())
+            .Select(houseLeader => houseLeader.ToMcpResponse())
+            .ToList();
     }
 
     [McpServerTool(Name = "create_house_leader")]
