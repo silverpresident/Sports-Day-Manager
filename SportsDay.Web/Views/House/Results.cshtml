@@ -116,11 +116,10 @@
                                                 <dd class="col-sm-8">
                                                     <i class="bi @(participant.Division == DivisionType.Boys ? "bi-gender-male text-primary" : participant.Division == DivisionType.Girls ? "bi-gender-female text-danger" : "bi-people text-success") me-1"></i>
                                                     @participant.Division
+                                                    
                                                 </dd>
                                                 <dt class="col-sm-4">Class</dt>
                                                 <dd class="col-sm-8">@participant.ClassGroupLabel</dd>
-                                                <dt class="col-sm-4">Age Group</dt>
-                                                <dd class="col-sm-8">@(string.IsNullOrEmpty(participant.AgeGroup) || participant.AgeGroup == "0" ? "Open" : participant.AgeGroup)</dd>
                                             </dl>
                                         </div>
                                         <div class="col-md-6">

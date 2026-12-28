@@ -1,0 +1,19 @@
+@model int?
+
+   @if (!Model.HasValue)
+    {
+        <span></span>
+        return;
+    }
+
+@{
+    var placementIcon = Model switch
+    {
+        1 => "bi-trophy-fill text-warning",
+        2 => "bi-award-fill text-secondary",
+        3 => "bi-award text-info",
+        _ => "bi-circle"
+    };
+}
+
+<i class="bi @placementIcon me-1"></i>@Model

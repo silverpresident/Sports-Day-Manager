@@ -27,14 +27,18 @@
                                 </p>
                             </div>
                             <div class="text-end">
-                                <div class="badge bg-light text-success fs-6 mb-1">
+                                <a asp-controller="Event" asp-action="Index" aria-label="View all records">
+                                    <div class="badge bg-light text-success fs-6 mb-1">
                                     @Model.CompletedEvents / @Model.TotalEvents Events Complete
                                 </div>
+                                </a>
                                 @if (Model.NewRecords > 0)
                                 {
+                                    <a asp-controller="Record" asp-action="Index" aria-label="View all records">
                                     <div class="badge bg-warning text-dark fs-6">
                                         <i class="bi bi-star-fill me-1"></i>@Model.NewRecords New Records!
                                     </div>
+                                    </a>
                                 }
                             </div>
                         </div>

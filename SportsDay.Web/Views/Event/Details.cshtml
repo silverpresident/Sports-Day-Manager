@@ -20,7 +20,6 @@
             </h1>
             <p class="mt-2">
                 @Html.DisplayFor(modelItem => Model.Status, "EventStatus") 
-                
                 <span class="text-muted ms-2">Event #@Model.EventNumber</span>
             </p>
         </div>
@@ -48,7 +47,9 @@
                 <div class="card-body">
                     <dl class="row mb-0">
                         <dt class="col-sm-5">Division</dt>
-                        <dd class="col-sm-7">@Model.GenderGroup</dd>
+                        <dd class="col-sm-7">
+                               @Html.DisplayFor(modelItem => Model.GenderGroup, "DivisionType") 
+                        </dd>
 
                         <dt class="col-sm-5">Class</dt>
                         <dd class="col-sm-7">
@@ -195,9 +196,9 @@
                                             <td>
                                                 @if (result.House != null)
                                                 {
-                                                    <span class="badge" style="background-color: @result.House.Color;">
-                                                        @result.House.Name
-                                                    </span>
+                                                    <a asp-action="Details" asp-controller="House" asp-route-id="@result.HouseId">
+                                                        @Html.DisplayFor(modelItem => result.House, "House") 
+                                                    </a>
                                                 }
                                             </td>
                                             <td class="text-end">
