@@ -1,5 +1,6 @@
 @model SportsDay.Lib.ViewModels.RecordsIndexViewModel
 @using SportsDay.Lib.Enums
+@using SportsDay.Lib.ViewModels
 @{
     ViewData["Title"] = "Records";
 }
@@ -204,9 +205,12 @@
                                     <td>
                                         @if (!string.IsNullOrEmpty(record.HouseName))
                                         {
-                                            <span class="badge" style="background-color: @record.HouseColor; color: white;">
-                                                @record.HouseName
-                                            </span>
+                                            var House = new ResultHouseModel()
+                                            {
+                                                Color = record.HouseColor ?? string.Empty,
+                                                Name = record.HouseName
+                                            };
+                                           Html.DisplayFor(modelItem => House, "House");
                                         }
                                     </td>
                                     <td>
