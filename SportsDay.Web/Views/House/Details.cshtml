@@ -276,8 +276,7 @@
                                                 }
                                             </td>
                                             <td>
-                                                <i class="bi @(result.Division == DivisionType.Boys ? "bi-gender-male text-primary" : result.Division == DivisionType.Girls ? "bi-gender-female text-danger" : "bi-people text-success") me-1"></i>
-                                                @result.Division
+                                                @Html.DisplayFor(modelItem => result.Division, "DivisionType") 
                                             </td>
                                             <td>
                                                 @result.ClassGroupLabel

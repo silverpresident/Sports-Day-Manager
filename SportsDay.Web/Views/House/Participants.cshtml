@@ -73,7 +73,9 @@
                             {
                                 <tr>
                                     <td>@participant.FullName</td>
-                                    <td>@participant.GenderGroup</td>
+                                    <td>
+                                    @Html.DisplayFor(modelItem => participant.GenderGroup, "DivisionType") 
+                                            </td>
                                     <td>@participant.ClassGroupLabel</td>
                                     <td>
                                         @if (!string.IsNullOrEmpty(participant.Notes))
