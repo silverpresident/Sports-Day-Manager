@@ -182,6 +182,10 @@ namespace SportsDay.Web.McpTools
         {
             _authorizationService.RequireAdministrator("delete_tournament_events");
             var ids = eventIds.Distinct().ToList();
+            if (ids.Count == 0)
+            {
+                throw new ArgumentException("At least one event ID is required.", nameof(eventIds));
+            }
             await _eventService.DeleteFromTournamentAsync(tournamentId, ids);
             await _hubContext.Clients.All.SendAsync("ReceiveEventUpdate", "Events", "Deleted");
             return $"Deleted {ids.Count} events from tournament {tournamentId}.";
@@ -228,7 +232,7 @@ namespace SportsDay.Web.McpTools
         }
 
         [McpServerTool(Name = "get_eligible_participants_for_event")]
-        [Description("Gets all participants eligible to register/participate in an event.")]
+        [Description("Gets participants matching the event's class and division criteria. This is advisory: administrators may register other same-tournament participants when operationally required.")]
         public async Task<IEnumerable<McpParticipantResponse>> GetEligibleParticipantsAsync(Guid eventId)
         {
             return (await _eventService.GetEligibleParticipantsAsync(eventId))

@@ -163,6 +163,39 @@ public class ParticipantService : IParticipantService
     }
 
     /// <inheritdoc />
+    public async Task MoveToHouseAsync(Guid participantId, int houseId, string updatedBy)
+    {
+        try
+        {
+            var participant = await _context.Participants.FindAsync(participantId)
+                ?? throw new KeyNotFoundException("Participant not found.");
+            if (!await _context.Houses.AnyAsync(house => house.Id == houseId))
+            {
+                throw new KeyNotFoundException("Destination house not found.");
+            }
+            var registrations = await _context.Results
+                .Where(result => result.ParticipantId == participantId && !result.Placement.HasValue
+                    && !result.SpeedOrDistance.HasValue && result.ResultLabel == null)
+                .ToListAsync();
+            participant.HouseId = houseId;
+            participant.UpdatedAt = DateTime.Now;
+            participant.UpdatedBy = updatedBy;
+            foreach (var registration in registrations)
+            {
+                registration.HouseId = houseId;
+                registration.UpdatedAt = DateTime.Now;
+                registration.UpdatedBy = updatedBy;
+            }
+            await _context.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error moving participant {ParticipantId} to house {HouseId}", participantId, houseId);
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
     public async Task RecalculateAgeClassificationsForTournamentAsync(Guid tournamentId, string updatedBy)
     {
         try

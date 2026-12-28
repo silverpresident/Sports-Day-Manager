@@ -36,10 +36,17 @@ namespace SportsDay.Web.McpTools
         }
 
         [McpServerTool(Name = "get_participants_by_house")]
-        [Description("Gets all participants belonging to a specific house.")]
-        public async Task<IEnumerable<McpParticipantResponse>> GetParticipantsByHouseAsync(int houseId)
+        [Description("Gets participants for a house in the active tournament by default, or a specified tournament.")]
+        public async Task<IEnumerable<McpParticipantResponse>> GetParticipantsByHouseAsync(int houseId, Guid? tournamentId = null)
         {
-            return (await _participantService.GetByHouseIdAsync(houseId)).Select(participant => participant.ToMcpResponse()).ToList();
+            if (tournamentId.HasValue)
+            {
+                return (await _participantService.GetByTournamentAndHouseAsync(tournamentId.Value, houseId))
+                    .Select(participant => participant.ToMcpResponse()).ToList();
+            }
+            return (await _participantService.GetByHouseIdAsync(houseId))
+                .Where(participant => participant.Tournament?.IsActive == true)
+                .Select(participant => participant.ToMcpResponse()).ToList();
         }
 
         [McpServerTool(Name = "get_participant_by_id")]
@@ -110,16 +117,10 @@ namespace SportsDay.Web.McpTools
         {
             var participant = await _participantService.GetByIdAsync(participantId)
                 ?? throw new KeyNotFoundException("Participant not found.");
-            if (participant.Results.Any())
-            {
-                throw new InvalidOperationException("A participant with registrations or results cannot be moved to another house.");
-            }
             await _authorizationService.RequireHouseManagementAsync(participant.HouseId, "change_participant_house");
             await _authorizationService.RequireHouseManagementAsync(houseId, "change_participant_house");
-            participant.HouseId = houseId;
-            participant.UpdatedBy = _userContext.UserName;
-            await _participantService.UpdateAsync(participant);
-            return participant.ToMcpResponse();
+            await _participantService.MoveToHouseAsync(participantId, houseId, _userContext.UserName);
+            return (await _participantService.GetByIdAsync(participantId))!.ToMcpResponse();
         }
 
         [McpServerTool(Name = "change_participant_tournament")]

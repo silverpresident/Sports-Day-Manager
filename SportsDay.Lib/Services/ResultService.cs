@@ -93,13 +93,20 @@ public class ResultService : IResultService
     {
         try
         {
-            var results = await _context.Results.Where(result => result.EventId == eventId).ToListAsync();
+            var evt = await _context.Events.FindAsync(eventId) ?? throw new KeyNotFoundException("Event not found.");
+            var results = await _context.Results
+                .Where(result => result.EventId == eventId
+                    && (result.Placement.HasValue || result.SpeedOrDistance.HasValue || result.ResultLabel != null))
+                .ToListAsync();
             foreach (var result in results)
             {
                 result.IsPublished = isPublished;
                 result.UpdatedAt = DateTime.Now;
                 result.UpdatedBy = updatedBy;
             }
+            evt.IsPublished = isPublished;
+            evt.UpdatedAt = DateTime.Now;
+            evt.UpdatedBy = updatedBy;
             await _context.SaveChangesAsync();
         }
         catch (Exception ex)

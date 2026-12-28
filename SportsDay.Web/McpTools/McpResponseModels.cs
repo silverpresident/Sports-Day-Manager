@@ -102,6 +102,18 @@ public sealed class McpEventResponse
     public EventStatus Status { get; init; }
     /// <summary>Whether the event is published.</summary>
     public bool IsPublished { get; init; }
+    /// <summary>Point allocation system.</summary>
+    public string PointSystem { get; init; } = string.Empty;
+    /// <summary>Maximum participant age.</summary>
+    public int ParticipantMaxAge { get; init; }
+    /// <summary>Maximum participants.</summary>
+    public int ParticipantLimit { get; init; }
+    /// <summary>Maximum participants from one house.</summary>
+    public int MaxParticipantsPerHouse { get; init; }
+    /// <summary>Historical event record.</summary>
+    public decimal? Record { get; init; }
+    /// <summary>Holder of the historical record.</summary>
+    public string? RecordHolder { get; init; }
     /// <summary>Results for this event.</summary>
     public IReadOnlyList<McpResultResponse> Results { get; init; } = Array.Empty<McpResultResponse>();
     /// <summary>Updates for this event.</summary>
@@ -210,6 +222,8 @@ public static class McpResponseMapper
         Id = evt.Id, TournamentId = evt.TournamentId, EventNumber = evt.EventNumber, Name = evt.Name,
         GenderGroup = evt.GenderGroup, ClassGroupNumber = evt.ClassGroupNumber, Category = evt.Category,
         Type = evt.Type, ScheduledTime = evt.ScheduledTime, Status = evt.Status, IsPublished = evt.IsPublished,
+        PointSystem = evt.PointSystem, ParticipantMaxAge = evt.ParticipantMaxAge, ParticipantLimit = evt.ParticipantLimit,
+        MaxParticipantsPerHouse = evt.MaxParticipantsPerHouse, Record = evt.Record, RecordHolder = evt.RecordHolder,
         Results = evt.Results.Select(result => result.ToMcpResponse()).ToList(),
         Updates = evt.Updates.Select(update => update.ToMcpResponse()).ToList()
     };

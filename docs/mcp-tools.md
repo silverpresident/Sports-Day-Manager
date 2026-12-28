@@ -53,6 +53,12 @@ The names below are the MCP names exposed by the server, rather than C# method n
 
 MCP tools call the same service layer as the MVC application. Developer-only generation and cleanup actions remain intentionally unavailable outside DEBUG builds.
 
+## Registration and publication semantics
+
+`get_eligible_participants_for_event` is an advisory class/division matching aid. Administrators may intentionally register a participant outside those criteria when operational requirements require it; this is expected behaviour and must not be reported as a defect.
+
+`publish_event_results` publishes only scored or explicitly labelled results (DQ, DNF, or DNS). Unscored registration rows remain unpublished. Publishing or unpublishing results also applies the same publication state to the event.
+
 ## Response shapes
 
 MCP responses for participant, event-detail, event-update, house-leader, result-update, standings-refresh, and dashboard tools are flat protocol models. They expose related item IDs and display names where applicable, rather than Entity Framework navigation graphs; clients must use the corresponding lookup tools for further detail.
