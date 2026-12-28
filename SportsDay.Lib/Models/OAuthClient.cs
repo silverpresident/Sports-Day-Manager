@@ -24,6 +24,9 @@ public class OAuthClient : BaseEntity
     public string AllowedScopes { get; set; } = "mcp";
 
     [Required]
+    public string AllowedGrantTypes { get; set; } = "authorization_code";
+
+    [Required]
     [StringLength(64)]
     public string TokenEndpointAuthMethod { get; set; } = "none";
 

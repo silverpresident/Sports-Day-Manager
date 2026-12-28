@@ -13,6 +13,8 @@ namespace SportsDay.Lib.Services;
 public class OAuthClientService : IOAuthClientService
 {
     private const string McpScope = "mcp";
+    private const string AuthorizationCodeGrantType = "authorization_code";
+    private const string RefreshTokenGrantType = "refresh_token";
     private readonly SportsDayDbContext _context;
     private readonly ILogger<OAuthClientService> _logger;
     private readonly PasswordHasher<OAuthClient> _passwordHasher = new();
@@ -36,7 +38,7 @@ public class OAuthClientService : IOAuthClientService
         {
             var client = await _context.OAuthClients.AsNoTracking()
                 .SingleOrDefaultAsync(item => item.ClientId == clientId && item.IsActive);
-            return client != null && HasExactRedirectUri(client, redirectUri) && HasAllowedScopes(client, scopes)
+            return client != null && HasExactRedirectUri(client, redirectUri) && HasAllowedScopes(client, scopes) && HasGrantType(client, AuthorizationCodeGrantType)
                 ? client
                 : null;
         }
@@ -48,10 +50,11 @@ public class OAuthClientService : IOAuthClientService
     }
 
     /// <inheritdoc />
-    public async Task<OAuthClient> RegisterPublicClientAsync(string? clientName, IEnumerable<string>? redirectUris, string? scopes)
+    public async Task<OAuthClient> RegisterPublicClientAsync(string? clientName, IEnumerable<string>? redirectUris, IEnumerable<string>? grantTypes, string? scopes)
     {
         var normalizedRedirectUris = NormalizeRedirectUris(redirectUris);
-        if (normalizedRedirectUris.Count == 0 || !AreValidRedirectUris(normalizedRedirectUris) || !AreValidScopes(scopes) || clientName?.Trim().Length > 200)
+        var normalizedGrantTypes = NormalizeGrantTypes(grantTypes);
+        if (normalizedRedirectUris.Count == 0 || !AreValidRedirectUris(normalizedRedirectUris) || !AreValidScopes(scopes) || !AreValidGrantTypes(normalizedGrantTypes) || clientName?.Trim().Length > 200)
         {
             throw new ArgumentException("The dynamic client registration request is invalid.");
         }
@@ -65,6 +68,7 @@ public class OAuthClientService : IOAuthClientService
                 ClientName = string.IsNullOrWhiteSpace(clientName) ? null : clientName.Trim(),
                 RedirectUris = string.Join('\n', normalizedRedirectUris),
                 AllowedScopes = NormalizeScopes(scopes),
+                AllowedGrantTypes = string.Join(' ', normalizedGrantTypes),
                 TokenEndpointAuthMethod = "none",
                 CreatedAt = DateTime.Now,
                 CreatedBy = "dynamic-client-registration"
@@ -132,10 +136,16 @@ public class OAuthClientService : IOAuthClientService
                 return null;
             }
 
-            var redeemed = await _context.OAuthAuthorizationCodes
-                .Where(item => item.Id == grant.Id && item.RedeemedAt == null && item.ExpiresAt > DateTime.Now)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.RedeemedAt, DateTime.Now));
-            return redeemed == 1 ? grant : null;
+            var redeemableGrant = await _context.OAuthAuthorizationCodes.SingleOrDefaultAsync(item =>
+                item.Id == grant.Id && item.RedeemedAt == null && item.ExpiresAt > DateTime.Now);
+            if (redeemableGrant == null)
+            {
+                return null;
+            }
+
+            redeemableGrant.RedeemedAt = DateTime.Now;
+            await _context.SaveChangesAsync();
+            return grant;
         }
         catch (Exception ex)
         {
@@ -168,18 +178,90 @@ public class OAuthClientService : IOAuthClientService
         }
     }
 
+    /// <inheritdoc />
+    public async Task<bool> SupportsRefreshTokensAsync(string clientId)
+    {
+        try
+        {
+            var client = await _context.OAuthClients.AsNoTracking().SingleOrDefaultAsync(item => item.ClientId == clientId && item.IsActive);
+            return client != null && HasGrantType(client, RefreshTokenGrantType);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error checking refresh-token support for client {ClientId}", clientId);
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<string> CreateRefreshTokenAsync(string userId, string clientId, string scopes)
+    {
+        var token = Base64UrlEncode(RandomNumberGenerator.GetBytes(48));
+        try
+        {
+            _context.OAuthRefreshTokens.Add(new OAuthRefreshToken
+            {
+                Id = Guid.NewGuid(), TokenHash = Hash(token), UserId = userId, ClientId = clientId, Scopes = NormalizeScopes(scopes),
+                ExpiresAt = DateTime.Now.AddDays(30), CreatedAt = DateTime.Now, CreatedBy = userId
+            });
+            await _context.SaveChangesAsync();
+            return token;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating refresh token for client {ClientId}", clientId);
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<OAuthRefreshToken?> RedeemRefreshTokenAsync(string refreshToken, string clientId)
+    {
+        try
+        {
+            var token = await _context.OAuthRefreshTokens.AsNoTracking().SingleOrDefaultAsync(item => item.TokenHash == Hash(refreshToken));
+            if (token == null || token.RedeemedAt != null || token.ExpiresAt <= DateTime.Now || !string.Equals(token.ClientId, clientId, StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            var redeemableToken = await _context.OAuthRefreshTokens.SingleOrDefaultAsync(item =>
+                item.Id == token.Id && item.RedeemedAt == null && item.ExpiresAt > DateTime.Now);
+            if (redeemableToken == null)
+            {
+                return null;
+            }
+
+            redeemableToken.RedeemedAt = DateTime.Now;
+            await _context.SaveChangesAsync();
+            return token;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error redeeming refresh token for client {ClientId}", clientId);
+            throw;
+        }
+    }
+
     private static bool HasExactRedirectUri(OAuthClient client, string redirectUri) =>
         client.RedirectUris.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Contains(redirectUri, StringComparer.Ordinal);
 
     private static bool HasAllowedScopes(OAuthClient client, string? scopes) =>
         NormalizeScopes(scopes).Split(' ').All(scope => client.AllowedScopes.Split(' ').Contains(scope, StringComparer.Ordinal));
 
+    private static bool HasGrantType(OAuthClient client, string grantType) => client.AllowedGrantTypes.Split(' ').Contains(grantType, StringComparer.Ordinal);
+
     private static bool AreValidScopes(string? scopes) => NormalizeScopes(scopes) == McpScope;
+
+    private static bool AreValidGrantTypes(IReadOnlyCollection<string> grantTypes) => grantTypes.Contains(AuthorizationCodeGrantType, StringComparer.Ordinal) && grantTypes.All(type => type is AuthorizationCodeGrantType or RefreshTokenGrantType);
 
     private static string NormalizeScopes(string? scopes) => string.Join(' ', (scopes ?? McpScope).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal));
 
     private static List<string> NormalizeRedirectUris(IEnumerable<string>? redirectUris) =>
         redirectUris?.Where(uri => !string.IsNullOrWhiteSpace(uri)).Select(uri => uri.Trim()).Distinct(StringComparer.Ordinal).ToList() ?? [];
+
+    private static List<string> NormalizeGrantTypes(IEnumerable<string>? grantTypes) =>
+        grantTypes?.Where(type => !string.IsNullOrWhiteSpace(type)).Select(type => type.Trim()).Distinct(StringComparer.Ordinal).ToList() ?? [AuthorizationCodeGrantType];
 
     private static bool AreValidRedirectUris(IEnumerable<string> redirectUris) => redirectUris.All(uri =>
         Uri.TryCreate(uri, UriKind.Absolute, out var parsed) && string.IsNullOrEmpty(parsed.Fragment) &&

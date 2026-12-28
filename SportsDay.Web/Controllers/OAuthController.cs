@@ -52,7 +52,7 @@ public class OAuthController : Controller
         {
             issuer = origin, authorization_endpoint = $"{origin}/connect/authorize", token_endpoint = $"{origin}/connect/token",
             registration_endpoint = $"{origin}/connect/register", response_types_supported = new[] { "code" },
-            grant_types_supported = new[] { "authorization_code", "client_credentials" }, token_endpoint_auth_methods_supported = new[] { "none", "client_secret_post" },
+            grant_types_supported = new[] { "authorization_code", "refresh_token", "client_credentials" }, token_endpoint_auth_methods_supported = new[] { "none", "client_secret_post" },
             code_challenge_methods_supported = new[] { "S256" }, scopes_supported = new[] { "mcp" }
         });
     }
@@ -67,14 +67,14 @@ public class OAuthController : Controller
             return BadRequest(new { error = "invalid_client_metadata", error_description = "Only public PKCE clients are supported by dynamic registration." });
         }
 
-        if (request.grant_types is { Length: > 0 } && !request.grant_types.All(type => type == "authorization_code") || request.response_types is { Length: > 0 } && !request.response_types.All(type => type == "code"))
+        if (request.grant_types is { Length: > 0 } && (!request.grant_types.Contains("authorization_code", StringComparer.Ordinal) || !request.grant_types.All(type => type is "authorization_code" or "refresh_token")) || request.response_types is { Length: > 0 } && !request.response_types.All(type => type == "code"))
         {
-            return BadRequest(new { error = "invalid_client_metadata", error_description = "Only the authorization_code grant and code response type are supported." });
+            return BadRequest(new { error = "invalid_client_metadata", error_description = "Only authorization_code and refresh_token grants with the code response type are supported." });
         }
 
         try
         {
-            var client = await _oauthClientService.RegisterPublicClientAsync(request.client_name, request.redirect_uris, request.scope);
+            var client = await _oauthClientService.RegisterPublicClientAsync(request.client_name, request.redirect_uris, request.grant_types, request.scope);
             return Created($"/connect/register/{Uri.EscapeDataString(client.ClientId)}", ToRegistrationResponse(client));
         }
         catch (ArgumentException)
@@ -137,7 +137,23 @@ public class OAuthController : Controller
                 var grant = await _oauthClientService.RedeemAuthorizationCodeAsync(formModel.code, formModel.client_id, formModel.redirect_uri, formModel.code_verifier);
                 if (grant == null) return BadRequest(new { error = "invalid_grant", error_description = "Authorization code is invalid, expired, redeemed, or does not match the PKCE verifier." });
                 var user = await _userManager.FindByIdAsync(grant.UserId);
-                return user == null ? BadRequest(new { error = "invalid_grant", error_description = "Authorization-code user no longer exists." }) : Ok(await GenerateJwtTokenAsync(user, grant.ClientId, grant.Scopes));
+                if (user == null) return BadRequest(new { error = "invalid_grant", error_description = "Authorization-code user no longer exists." });
+                var response = await GenerateJwtTokenAsync(user, grant.ClientId, grant.Scopes);
+                if (await _oauthClientService.SupportsRefreshTokensAsync(grant.ClientId)) response.refresh_token = await _oauthClientService.CreateRefreshTokenAsync(user.Id, grant.ClientId, grant.Scopes);
+                return Ok(response);
+            }
+
+            if (formModel?.grant_type == "refresh_token")
+            {
+                if (string.IsNullOrWhiteSpace(formModel.refresh_token) || string.IsNullOrWhiteSpace(formModel.client_id))
+                    return BadRequest(new { error = "invalid_request", error_description = "Refresh-token parameters are required." });
+                var grant = await _oauthClientService.RedeemRefreshTokenAsync(formModel.refresh_token, formModel.client_id);
+                if (grant == null) return BadRequest(new { error = "invalid_grant", error_description = "Refresh token is invalid, expired, redeemed, or does not match the client." });
+                var user = await _userManager.FindByIdAsync(grant.UserId);
+                if (user == null) return BadRequest(new { error = "invalid_grant", error_description = "Refresh-token user no longer exists." });
+                var response = await GenerateJwtTokenAsync(user, grant.ClientId, grant.Scopes);
+                response.refresh_token = await _oauthClientService.CreateRefreshTokenAsync(user.Id, grant.ClientId, grant.Scopes);
+                return Ok(response);
             }
 
             if (formModel?.grant_type == "client_credentials")
@@ -189,5 +205,5 @@ public class OAuthController : Controller
     private string GetOrigin() => $"{Request.Scheme}://{Request.Host}";
     private static string NormalizeScopes(string? scopes) => string.Join(' ', (scopes ?? "mcp").Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal));
     private static string AddAuthorizationResponse(string redirectUri, string? code, string? state, string? error) => QueryHelpers.AddQueryString(redirectUri, new Dictionary<string, string?> { ["code"] = code, ["state"] = state, ["error"] = error });
-    private static object ToRegistrationResponse(OAuthClient client) => new { client_id = client.ClientId, client_name = client.ClientName, redirect_uris = client.RedirectUris.Split('\n', StringSplitOptions.RemoveEmptyEntries), token_endpoint_auth_method = client.TokenEndpointAuthMethod, grant_types = new[] { "authorization_code" }, response_types = new[] { "code" }, scope = client.AllowedScopes };
+    private static object ToRegistrationResponse(OAuthClient client) => new { client_id = client.ClientId, client_name = client.ClientName, redirect_uris = client.RedirectUris.Split('\n', StringSplitOptions.RemoveEmptyEntries), token_endpoint_auth_method = client.TokenEndpointAuthMethod, grant_types = client.AllowedGrantTypes.Split(' ', StringSplitOptions.RemoveEmptyEntries), response_types = new[] { "code" }, scope = client.AllowedScopes };
 }

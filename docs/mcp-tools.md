@@ -17,7 +17,7 @@ Bearer tokens can be obtained through either implemented OAuth flow:
 - Authorization Code with PKCE (`S256`): an authenticated user visits `GET /connect/authorize`, reviews the explicit Allow/Deny consent screen, then exchanges the five-minute, single-use code at `POST /connect/token`.
 - Client credentials: a configured service client posts `grant_type=client_credentials`, its configured client ID, and its distinct client secret to `POST /connect/token`. The token represents the fixed Identity user configured by `OAuth:ClientCredentials:UserId`.
 
-Clients such as Postman can register a public PKCE client with RFC 7591 `POST /connect/register`. The registration metadata advertises this endpoint, and a supplied `client_name` is displayed on the consent screen instead of the generated client ID.
+Clients such as Postman can register a public PKCE client with RFC 7591 `POST /connect/register`. The registration metadata advertises this endpoint, and a supplied `client_name` is displayed on the consent screen instead of the generated client ID. Postman's default `authorization_code` and `refresh_token` selection is supported; refresh tokens are rotated at `POST /connect/token`.
 
 Password grant is not implemented. `GET /connect/userinfo` accepts a validated bearer token. See [authentication and authorization](authentication-and-authorization.md) for request requirements and configuration.
 

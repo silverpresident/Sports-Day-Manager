@@ -3,6 +3,8 @@ using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Text;
 using System.Text.Json;
+using System.Security.Cryptography;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -76,7 +78,7 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
     public async Task DynamicClientRegistration_PersistsClientNameAndShowsItOnConsentScreen()
     {
         var registration = await _client.PostAsync("/connect/register", new StringContent("""
-            { "client_name": "LAP MCP Collection", "redirect_uris": [ "https://oauth.pstmn.io/v1/callback" ], "grant_types": [ "authorization_code" ], "response_types": [ "code" ], "token_endpoint_auth_method": "none", "scope": "mcp" }
+            { "client_name": "LAP MCP Collection", "redirect_uris": [ "https://oauth.pstmn.io/v1/callback" ], "grant_types": [ "authorization_code", "refresh_token" ], "response_types": [ "code" ], "token_endpoint_auth_method": "none", "scope": "mcp" }
             """, Encoding.UTF8, "application/json"));
         var registrationDocument = JsonDocument.Parse(await registration.Content.ReadAsStringAsync());
         var clientId = registrationDocument.RootElement.GetProperty("client_id").GetString();
@@ -85,7 +87,9 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
         Assert.False(string.IsNullOrWhiteSpace(clientId));
 
         await SignInAsAdministratorAsync();
-        var consent = await _client.GetAsync($"/connect/authorize?response_type=code&client_id={Uri.EscapeDataString(clientId!)}&redirect_uri={Uri.EscapeDataString("https://oauth.pstmn.io/v1/callback")}&code_challenge=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO1234567890&code_challenge_method=S256&scope=mcp");
+        const string verifier = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO1234567890";
+        var challenge = Convert.ToBase64String(SHA256.HashData(Encoding.ASCII.GetBytes(verifier))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        var consent = await _client.GetAsync($"/connect/authorize?response_type=code&client_id={Uri.EscapeDataString(clientId!)}&redirect_uri={Uri.EscapeDataString("https://oauth.pstmn.io/v1/callback")}&code_challenge={Uri.EscapeDataString(challenge)}&code_challenge_method=S256&scope=mcp");
         var content = await consent.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, consent.StatusCode);
@@ -96,18 +100,36 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
         var decision = await _client.PostAsync("/connect/authorize", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["response_type"] = "code", ["client_id"] = clientId, ["redirect_uri"] = "https://oauth.pstmn.io/v1/callback",
-            ["code_challenge"] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO1234567890", ["code_challenge_method"] = "S256",
+            ["code_challenge"] = challenge, ["code_challenge_method"] = "S256",
             ["scope"] = "mcp", ["decision"] = "allow", ["__RequestVerificationToken"] = antiForgeryToken
         }));
 
         Assert.Equal(HttpStatusCode.Redirect, decision.StatusCode);
         Assert.Contains("code=", decision.Headers.Location?.Query);
+        var code = QueryHelpers.ParseQuery(decision.Headers.Location!.Query)["code"].Single()!;
+        var token = await _client.PostAsync("/connect/token", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["grant_type"] = "authorization_code", ["client_id"] = clientId, ["redirect_uri"] = "https://oauth.pstmn.io/v1/callback",
+            ["code"] = code, ["code_verifier"] = verifier
+        }));
+        var tokenDocument = JsonDocument.Parse(await token.Content.ReadAsStringAsync());
+        var refreshToken = tokenDocument.RootElement.GetProperty("refresh_token").GetString();
+
+        Assert.Equal(HttpStatusCode.OK, token.StatusCode);
+        Assert.False(string.IsNullOrWhiteSpace(refreshToken));
+
+        var refreshedToken = await _client.PostAsync("/connect/token", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["grant_type"] = "refresh_token", ["client_id"] = clientId, ["refresh_token"] = refreshToken!
+        }));
+        Assert.Equal(HttpStatusCode.OK, refreshedToken.StatusCode);
 
         using var scope = _factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<SportsDayDbContext>();
-        Assert.Contains(context.OAuthClients, client => client.ClientId == clientId && client.ClientName == "LAP MCP Collection");
+        Assert.Contains(context.OAuthClients, client => client.ClientId == clientId && client.ClientName == "LAP MCP Collection" && client.AllowedGrantTypes == "authorization_code refresh_token");
         Assert.Contains(context.OAuthConsents, consent => consent.ClientId == clientId && consent.IsGranted);
-        Assert.Contains(context.OAuthAuthorizationCodes, code => code.ClientId == clientId && code.RedeemedAt == null);
+        Assert.Contains(context.OAuthAuthorizationCodes, code => code.ClientId == clientId && code.RedeemedAt != null);
+        Assert.Contains(context.OAuthRefreshTokens, refresh => refresh.ClientId == clientId && refresh.RedeemedAt == null);
     }
 
     [Fact]

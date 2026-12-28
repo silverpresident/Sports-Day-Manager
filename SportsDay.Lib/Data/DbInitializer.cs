@@ -235,7 +235,7 @@ namespace SportsDay.Lib.Data
                 context.OAuthClients.Add(new OAuthClient
                 {
                     Id = Guid.NewGuid(), ClientId = authorizationClientId, ClientName = authorizationClientId,
-                    RedirectUris = string.Join('\n', redirectUris), AllowedScopes = "mcp", TokenEndpointAuthMethod = "none",
+                    RedirectUris = string.Join('\n', redirectUris), AllowedScopes = "mcp", AllowedGrantTypes = "authorization_code", TokenEndpointAuthMethod = "none",
                     CreatedAt = DateTime.Now, CreatedBy = "configuration"
                 });
             }
@@ -249,7 +249,7 @@ namespace SportsDay.Lib.Data
                 context.OAuthClients.Add(new OAuthClient
                 {
                     Id = Guid.NewGuid(), ClientId = serviceClientId, ClientName = serviceClientId,
-                    RedirectUris = string.Empty, AllowedScopes = configuration["OAuth:ClientCredentials:Scopes"] ?? "mcp",
+                    RedirectUris = string.Empty, AllowedScopes = configuration["OAuth:ClientCredentials:Scopes"] ?? "mcp", AllowedGrantTypes = "client_credentials",
                     TokenEndpointAuthMethod = "client_secret_post", ClientSecretHash = HashSecret(serviceClientSecret), ServiceUserId = serviceUserId,
                     CreatedAt = DateTime.Now, CreatedBy = "configuration"
                 });

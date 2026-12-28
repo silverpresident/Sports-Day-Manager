@@ -36,6 +36,7 @@ public class TokenRequestForm
     public string? code { get; set; }
     public string? redirect_uri { get; set; }
     public string? code_verifier { get; set; }
+    public string? refresh_token { get; set; }
 }
 
 /// <summary>Represents an OAuth access-token response.</summary>
@@ -47,4 +48,5 @@ public class TokenResponseModel
     public string user_id { get; set; } = string.Empty;
     public string username { get; set; } = string.Empty;
     public IList<string> roles { get; set; } = new List<string>();
+    public string? refresh_token { get; set; }
 }

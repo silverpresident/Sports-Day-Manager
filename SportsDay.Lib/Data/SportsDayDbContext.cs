@@ -27,6 +27,7 @@ public class SportsDayDbContext : IdentityDbContext
     public DbSet<OAuthClient> OAuthClients { get; set; } = null!;
     public DbSet<OAuthAuthorizationCode> OAuthAuthorizationCodes { get; set; } = null!;
     public DbSet<OAuthConsent> OAuthConsents { get; set; } = null!;
+    public DbSet<OAuthRefreshToken> OAuthRefreshTokens { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -174,6 +175,13 @@ public class SportsDayDbContext : IdentityDbContext
 
         modelBuilder.Entity<OAuthConsent>()
             .HasIndex(consent => new { consent.UserId, consent.ClientId, consent.DecidedAt });
+
+        modelBuilder.Entity<OAuthRefreshToken>()
+            .HasIndex(token => token.TokenHash)
+            .IsUnique();
+
+        modelBuilder.Entity<OAuthRefreshToken>()
+            .HasIndex(token => token.ExpiresAt);
 
         // Indexes for Query Performance
         modelBuilder.Entity<Participant>()
