@@ -34,3 +34,4 @@
 - Admin users manage and view house-message details at `/Admin/HouseMessages`; selected-house leaders open and acknowledge details at `/HouseLeader/Messages`. Their dashboard has an unread count and recent-message preview.
 - The admin dashboard queues background point-standings updates for the active tournament, selected house, athlete, and event. Equivalent administrator MCP tools are `queue_*_point_standings_update`.
 - The authenticated MCP resource `sportsday://documentation/mcp-tools` serves the build-embedded `docs/mcp-tools.md` catalogue, so MCP clients can retrieve documentation matching the deployed version.
+- `/mcp` supports Streamable HTTP POST and initialize-client GET event streams. Anonymous MCP requests return an OAuth `401` challenge (never a login redirect); discovery is exposed at `/.well-known/oauth-protected-resource` and `/.well-known/oauth-authorization-server`.

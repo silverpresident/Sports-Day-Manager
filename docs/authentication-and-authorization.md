@@ -28,6 +28,8 @@ The fallback policy requires authentication. Public MVC controllers explicitly o
 
 `/mcp` and `/SportsHub/admin` require `McpAccess`: an authenticated user in `Administrator`, `Judge`, `Scorekeeper`, or `HouseLeader`; bearer callers must also have the `mcp` scope. Individual MCP mutations add administrator or house-ownership checks.
 
+MCP clients discover authentication through `GET /.well-known/oauth-protected-resource` (or `/.well-known/oauth-protected-resource/mcp`) and `GET /.well-known/oauth-authorization-server`. Unauthenticated requests to `/mcp` return `401 Unauthorized` with a `WWW-Authenticate` protected-resource metadata link; they are never redirected to the HTML login page. The endpoint supports Streamable HTTP POST requests and authenticated GET event streams for initialize-handshake clients.
+
 `/SportsHub` is anonymous and has no callable broadcast methods. Staff broadcast commands are on `/SportsHub/admin`, which requires `McpAccess`.
 
 ## Operations

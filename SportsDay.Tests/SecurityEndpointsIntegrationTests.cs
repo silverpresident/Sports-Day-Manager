@@ -38,6 +38,38 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
     }
 
     [Fact]
+    public async Task Mcp_RejectsAnonymousGetWithOAuthChallengeInsteadOfMethodNotAllowed()
+    {
+        var response = await _client.GetAsync("/mcp");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Contains("oauth-protected-resource", response.Headers.WwwAuthenticate.ToString());
+    }
+
+    [Fact]
+    public async Task McpProtectedResourceMetadata_DescribesTheMcpEndpoint()
+    {
+        var response = await _client.GetAsync("/.well-known/oauth-protected-resource");
+        var content = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("/mcp", content);
+        Assert.Contains("authorization_servers", content);
+    }
+
+    [Fact]
+    public async Task OAuthAuthorizationServerMetadata_AdvertisesPkceEndpoints()
+    {
+        var response = await _client.GetAsync("/.well-known/oauth-authorization-server");
+        var content = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("/connect/authorize", content);
+        Assert.Contains("/connect/token", content);
+        Assert.Contains("S256", content);
+    }
+
+    [Fact]
     public async Task FallbackPolicy_ProtectsLegacyHouseLeaderRoute()
     {
         var response = await _client.GetAsync("/XHouseLeader/Register");

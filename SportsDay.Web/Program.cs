@@ -11,6 +11,7 @@ using SportsDay.Lib.Extensions;
 using SportsDay.Web.Hubs;
 using SportsDay.Web.Filters;
 using System.Threading.RateLimiting;
+using ModelContextProtocol.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -92,7 +93,12 @@ builder.Services.AddSingleton<SportsDay.Lib.Services.Interfaces.IPointStandingsU
 
 // Add McpServer & Tools
 builder.Services.AddMcpServer()
-    .WithHttpTransport()
+    .WithHttpTransport(options =>
+    {
+        // Keep Streamable HTTP compatible with clients that perform the
+        // initialize handshake and open a server-to-client event stream.
+        options.SessionMode = HttpServerSessionMode.StatefulForInitializeClients;
+    })
     .WithTools<SportsDay.Web.McpTools.TournamentMcpTools>()
     .WithTools<SportsDay.Web.McpTools.EventMcpTools>()
     .WithTools<SportsDay.Web.McpTools.ParticipantMcpTools>()
@@ -144,6 +150,18 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Account/AccessDenied";
     options.SlidingExpiration = true;
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/mcp") ||
+            context.Request.Path.StartsWithSegments("/SportsHub/admin"))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 // Configure JWT authentication and OAuth

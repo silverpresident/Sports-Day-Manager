@@ -35,6 +35,44 @@ namespace SportsDay.Web.Controllers
         }
 
         /// <summary>
+        /// Returns OAuth protected-resource metadata for MCP clients.
+        /// </summary>
+        [HttpGet("/.well-known/oauth-protected-resource")]
+        [HttpGet("/.well-known/oauth-protected-resource/mcp")]
+        [AllowAnonymous]
+        public IActionResult ProtectedResourceMetadata()
+        {
+            var origin = $"{Request.Scheme}://{Request.Host}";
+            return Ok(new
+            {
+                resource = $"{origin}/mcp",
+                authorization_servers = new[] { origin },
+                scopes_supported = new[] { "mcp" },
+                bearer_methods_supported = new[] { "header" }
+            });
+        }
+
+        /// <summary>
+        /// Returns OAuth authorization-server metadata used by MCP clients.
+        /// </summary>
+        [HttpGet("/.well-known/oauth-authorization-server")]
+        [AllowAnonymous]
+        public IActionResult AuthorizationServerMetadata()
+        {
+            var origin = $"{Request.Scheme}://{Request.Host}";
+            return Ok(new
+            {
+                issuer = origin,
+                authorization_endpoint = $"{origin}/connect/authorize",
+                token_endpoint = $"{origin}/connect/token",
+                response_types_supported = new[] { "code" },
+                grant_types_supported = new[] { "authorization_code", "client_credentials" },
+                code_challenge_methods_supported = new[] { "S256" },
+                scopes_supported = new[] { "mcp" }
+            });
+        }
+
+        /// <summary>
         /// OAuth 2.0 authorization endpoint for authorization-code clients using PKCE.
         /// </summary>
         [HttpGet("authorize")]

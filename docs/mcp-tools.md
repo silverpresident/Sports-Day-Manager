@@ -10,6 +10,8 @@ After authenticating to `/mcp`, clients can discover this exact, versioned tool 
 
 `/mcp` requires the `McpAccess` authorization policy. A caller must authenticate with either an Identity session or a bearer token that has the `mcp` scope and one of these roles: `Administrator`, `Judge`, `Scorekeeper`, or `HouseLeader`.
 
+Unauthenticated requests receive a `401 Unauthorized` OAuth challenge that points to `/.well-known/oauth-protected-resource`; clients can then discover the authorization and token endpoints through `/.well-known/oauth-authorization-server`.
+
 Bearer tokens can be obtained through either implemented OAuth flow:
 
 - Authorization Code with PKCE (`S256`): an authenticated user visits `GET /connect/authorize`; the five-minute, single-use code is exchanged at `POST /connect/token`.
