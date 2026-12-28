@@ -132,10 +132,11 @@ public class OAuthClientService : IOAuthClientService
     {
         try
         {
+            var now = DateTime.Now;
             var codeHash = Hash(code);
             var grant = await _context.OAuthAuthorizationCodes.AsNoTracking().SingleOrDefaultAsync(item => item.CodeHash == codeHash);
             var isRedeemed = grant?.RedeemedAt != null;
-            var isExpired = grant?.ExpiresAt <= DateTime.Now;
+            var isExpired = grant?.ExpiresAt <= now;
             var clientMatches = grant != null && string.Equals(grant.ClientId, clientId, StringComparison.Ordinal);
             var redirectUriMatches = grant != null && string.Equals(grant.RedirectUri, redirectUri, StringComparison.Ordinal);
             var pkceMatches = grant != null && CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(grant.CodeChallenge), Encoding.ASCII.GetBytes(CreateCodeChallenge(codeVerifier)));
@@ -148,25 +149,25 @@ public class OAuthClientService : IOAuthClientService
 
             if (_context.Database.IsRelational())
             {
-                var redeemed = await _context.OAuthAuthorizationCodes.Where(item => item.Id == grant.Id && item.RedeemedAt == null && item.ExpiresAt > DateTime.Now)
-                    .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.RedeemedAt, DateTime.Now));
+                var redeemed = await _context.OAuthAuthorizationCodes.Where(item => item.Id == grant.Id && item.RedeemedAt == null && item.ExpiresAt > now)
+                    .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.RedeemedAt, now));
                 if (redeemed != 1)
                 {
-                    _logger.LogWarning("OAuth authorization-code redemption lost a concurrent redemption attempt for client {ClientId}", clientId);
+                    _logger.LogWarning("OAuth authorization-code conditional redemption did not affect a row for client {ClientId}. GrantExpiresAt: {GrantExpiresAt}; ApplicationNow: {ApplicationNow}", clientId, grant.ExpiresAt, now);
                     return null;
                 }
             }
             else
             {
                 var redeemableGrant = await _context.OAuthAuthorizationCodes.SingleOrDefaultAsync(item =>
-                    item.Id == grant.Id && item.RedeemedAt == null && item.ExpiresAt > DateTime.Now);
+                    item.Id == grant.Id && item.RedeemedAt == null && item.ExpiresAt > now);
                 if (redeemableGrant == null)
                 {
-                    _logger.LogWarning("OAuth authorization-code redemption lost a concurrent redemption attempt for client {ClientId}", clientId);
+                    _logger.LogWarning("OAuth authorization-code conditional redemption did not find a redeemable row for client {ClientId}. GrantExpiresAt: {GrantExpiresAt}; ApplicationNow: {ApplicationNow}", clientId, grant.ExpiresAt, now);
                     return null;
                 }
 
-                redeemableGrant.RedeemedAt = DateTime.Now;
+                redeemableGrant.RedeemedAt = now;
                 await _context.SaveChangesAsync();
             }
 
@@ -250,9 +251,10 @@ public class OAuthClientService : IOAuthClientService
     {
         try
         {
+            var now = DateTime.Now;
             var token = await _context.OAuthRefreshTokens.AsNoTracking().SingleOrDefaultAsync(item => item.TokenHash == Hash(refreshToken));
             var isRedeemed = token?.RedeemedAt != null;
-            var isExpired = token?.ExpiresAt <= DateTime.Now;
+            var isExpired = token?.ExpiresAt <= now;
             var clientMatches = token != null && string.Equals(token.ClientId, clientId, StringComparison.Ordinal);
             if (token == null || isRedeemed || isExpired || !clientMatches)
             {
@@ -263,25 +265,25 @@ public class OAuthClientService : IOAuthClientService
 
             if (_context.Database.IsRelational())
             {
-                var redeemed = await _context.OAuthRefreshTokens.Where(item => item.Id == token.Id && item.RedeemedAt == null && item.ExpiresAt > DateTime.Now)
-                    .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.RedeemedAt, DateTime.Now));
+                var redeemed = await _context.OAuthRefreshTokens.Where(item => item.Id == token.Id && item.RedeemedAt == null && item.ExpiresAt > now)
+                    .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.RedeemedAt, now));
                 if (redeemed != 1)
                 {
-                    _logger.LogWarning("OAuth refresh-token redemption lost a concurrent redemption attempt for client {ClientId}", clientId);
+                    _logger.LogWarning("OAuth refresh-token conditional redemption did not affect a row for client {ClientId}. TokenExpiresAt: {TokenExpiresAt}; ApplicationNow: {ApplicationNow}", clientId, token.ExpiresAt, now);
                     return null;
                 }
             }
             else
             {
                 var redeemableToken = await _context.OAuthRefreshTokens.SingleOrDefaultAsync(item =>
-                    item.Id == token.Id && item.RedeemedAt == null && item.ExpiresAt > DateTime.Now);
+                    item.Id == token.Id && item.RedeemedAt == null && item.ExpiresAt > now);
                 if (redeemableToken == null)
                 {
-                    _logger.LogWarning("OAuth refresh-token redemption lost a concurrent redemption attempt for client {ClientId}", clientId);
+                    _logger.LogWarning("OAuth refresh-token conditional redemption did not find a redeemable row for client {ClientId}. TokenExpiresAt: {TokenExpiresAt}; ApplicationNow: {ApplicationNow}", clientId, token.ExpiresAt, now);
                     return null;
                 }
 
-                redeemableToken.RedeemedAt = DateTime.Now;
+                redeemableToken.RedeemedAt = now;
                 await _context.SaveChangesAsync();
             }
 

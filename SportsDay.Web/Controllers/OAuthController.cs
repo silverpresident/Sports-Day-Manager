@@ -50,10 +50,15 @@ public class OAuthController : Controller
         var origin = GetOrigin();
         return Ok(new
         {
-            issuer = origin, authorization_endpoint = $"{origin}/connect/authorize", token_endpoint = $"{origin}/connect/token",
-            registration_endpoint = $"{origin}/connect/register", response_types_supported = new[] { "code" },
-            grant_types_supported = new[] { "authorization_code", "refresh_token", "client_credentials" }, token_endpoint_auth_methods_supported = new[] { "none", "client_secret_post" },
-            code_challenge_methods_supported = new[] { "S256" }, scopes_supported = new[] { "mcp" }
+            issuer = origin,
+            authorization_endpoint = $"{origin}/connect/authorize",
+            token_endpoint = $"{origin}/connect/token",
+            registration_endpoint = $"{origin}/connect/register",
+            response_types_supported = new[] { "code" },
+            grant_types_supported = new[] { "authorization_code", "refresh_token", "client_credentials" },
+            token_endpoint_auth_methods_supported = new[] { "none", "client_secret_post" },
+            code_challenge_methods_supported = new[] { "S256" },
+            scopes_supported = new[] { "mcp" }
         });
     }
 
@@ -104,8 +109,13 @@ public class OAuthController : Controller
 
         return View("Consent", new AuthorizationConsentViewModel
         {
-            response_type = response_type, client_id = client_id, redirect_uri = redirect_uri, code_challenge = code_challenge,
-            code_challenge_method = code_challenge_method, scope = NormalizeScopes(scope), state = state,
+            response_type = response_type,
+            client_id = client_id,
+            redirect_uri = redirect_uri,
+            code_challenge = code_challenge,
+            code_challenge_method = code_challenge_method,
+            scope = NormalizeScopes(scope),
+            state = state,
             ClientDisplayName = string.IsNullOrWhiteSpace(client.ClientName) ? client.ClientId : client.ClientName
         });
     }
