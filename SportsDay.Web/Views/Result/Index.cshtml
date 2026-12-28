@@ -1,5 +1,6 @@
 @model SportsDay.Lib.ViewModels.ResultsIndexViewModel
 @using SportsDay.Lib.Enums
+@using SportsDay.Lib.ViewModels
 @{
     ViewData["Title"] = "Results";
 }
@@ -47,9 +48,7 @@
                                 <tr>
                                     <td>@(standing.Rank?.ToString() ?? "-")</td>
                                     <td>
-                                        <span class="badge bg-success">
-                                            @standing.HouseName
-                                        </span>
+                                        @Html.DisplayFor(modelItem => standing.House, "House") 
                                     </td>
                                     <td class="text-end fw-bold">@standing.TotalPoints</td>
                                     <td class="text-end">@standing.BoysPoints</td>
@@ -249,9 +248,15 @@
                                         <i class="bi bi-person-fill me-1"></i>@result.ParticipantName
                                     </td>
                                     <td>
-                                        <span class="badge" style="background-color: @result.HouseColor; color: white;">
-                                            @result.HouseName
-                                        </span>
+                                       @{
+                                            var House = new ResultHouseModel()
+                                            {
+                                                Color = result.HouseColor,
+                                                Name = result.HouseName
+                                            };
+                                        }
+                                        @Html.DisplayFor(modelItem => House, "House") 
+                                    
                                     </td>
                                     <td>
                                         <a asp-controller="Event" asp-action="Details" asp-route-id="@result.EventId" class="btn btn-sm btn-outline-success btn-action me-2" aria-label="View event details">

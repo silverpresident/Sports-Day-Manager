@@ -642,7 +642,7 @@ public class ResultService : IResultService
         var houses = await _context.Houses
             .AsNoTracking()
             .OrderBy(house => house.Name)
-            .Select(house => new { house.Id, house.Name })
+            .Select(house => new { house.Id, house.Name, house.Color })
             .ToListAsync();
 
         var pointsByHouseAndDivision = await _context.Results
@@ -660,6 +660,11 @@ public class ResultService : IResultService
         var standings = houses
             .Select(house => new HouseStandingViewModel
             {
+                House = new ResultHouseModel()
+                {
+                    Color = house.Color,
+                    Name = house.Name
+                },
                 HouseId = house.Id,
                 HouseName = house.Name,
                 BoysPoints = pointsByHouseAndDivision

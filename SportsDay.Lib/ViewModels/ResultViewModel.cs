@@ -1,7 +1,18 @@
+using System.ComponentModel.DataAnnotations;
 using SportsDay.Lib.Enums;
+using SportsDay.Lib.Models;
 
 namespace SportsDay.Lib.ViewModels;
 
+
+public class ResultHouseModel: IHouse
+{
+    public string Name { get; set; } = string.Empty;
+
+    //Hex colour
+    public string Color { get; set; } = string.Empty;
+    
+}
 /// <summary>
 /// Represents a result entry for display in views.
 /// </summary>
@@ -283,6 +294,11 @@ public class HouseStandingViewModel
     /// The house name.
     /// </summary>
     public string HouseName { get; set; } = string.Empty;
+    /// <summary>
+    /// The house name.
+    /// </summary>
+    [UIHint("House")]
+    public ResultHouseModel House { get; set; } = new();
 
     /// <summary>
     /// The house's overall rank, or null when no points have been scored.

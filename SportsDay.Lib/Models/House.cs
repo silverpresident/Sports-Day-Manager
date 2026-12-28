@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SportsDay.Lib.Models;
 
-public class House : BaseEntity
+public class House : BaseEntity, IHouse
 {
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
