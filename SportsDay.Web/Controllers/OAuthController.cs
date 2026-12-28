@@ -94,7 +94,13 @@ public class OAuthController : Controller
     public async Task<IActionResult> Authorize(string response_type, string client_id, string redirect_uri, string code_challenge, string code_challenge_method, string? scope = null, string? state = null)
     {
         var client = await ValidateAuthorizationRequestAsync(response_type, client_id, redirect_uri, code_challenge, code_challenge_method, scope);
-        if (client == null) return BadRequest(new { error = "invalid_request", error_description = "Invalid authorization-code request." });
+        if (client == null)
+        {
+            _logger.LogWarning("OAuth authorization request was invalid for client {ClientId}", client_id);
+            return BadRequest(new { error = "invalid_request", error_description = "Invalid authorization-code request." });
+        }
+
+        _logger.LogInformation("OAuth consent screen displayed for client {ClientId} and user {UserId}", client_id, _userManager.GetUserId(User));
 
         return View("Consent", new AuthorizationConsentViewModel
         {
@@ -116,6 +122,7 @@ public class OAuthController : Controller
         var userId = _userManager.GetUserId(User);
         if (string.IsNullOrEmpty(userId)) return Challenge();
         var isGranted = string.Equals(request.decision, "allow", StringComparison.Ordinal);
+        _logger.LogInformation("OAuth consent decision {Decision} recorded for client {ClientId} and user {UserId}", isGranted ? "granted" : "denied", client.ClientId, userId);
         var code = await _oauthClientService.RecordConsentAndCreateCodeAsync(userId, client, request.redirect_uri, request.code_challenge, NormalizeScopes(request.scope), isGranted);
         return Redirect(isGranted ? AddAuthorizationResponse(request.redirect_uri, code, request.state, null) : AddAuthorizationResponse(request.redirect_uri, null, request.state, "access_denied"));
     }
@@ -195,9 +202,11 @@ public class OAuthController : Controller
         var securityStamp = await _userManager.GetSecurityStampAsync(user);
         var displayName = await GetDisplayNameAsync(user);
         var expiryMinutes = double.TryParse(_configuration["Jwt:ExpiryMinutes"], out var value) ? value : 480;
-        var claims = new List<Claim> { new(ClaimTypes.NameIdentifier, user.Id), new(ClaimTypes.Name, displayName), new(UserDisplayName.ClaimType, displayName), new(ClaimTypes.Email, user.Email ?? string.Empty), new("azp", clientId), new("scope", scopes), new("sst", securityStamp), new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()) };
+        var tokenId = Guid.NewGuid().ToString();
+        var claims = new List<Claim> { new(ClaimTypes.NameIdentifier, user.Id), new(ClaimTypes.Name, displayName), new(UserDisplayName.ClaimType, displayName), new(ClaimTypes.Email, user.Email ?? string.Empty), new("azp", clientId), new("scope", scopes), new("sst", securityStamp), new(JwtRegisteredClaimNames.Jti, tokenId) };
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
         var token = new JwtSecurityToken(_configuration["Jwt:Issuer"], _configuration["Jwt:Audience"], claims, expires: DateTime.Now.AddMinutes(expiryMinutes), signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
+        _logger.LogInformation("JWT access token issued for client {ClientId}, user {UserId}, token ID {TokenId}, and scopes {Scopes}", clientId, user.Id, tokenId, scopes);
         return new TokenResponseModel { access_token = new JwtSecurityTokenHandler().WriteToken(token), expires_in = (int)(expiryMinutes * 60), user_id = user.Id, username = displayName, roles = roles };
     }
 

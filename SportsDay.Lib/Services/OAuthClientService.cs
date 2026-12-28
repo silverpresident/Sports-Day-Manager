@@ -38,9 +38,14 @@ public class OAuthClientService : IOAuthClientService
         {
             var client = await _context.OAuthClients.AsNoTracking()
                 .SingleOrDefaultAsync(item => item.ClientId == clientId && item.IsActive);
-            return client != null && HasExactRedirectUri(client, redirectUri) && HasAllowedScopes(client, scopes) && HasGrantType(client, AuthorizationCodeGrantType)
-                ? client
-                : null;
+            var isValid = client != null && HasExactRedirectUri(client, redirectUri) && HasAllowedScopes(client, scopes) && HasGrantType(client, AuthorizationCodeGrantType);
+            if (!isValid)
+            {
+                _logger.LogWarning("OAuth authorization request rejected for client {ClientId}. ClientFound: {ClientFound}; RedirectUriMatches: {RedirectUriMatches}; ScopesAllowed: {ScopesAllowed}; AuthorizationCodeAllowed: {AuthorizationCodeAllowed}",
+                    clientId, client != null, client != null && HasExactRedirectUri(client, redirectUri), client != null && HasAllowedScopes(client, scopes), client != null && HasGrantType(client, AuthorizationCodeGrantType));
+            }
+
+            return isValid ? client : null;
         }
         catch (Exception ex)
         {
@@ -100,6 +105,7 @@ public class OAuthClientService : IOAuthClientService
             if (!isGranted)
             {
                 await _context.SaveChangesAsync();
+                _logger.LogInformation("OAuth consent denied by user {UserId} for client {ClientId}", userId, client.ClientId);
                 return null;
             }
 
@@ -140,16 +146,31 @@ public class OAuthClientService : IOAuthClientService
                 return null;
             }
 
-            var redeemableGrant = await _context.OAuthAuthorizationCodes.SingleOrDefaultAsync(item =>
-                item.Id == grant.Id && item.RedeemedAt == null && item.ExpiresAt > DateTime.Now);
-            if (redeemableGrant == null)
+            if (_context.Database.IsRelational())
             {
-                _logger.LogWarning("OAuth authorization-code redemption lost a concurrent redemption attempt for client {ClientId}", clientId);
-                return null;
+                var redeemed = await _context.OAuthAuthorizationCodes.Where(item => item.Id == grant.Id && item.RedeemedAt == null && item.ExpiresAt > DateTime.Now)
+                    .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.RedeemedAt, DateTime.Now));
+                if (redeemed != 1)
+                {
+                    _logger.LogWarning("OAuth authorization-code redemption lost a concurrent redemption attempt for client {ClientId}", clientId);
+                    return null;
+                }
+            }
+            else
+            {
+                var redeemableGrant = await _context.OAuthAuthorizationCodes.SingleOrDefaultAsync(item =>
+                    item.Id == grant.Id && item.RedeemedAt == null && item.ExpiresAt > DateTime.Now);
+                if (redeemableGrant == null)
+                {
+                    _logger.LogWarning("OAuth authorization-code redemption lost a concurrent redemption attempt for client {ClientId}", clientId);
+                    return null;
+                }
+
+                redeemableGrant.RedeemedAt = DateTime.Now;
+                await _context.SaveChangesAsync();
             }
 
-            redeemableGrant.RedeemedAt = DateTime.Now;
-            await _context.SaveChangesAsync();
+            _logger.LogInformation("OAuth authorization code redeemed for client {ClientId} and user {UserId}", clientId, grant.UserId);
             return grant;
         }
         catch (Exception ex)
@@ -171,10 +192,15 @@ public class OAuthClientService : IOAuthClientService
         {
             var client = await _context.OAuthClients.AsNoTracking().SingleOrDefaultAsync(item =>
                 item.ClientId == clientId && item.IsActive && item.TokenEndpointAuthMethod == "client_secret_post");
-            return client?.ClientSecretHash != null && client.ServiceUserId != null &&
+            var isValid = client?.ClientSecretHash != null && client.ServiceUserId != null &&
                    _passwordHasher.VerifyHashedPassword(client, client.ClientSecretHash, clientSecret) != PasswordVerificationResult.Failed
-                ? client.ServiceUserId
-                : null;
+                ? client.ServiceUserId : null;
+            if (isValid == null)
+            {
+                _logger.LogWarning("OAuth client-credentials validation rejected for client {ClientId}", clientId);
+            }
+
+            return isValid;
         }
         catch (Exception ex)
         {
@@ -225,20 +251,41 @@ public class OAuthClientService : IOAuthClientService
         try
         {
             var token = await _context.OAuthRefreshTokens.AsNoTracking().SingleOrDefaultAsync(item => item.TokenHash == Hash(refreshToken));
-            if (token == null || token.RedeemedAt != null || token.ExpiresAt <= DateTime.Now || !string.Equals(token.ClientId, clientId, StringComparison.Ordinal))
+            var isRedeemed = token?.RedeemedAt != null;
+            var isExpired = token?.ExpiresAt <= DateTime.Now;
+            var clientMatches = token != null && string.Equals(token.ClientId, clientId, StringComparison.Ordinal);
+            if (token == null || isRedeemed || isExpired || !clientMatches)
             {
+                _logger.LogWarning("OAuth refresh-token redemption rejected for client {ClientId}. TokenFound: {TokenFound}; Redeemed: {IsRedeemed}; Expired: {IsExpired}; ClientMatches: {ClientMatches}",
+                    clientId, token != null, isRedeemed, isExpired, clientMatches);
                 return null;
             }
 
-            var redeemableToken = await _context.OAuthRefreshTokens.SingleOrDefaultAsync(item =>
-                item.Id == token.Id && item.RedeemedAt == null && item.ExpiresAt > DateTime.Now);
-            if (redeemableToken == null)
+            if (_context.Database.IsRelational())
             {
-                return null;
+                var redeemed = await _context.OAuthRefreshTokens.Where(item => item.Id == token.Id && item.RedeemedAt == null && item.ExpiresAt > DateTime.Now)
+                    .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.RedeemedAt, DateTime.Now));
+                if (redeemed != 1)
+                {
+                    _logger.LogWarning("OAuth refresh-token redemption lost a concurrent redemption attempt for client {ClientId}", clientId);
+                    return null;
+                }
+            }
+            else
+            {
+                var redeemableToken = await _context.OAuthRefreshTokens.SingleOrDefaultAsync(item =>
+                    item.Id == token.Id && item.RedeemedAt == null && item.ExpiresAt > DateTime.Now);
+                if (redeemableToken == null)
+                {
+                    _logger.LogWarning("OAuth refresh-token redemption lost a concurrent redemption attempt for client {ClientId}", clientId);
+                    return null;
+                }
+
+                redeemableToken.RedeemedAt = DateTime.Now;
+                await _context.SaveChangesAsync();
             }
 
-            redeemableToken.RedeemedAt = DateTime.Now;
-            await _context.SaveChangesAsync();
+            _logger.LogInformation("OAuth refresh token redeemed for client {ClientId} and user {UserId}", clientId, token.UserId);
             return token;
         }
         catch (Exception ex)
