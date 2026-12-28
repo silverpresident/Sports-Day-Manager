@@ -1,9 +1,12 @@
 # Sports Day Manager MCP — Function-by-Function Smoke Test
 
-**Date:** 2026-12-27 / 28 (21:55 – 22:09 local, America/New_York)
+**Date:** 2026-12-27 21:55 → 2026-12-28 00:39 (local, America/New_York)
 **Tester:** goose (automated agent session)
 **MCP server:** `sportsdaymanager` extension (streamable HTTP transport, authenticated as `admin`)
 **Scope:** Active tournament only — **"Test 25"** (`8d5fcbdc-f12c-4284-0c67-08df60a8b9c3`)
+
+**Document map:** §1–§8 = round 1 (initial smoke test, 76 tools) · §9 = gap analysis ·
+§10 = round 2 (re-test after fixes, ~100 tools) · **§11 = round 3 (operational walkthrough, 2026-12-27 23:19 → 2026-12-28 00:39)**
 
 ---
 
@@ -283,7 +286,6 @@ All artefacts created during the run were deleted and the cleanup was verified.
 6. **Hydrate nested collections** in `get_active_tournament` / `get_tournament_by_id` / `list_active_tournament_events`, or rename/document the fields so a consumer cannot mistake "not loaded" for "empty".
 7. **Tune the rate limiter or document its numbers** — an agent doing a read sweep needs to know it must pace at ≲ 2 calls / 10 s.
 
-
 ---
 
 ## 9. Gap analysis — missing MCP tools / params
@@ -347,6 +349,164 @@ not here.)
 5. Then C1, C2, C4.
 
 ---
+
+## 10. Round 2 — post-fix re-test (2026-12-27, 23:14–23:30)
+
+After the fix release the extension was **re-enabled** (`extensionmanager` reported the old
+registration "not valid" — the stale tool cache had to be refreshed) and re-testing
+started over. The extension now also publishes its own catalogue at
+`sportsday://documentation/mcp-tools`, which was read and used as the source of truth.
+
+### 10.1 Catalogue changed: 76 → ~100 tools
+
+**~24 new tools appeared**, which map almost 1:1 onto the §9 gap analysis:
+
+| Gap (§9) | Delivered as | Result |
+|---|---|---|
+| A1 create/delete result | `create_result`, `delete_result`, `score_event` | ✅ all work |
+| A2 get result by id | `get_result_by_id` | ✅ works |
+| A3 registration visibility | `list_event_registrations`, `list_participant_registrations` | ✅ work |
+| B1/B3 tournament & import rollback | `delete_tournament_events`, `clone_tournament` | `clone_tournament` ✅; `delete_tournament_events` ⚠️ (see 10.4) |
+| B4 users & roles | `create_user`, `assign_role`, `remove_role` | ✅ all work |
+| C1 records | `update_event_record` | ✅ works |
+| C2 publishing | `publish_event_results`, `set_event_publication` | ✅ both work |
+| C4 clone | `clone_tournament` | ✅ works |
+| D4/D5 system | `whoami`, `get_server_info` | ✅ both work |
+| E1 by-id getters | `get_announcement_by_id`, `get_house_message_by_id`, `get_event_update_by_id`, `get_house_leader_by_id` | ✅ all work |
+| E2 mark all read | `mark_all_house_messages_read` | ✅ works |
+| — | `change_participant_house`, `change_participant_tournament` | `…tournament` ✅, `…house` ❌ (see 10.3) |
+
+### 10.2 Fixed — all 13 round-1 failures verified as resolved (except 1)
+
+| Previously failing tool | Round 2 |
+|---|---|
+| `create_participant` | ✅ works (age 14 → Class 3 auto-assigned) |
+| `get_participant_by_id` | ✅ |
+| `get_participants_by_house` | ✅ ⚠️ returns participants from **all** tournaments (see 10.5) |
+| `list_all_participants` | ✅ |
+| `get_eligible_participants_for_event` | ✅ |
+| `add_participant_to_event` | ✅ (creates a registration row with `points:0`) |
+| `get_event_by_id` | ✅ — and now hydrates `results` + `updates` (round-1 Q2 resolved) |
+| `list_house_leaders` | ✅ |
+| `list_event_updates` | ✅ |
+| `get_admin_dashboard_summary` | ✅ |
+| `get_public_dashboard_summary` | ✅ (⚠️ see 10.5) |
+| `update_result` | ✅ placement 3 → 6 points recalculated |
+| `refresh_tournament_standings` | ❌ **still failing** — see 10.3 |
+
+Plus previously untested/one-sided tools now confirmed: `update_participant` ✅,
+`delete_participant` ✅, `create_tournament` ✅, `import_templates_to_tournament` ✅
+(152 events imported), `import_selected_templates_to_tournament` ✅ (returns `[]` — no
+selection exists over MCP, so gap A4 is only half closed).
+
+### 10.3 Still broken (3)
+
+| Tool | Evidence |
+|---|---|
+| `refresh_tournament_standings` | Failed with `division:"Boys"` and without; retried after a 25 s pause — fails every time. |
+| `create_house` | Failed twice, 12 s apart, with a valid payload (`name`, `color`, `colorName`). |
+| `change_participant_house` | Failed twice, 12 s apart, for an existing participant and a valid house id. |
+
+Note: `update_participant` **silently ignores** a `houseId` argument — so a participant still
+cannot be moved between houses via MCP (gap A5 remains open in practice).
+
+### 10.4 Uncertain / no-op — needs a look
+
+| Tool | Observation |
+|---|---|
+| `delete_tournament_events` | Called 4 ways on the scratch tournament that had just had 152 events imported: `{tournamentId}` alone, `{eventIds:[…]}`, `{eventIdsToDelete:[…]}`, `{events:[…]}` — **every call returned "Deleted 0 events"**. Either the selection parameter name differs from all of these, or the tool is a no-op. Its parameter list needs documenting. |
+| `delete_house` | Exists; only probed with a non-existent id (returned an error as expected). Not positively tested because `create_house` fails, so there is no throw-away house to delete. |
+| `import_selected_templates_to_tournament` | Works but returns `[]`; the "selection" still has no setter/getter over MCP (gap A4 half-open). |
+
+### 10.5 New observations
+
+| # | Observation |
+|---|---|
+| **R2-1** | **An error response does not mean "nothing happened".** `list_all_participants` showed **3** `QaGoose SmokeTest` rows — the two `create_participant` calls that returned "An error occurred invoking…" in round 1 had in fact created records before the response died (429). Any agent that retries on error will duplicate. |
+| **R2-2** | `get_participants_by_house` returns participants from **every tournament**, not just the active one (mix of "Test 25" and "Sports Day Test 2024"). There is no `tournamentId` filter. |
+| **R2-3** | `get_public_dashboard_summary` returns `recentResults: []` even when the event and its results are published (`publish_event_results` + `set_event_publication` → `isPublished: true`). The admin summary for the same data lists 5 results. Confirm whether this is intended privacy behaviour or a filter bug. |
+| **R2-4** | `get_server_info` reveals `mcpPermitLimitPerMinute: 30` — the rate limit is 30 req/min. Worth documenting in the tool catalogue, since the 429 is reported with the same generic error text as a real failure. |
+| **R2-5** | `score_event` returns the scored registrations for an event — the response is the same projection as `list_event_registrations`, so the two are near-duplicates. |
+| **R2-6** | `get_event_by_id` returns a lighter projection than the list version: no `label`, `pointSystem`, `participantMaxAge`, `participantLimit`, `maxParticipantsPerHouse`, `record`, `recordHolder`. |
+
+### 10.6 Test data deliberately left in place (per instruction)
+
+| Object | Id | Notes |
+|---|---|---|
+| Participant "QaGoose SmokeTest" | `1fa87d08…` | Test 25, house 1 (Beckford), age 14, Class 3; has `notes` and one result |
+| Participant "QaGoose SmokeTest" | `d743a238…` | Test 25, house 1 — duplicate from round 1 |
+| Result on event #2 (100m) | `234f2b7c…` | placement 3, 1.9 s, 6 pts, published |
+| Event #2 publication | `e97a8070…` | `isPublished` set to **true**; results published |
+| Event #3 record | `33fb2e8b…` | `record: 1.1`, `recordHolder: "QA Record Probe"` |
+| House message (house 1) | `c5d9c79b…` | marked read |
+| Tournament "QA Clone Source Probe" | `21bb2202…` | inactive, empty (created by `clone_tournament`) |
+| Tournament "QA Smoke Test Tournament" | `e1f6ef09…` | inactive, 152 events (created by `create_tournament` + import) |
+| User `qa.goose.round2@example.com` | `afd602cf…` | created by `create_user`, no roles |
+| Roles | — | `Judge` was assigned to `elixomsms` then **removed again** — restored to original |
+
+Deleted during the round: result `c11e488b…`, participant `3a56f6d3…`, and the round-1 test
+objects (see §7).
+
+---
+
+## 11. Round 3 — operational walkthrough (2026-12-27 23:19 → 2026-12-28 00:39)
+
+After the re-test, the same MCP surface was used for a full "run the meet" exercise on
+**Test 25**: seeding, event assignment, class redistribution, scheduling, status
+transitions, publishing and a capacity re-balance. This round is where most of the
+remaining behavioural (as opposed to functional) defects showed up.
+
+### 11.1 What was done
+
+| # | Step | Calls | Result |
+|---|---|---|---|
+| 1 | **Seed participants** — 58 `create_participant` | 58 | Every house ≥ 10: Beckford 15, others 10 (65 total). Each intake 5 boys / 5 girls. |
+| 2 | **First event entries** — 116 `add_participant_to_event` | 116 | 29 boys → 100m Boys #4 + Shot Put Boys #68; 29 girls → 100m Girls #78 + Shot Put Girls #147. |
+| 3 | **Announcement** — `create_announcement` | 1 | id `50183165-8c87-4e2b-9f1c-5ef05ac87526`, Info / `general` / enabled. |
+| 4 | **Redistribute event classes** — 117 `update_event` | 117 | Only `classGroupNumber` changed, mapped by existing `participantMaxAge`: **20→Class 1 · 18→Class 2 · 16→Class 3 · 14→Class 4 · 0→Open**. Result: C1 35 · C2 34 · C3 27 · C4 22 · Open 37. |
+| 5 | **Schedule 10 events** — `update_event` + `scheduledTime` | 10 | 100m / 1500m across the classes, 23 Dec 09:00 → 10:45. |
+| 6 | **Status spread** — 20 `update_event_status` | 20 | All 9 statuses exercised (Registering 3, Closed 2, CalledToMarshall 2, Marshalling 2, Marshalled 2, Scheduled 2, InProgress 2, Completed 2, Cancelled 3). |
+| 7 | **Fill events 1–20** — 32 `add_participant_to_event` | 32 | 2 entrants on every one of #1–#20. |
+| 8 | **Status walk** — 64 `update_event_status` | 64 | Events #3–#10 walked `Registering → Closed → CalledToMarshall → Marshalling → Marshalled → Scheduled → InProgress → Completed` (Cancelled excluded). |
+| 9 | **Publish results** — `publish_event_results` on #3, #4 | 2 | Only #2, #3, #4 had results (#2 already published). |
+| 10 | **Rebalance #4** — 19 `remove_participant_from_event` + 19 `add_participant_to_event` | 38 | #4: 31 → **12** entrants (kept Mark Purple 1st + John Purple 2nd results); 19 moved one-per-event to 19 empty class-matched events. |
+
+### 11.2 Final state of "Test 25" (end of round 3)
+
+| Metric | Value |
+|---|---|
+| Events | 155 (classes C1 35 · C2 34 · C3 27 · C4 22 · Open 37) |
+| Participants | 65 |
+| Results (incl. registrations) | 159 |
+| Completed events | 10 (#2–#10, #77) |
+| New records | 2 |
+| Announcements | 3 (2 existing + 1 new) |
+| Events with entrants | #1–#20 (2 each), #4 (12), #68 / #78 / #147 (29 each), plus 19 single-entrant events from step 10 |
+
+Events granted an entrant in step 10: #21, #23, #24, #25, #26, #37, #38, #40, #43, #47,
+#48, #49, #51, #54, #55, #59, #60, #62, #70.
+
+### 11.3 New findings — round 3
+
+| # | Finding | Severity |
+|---|---|---|
+| **R3-1** | **`add_participant_to_event` does not enforce eligibility.** `get_eligible_participants_for_event` returned `[]` for every Class 1 event (no Class 1 athletes exist), yet adding an *Open*-class athlete to those events succeeded. Class and gender rules are advisory at the lookup only. | Medium — data integrity; should the write reject or warn? |
+| **R3-2** | **`update_event_status` accepts any transition.** Completed → Registering, InProgress → Registering, Closed → Marshalling all accepted. No state machine is enforced. | Medium — decide whether deliberate |
+| **R3-3** | **`update_event_status` does not write to the event's `updates` feed.** After 64 transitions, event #3's `updates` still contains only an old "Results published for 100m" entry. The "Event status changed to …" entries in the data were created by the web UI, not by MCP. | Low/Medium — audit trail gap |
+| **R3-4** | **`publish_event_results` publishes every result row for the event — including unscored registrations.** On #4 it flipped 2 scored results **and 29 zero-point registrations** (no placement, value "N/A") to `isPublished: true`. | Medium — public results view may list blank entries |
+| **R3-5** | **`publish_event_results` leaves the event-level `isPublished` false.** Publishing the results does not make the event public; `set_event_publication` is a separate call (same behaviour observed on #2 earlier). | Low — undocumented coupling |
+| **R3-6** | **Class 1 (classGroupNumber 1) is unreachable from age.** Its `maxParticipantAge` is `0` (treated as unset), so 17–19-year-olds fall to **Open**. Observed mapping: 17–19 → Open · 15–16 → Class 2 · 13–14 → Class 3 · ≤12 → Class 4. Consequence: the 35 Class 1 events created in step 4 have **no eligible athletes**. Fix candidate: `update_event_class_group(1, 19, "Class 1 - Participants aged 19 and under")`. | **High — blocks Class 1 entirely** |
+| **R3-7** | **Parallel `create_participant` batches duplicate.** A batch of 10 in flight created 3 extra duplicate rows (Ricardo Bennett, Dwayne Higgins, Kareem Simms — since deleted). Same family as round-2 finding R2-1 (error/retry duplication). Writes are **not idempotent**. | Medium — serialise or de-dupe server-side |
+| **R3-8** | **429 text finally seen explicitly**: `-32603: Transport send error … HTTP 429 Too Many Requests`. Confirms the 30/min (`get_server_info.mcpPermitLimitPerMinute`) limit; a 10-call parallel batch can trip it even when spread over a minute. `update_*` retries are safe (idempotent); `create_*` retries are **not**. | Info — document limit + retry guidance |
+| **R3-9** | `update_event` / `update_event_status` responses return `"results": []` / `"updates": []` even for events that have them (e.g. #3 has 2 results). Only `get_event_by_id` hydrates the collections. | Low — confusing for clients |
+
+### 11.4 Open items carried forward
+
+1. **Class 1 unreachable** (R3-6) — still unfixed; 35 Class 1 events have no eligible participants.
+2. **Eligibility not enforced on write** (R3-1) — Class 1 events were populated with Open-class 17–19-year-olds by hand.
+3. **Publish semantics** (R3-4, R3-5) — #4's 29 unscored registrations are currently published; decide whether to unpublish or score them.
+4. **Status transitions unvalidated / unlogged** (R3-2, R3-3).
+5. **Duplicate-on-parallel-create** (R3-7).
 
 ### Appendix — method
 
