@@ -69,7 +69,9 @@
                             foreach (var evt in Model)
                             {
                                 <tr>
-                                    <td>@evt.Name</td>
+                                    <td>@evt.Name
+                                        <span>(# @evt.EventNumber)</span>
+                                    </td>
                                     <td>@evt.Division</td>
                                     <td>
                                         @evt.ClassGroupLabel
