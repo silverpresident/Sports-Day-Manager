@@ -132,6 +132,30 @@ public class HouseMessageService : IHouseMessageService
     }
 
     /// <inheritdoc />
+    public async Task<int> MarkAllAsReadAsync(int houseId, string updatedBy)
+    {
+        try
+        {
+            var messages = await _context.HouseMessages
+                .Where(message => message.HouseId == houseId && !message.IsDeleted && !message.IsRead)
+                .ToListAsync();
+            foreach (var message in messages)
+            {
+                message.IsRead = true;
+                message.UpdatedAt = DateTime.Now;
+                message.UpdatedBy = updatedBy;
+            }
+            await _context.SaveChangesAsync();
+            return messages.Count;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error marking all messages as read for house {HouseId}", houseId);
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
     public async Task SoftDeleteAsync(Guid id, string updatedBy)
     {
         var message = await GetByIdAsync(id) ?? throw new KeyNotFoundException("House message not found.");

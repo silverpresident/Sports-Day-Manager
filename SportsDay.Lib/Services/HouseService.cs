@@ -156,6 +156,15 @@ public class HouseService : IHouseService
                 throw new InvalidOperationException($"House {id} not found");
             }
 
+            var isInUse = await _context.Participants.AnyAsync(participant => participant.HouseId == id)
+                || await _context.Results.AnyAsync(result => result.HouseId == id)
+                || await _context.HouseLeaders.AnyAsync(leader => leader.HouseId == id)
+                || await _context.HouseMessages.AnyAsync(message => message.HouseId == id);
+            if (isInUse)
+            {
+                throw new InvalidOperationException("A house with participants, results, leaders, or messages cannot be deleted.");
+            }
+
             _context.Houses.Remove(house);
             await _context.SaveChangesAsync();
 

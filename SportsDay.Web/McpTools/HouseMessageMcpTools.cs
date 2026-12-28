@@ -29,6 +29,15 @@ public class HouseMessageMcpTools
         return await _messageService.GetByHouseIdAsync(houseId);
     }
 
+    [McpServerTool(Name = "get_house_message_by_id")]
+    [Description("Gets a house message by ID. Requires Administrator role or HouseLeader ownership.")]
+    public async Task<HouseMessage> GetByIdAsync(Guid messageId)
+    {
+        var message = await _messageService.GetByIdAsync(messageId) ?? throw new KeyNotFoundException("House message not found.");
+        await _authorizationService.RequireHouseManagementAsync(message.HouseId, "get_house_message_by_id");
+        return message;
+    }
+
     [McpServerTool(Name = "create_house_message")]
     [Description("Sends a Markdown message to a house. Requires Administrator role.")]
     public async Task<HouseMessage> CreateAsync(int houseId, string subject, string body, string? senderName = null)
@@ -62,6 +71,14 @@ public class HouseMessageMcpTools
         await _authorizationService.RequireHouseManagementAsync(message.HouseId, "mark_house_message_read");
         await _messageService.MarkAsReadAsync(messageId, _userContext.UserName);
         return await _messageService.GetByIdAsync(messageId) ?? throw new KeyNotFoundException("House message not found.");
+    }
+
+    [McpServerTool(Name = "mark_all_house_messages_read")]
+    [Description("Marks all active messages for a house as read. Requires Administrator role or HouseLeader ownership.")]
+    public async Task<int> MarkAllReadAsync(int houseId)
+    {
+        await _authorizationService.RequireHouseManagementAsync(houseId, "mark_all_house_messages_read");
+        return await _messageService.MarkAllAsReadAsync(houseId, _userContext.UserName);
     }
 
     [McpServerTool(Name = "delete_house_message")]

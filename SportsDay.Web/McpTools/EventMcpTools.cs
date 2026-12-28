@@ -33,9 +33,18 @@ namespace SportsDay.Web.McpTools
 
         [McpServerTool(Name = "list_active_tournament_events")]
         [Description("Lists all events in the active tournament.")]
-        public async Task<IEnumerable<Event>> GetEventsInActiveTournamentAsync()
+        public async Task<IEnumerable<Event>> GetEventsInActiveTournamentAsync(EventStatus? status = null,
+            DivisionType? genderGroup = null, int? classGroupNumber = null, string? category = null,
+            int? eventNumber = null, int offset = 0, int limit = 100)
         {
-            return await _eventService.GetByActiveTournamentAsync();
+            if (offset < 0 || limit is < 1 or > 200) throw new ArgumentOutOfRangeException(nameof(limit));
+            var events = await _eventService.GetByActiveTournamentAsync();
+            return events.Where(evt => !status.HasValue || evt.Status == status.Value)
+                .Where(evt => !genderGroup.HasValue || evt.GenderGroup == genderGroup.Value)
+                .Where(evt => !classGroupNumber.HasValue || evt.ClassGroupNumber == classGroupNumber.Value)
+                .Where(evt => string.IsNullOrWhiteSpace(category) || evt.Category.Equals(category, StringComparison.OrdinalIgnoreCase))
+                .Where(evt => !eventNumber.HasValue || evt.EventNumber == eventNumber.Value)
+                .Skip(offset).Take(limit).ToList();
         }
 
         [McpServerTool(Name = "get_event_by_id")]
@@ -167,6 +176,17 @@ namespace SportsDay.Web.McpTools
             return $"Event {eventId} deleted.";
         }
 
+        [McpServerTool(Name = "delete_tournament_events")]
+        [Description("Deletes selected events from a tournament, enabling explicit rollback of a template import. Requires Administrator role.")]
+        public async Task<string> DeleteTournamentEventsAsync(Guid tournamentId, IEnumerable<Guid> eventIds)
+        {
+            _authorizationService.RequireAdministrator("delete_tournament_events");
+            var ids = eventIds.Distinct().ToList();
+            await _eventService.DeleteFromTournamentAsync(tournamentId, ids);
+            await _hubContext.Clients.All.SendAsync("ReceiveEventUpdate", "Events", "Deleted");
+            return $"Deleted {ids.Count} events from tournament {tournamentId}.";
+        }
+
         [McpServerTool(Name = "update_event_status")]
         [Description("Updates an event's status and publication state. Requires Administrator role.")]
         public async Task<Event> UpdateEventStatusAsync(Guid eventId, EventStatus status, bool isPublished)
@@ -182,6 +202,31 @@ namespace SportsDay.Web.McpTools
             return evt;
         }
 
+        [McpServerTool(Name = "set_event_publication")]
+        [Description("Publishes or unpublishes an event without changing its status. Requires Administrator role.")]
+        public async Task<Event> SetEventPublicationAsync(Guid eventId, bool isPublished)
+        {
+            _authorizationService.RequireAdministrator("set_event_publication");
+            var evt = await _eventService.GetByIdAsync(eventId) ?? throw new KeyNotFoundException("Event not found.");
+            evt.IsPublished = isPublished;
+            evt.UpdatedBy = _userContext.UserName;
+            await _eventService.UpdateAsync(evt);
+            return evt;
+        }
+
+        [McpServerTool(Name = "update_event_record")]
+        [Description("Sets or clears an event's historical record. Requires Administrator role.")]
+        public async Task<Event> UpdateEventRecordAsync(Guid eventId, decimal? record, string? recordHolder = null)
+        {
+            _authorizationService.RequireAdministrator("update_event_record");
+            var evt = await _eventService.GetByIdAsync(eventId) ?? throw new KeyNotFoundException("Event not found.");
+            evt.Record = record;
+            evt.RecordHolder = recordHolder;
+            evt.UpdatedBy = _userContext.UserName;
+            await _eventService.UpdateAsync(evt);
+            return evt;
+        }
+
         [McpServerTool(Name = "get_eligible_participants_for_event")]
         [Description("Gets all participants eligible to register/participate in an event.")]
         public async Task<IEnumerable<McpParticipantResponse>> GetEligibleParticipantsAsync(Guid eventId)
@@ -189,6 +234,20 @@ namespace SportsDay.Web.McpTools
             return (await _eventService.GetEligibleParticipantsAsync(eventId))
                 .Select(participant => participant.ToMcpResponse())
                 .ToList();
+        }
+
+        [McpServerTool(Name = "list_event_registrations")]
+        [Description("Lists all participant registrations, including unscored results, for an event.")]
+        public async Task<IEnumerable<McpResultResponse>> ListRegistrationsAsync(Guid eventId)
+        {
+            return (await _eventService.GetRegistrationsByEventAsync(eventId)).Select(result => result.ToMcpResponse()).ToList();
+        }
+
+        [McpServerTool(Name = "list_participant_registrations")]
+        [Description("Lists all event registrations for a participant.")]
+        public async Task<IEnumerable<McpResultResponse>> ListParticipantRegistrationsAsync(Guid participantId)
+        {
+            return (await _eventService.GetRegistrationsByParticipantAsync(participantId)).Select(result => result.ToMcpResponse()).ToList();
         }
 
         [McpServerTool(Name = "add_participant_to_event")]

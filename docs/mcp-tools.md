@@ -27,21 +27,22 @@ The names below are the MCP names exposed by the server, rather than C# method n
 
 | Domain | Tools |
 | --- | --- |
-| Tournaments | `get_active_tournament`, `list_tournaments`, `get_tournament_by_id`, `create_tournament`, `update_tournament`, `set_active_tournament` |
-| Events | `list_active_tournament_events`, `list_all_events`, `get_event_by_id`, `get_next_event`, `get_previous_event`, `create_event`, `update_event`, `update_event_status`, `delete_event`, `get_eligible_participants_for_event`, `add_participant_to_event`, `remove_participant_from_event` |
-| Participants | `list_all_participants`, `get_participants_by_house`, `get_participant_by_id`, `create_participant`, `update_participant`, `delete_participant` |
-| Results | `list_all_results`, `get_results_by_event`, `get_results_by_house`, `get_top_results`, `get_result_statistics`, `update_result` |
-| Houses | `list_houses`, `get_house_rankings`, `get_house_details`, `update_house` |
-| House leaders | `list_house_leaders`, `create_house_leader`, `update_house_leader`, `delete_house_leader` |
-| Users and roles | `list_users_with_roles`, `list_roles` |
-| Announcements | `list_announcements`, `create_announcement`, `update_announcement`, `delete_announcement` |
-| House messages | `list_house_messages`, `create_house_message`, `update_house_message`, `mark_house_message_read`, `delete_house_message` |
-| Event updates | `list_event_updates`, `create_event_update`, `update_event_update`, `delete_event_update` |
+| Tournaments | `get_active_tournament`, `list_tournaments`, `get_tournament_by_id`, `create_tournament`, `update_tournament`, `set_active_tournament`, `clone_tournament` |
+| Events | `list_active_tournament_events`, `list_all_events`, `get_event_by_id`, `get_next_event`, `get_previous_event`, `create_event`, `update_event`, `update_event_status`, `set_event_publication`, `update_event_record`, `delete_event`, `delete_tournament_events`, `get_eligible_participants_for_event`, `list_event_registrations`, `list_participant_registrations`, `add_participant_to_event`, `remove_participant_from_event` |
+| Participants | `list_all_participants`, `get_participants_by_house`, `get_participant_by_id`, `create_participant`, `update_participant`, `change_participant_house`, `change_participant_tournament`, `delete_participant` |
+| Results | `list_all_results`, `get_results_by_event`, `get_results_by_house`, `get_result_by_id`, `get_top_results`, `get_result_statistics`, `create_result`, `update_result`, `delete_result`, `score_event`, `publish_event_results` |
+| Houses | `list_houses`, `get_house_rankings`, `get_house_details`, `create_house`, `update_house`, `delete_house` |
+| House leaders | `list_house_leaders`, `get_house_leader_by_id`, `create_house_leader`, `update_house_leader`, `delete_house_leader` |
+| Users and roles | `list_users_with_roles`, `list_roles`, `create_user`, `assign_role`, `remove_role` |
+| Announcements | `list_announcements`, `get_announcement_by_id`, `create_announcement`, `update_announcement`, `delete_announcement` |
+| House messages | `list_house_messages`, `get_house_message_by_id`, `create_house_message`, `update_house_message`, `mark_house_message_read`, `mark_all_house_messages_read`, `delete_house_message` |
+| Event updates | `list_event_updates`, `get_event_update_by_id`, `create_event_update`, `update_event_update`, `delete_event_update` |
 | Event class groups | `list_event_class_groups`, `update_event_class_group` |
 | Standings | `refresh_tournament_standings`, `queue_active_tournament_point_standings_update`, `queue_house_point_standings_update`, `queue_athlete_point_standings_update`, `queue_event_point_standings_update` |
 | Records | `list_records`, `list_new_records`, `get_record_by_event` |
 | Event templates | `list_event_templates`, `list_all_event_templates`, `get_event_template_by_id`, `get_event_templates_by_class_group`, `get_event_templates_by_gender_group`, `get_event_templates_by_category`, `create_event_template`, `update_event_template`, `delete_event_template`, `import_templates_to_tournament`, `import_selected_templates_to_tournament` |
 | Dashboards | `get_admin_dashboard_summary`, `get_public_dashboard_summary` |
+| System | `whoami`, `get_server_info` |
 
 ## Tool authorization
 

@@ -28,6 +28,88 @@ public class ResultService : IResultService
     }
 
     /// <inheritdoc />
+    public async Task<Models.Result> CreateResultAsync(Guid eventId, Guid participantId, int? placement,
+        decimal? speedOrDistance, string? resultLabel, bool isPublished, string createdBy)
+    {
+        try
+        {
+            var evt = await _context.Events.FirstOrDefaultAsync(evt => evt.Id == eventId)
+                ?? throw new KeyNotFoundException("Event not found.");
+            var participant = await _context.Participants.FirstOrDefaultAsync(participant => participant.Id == participantId)
+                ?? throw new KeyNotFoundException("Participant not found.");
+            if (participant.TournamentId != evt.TournamentId)
+            {
+                throw new InvalidOperationException("The participant and event must belong to the same tournament.");
+            }
+            if (await _context.Results.AnyAsync(result => result.EventId == eventId && result.ParticipantId == participantId))
+            {
+                throw new InvalidOperationException("Participant is already registered for this event.");
+            }
+
+            var result = new Models.Result
+            {
+                Id = Guid.NewGuid(), EventId = eventId, ParticipantId = participantId, HouseId = participant.HouseId,
+                TournamentId = evt.TournamentId, Placement = placement, SpeedOrDistance = speedOrDistance,
+                ResultLabel = string.IsNullOrWhiteSpace(resultLabel) ? null : resultLabel, IsPublished = isPublished,
+                CreatedAt = DateTime.Now, CreatedBy = createdBy
+            };
+            if (result.ResultLabel != null)
+            {
+                result.IsDisqualified = result.ResultLabel == "DQ";
+            }
+            else
+            {
+                result.Points = CalculatePoints(evt.PointSystem, placement);
+            }
+            _context.Results.Add(result);
+            await _context.SaveChangesAsync();
+            return await LoadResultAsync(result.Id);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error creating result for event {EventId} and participant {ParticipantId}", eventId, participantId);
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task DeleteResultAsync(Guid resultId)
+    {
+        try
+        {
+            var result = await _context.Results.FindAsync(resultId) ?? throw new KeyNotFoundException("Result not found.");
+            _context.Results.Remove(result);
+            await _context.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting result {ResultId}", resultId);
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task SetEventResultsPublicationAsync(Guid eventId, bool isPublished, string updatedBy)
+    {
+        try
+        {
+            var results = await _context.Results.Where(result => result.EventId == eventId).ToListAsync();
+            foreach (var result in results)
+            {
+                result.IsPublished = isPublished;
+                result.UpdatedAt = DateTime.Now;
+                result.UpdatedBy = updatedBy;
+            }
+            await _context.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error setting publication for results in event {EventId}", eventId);
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyCollection<Models.Result>> UpdateEventResultsAsync(
         Guid eventId,
         IEnumerable<ResultUpdateRequest> results,
@@ -643,6 +725,16 @@ public class ResultService : IResultService
             TournamentName = result.Tournament.Name,
             RecordedAt = result.CreatedAt
         };
+    }
+
+    private async Task<Models.Result> LoadResultAsync(Guid resultId)
+    {
+        return await _context.Results
+            .Include(result => result.Event)
+            .Include(result => result.Participant)
+            .Include(result => result.House)
+            .FirstOrDefaultAsync(result => result.Id == resultId)
+            ?? throw new KeyNotFoundException("Result not found after creation.");
     }
 
     private static int CalculatePoints(string pointSystem, int? placement)

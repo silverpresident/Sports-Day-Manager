@@ -25,9 +25,14 @@ namespace SportsDay.Web.McpTools
 
         [McpServerTool(Name = "list_all_participants")]
         [Description("Lists all participants across the system.")]
-        public async Task<IEnumerable<McpParticipantResponse>> ListAllParticipantsAsync()
+        public async Task<IEnumerable<McpParticipantResponse>> ListAllParticipantsAsync(string? search = null,
+            int offset = 0, int limit = 100)
         {
-            return (await _participantService.GetAllAsync()).Select(participant => participant.ToMcpResponse()).ToList();
+            if (offset < 0 || limit is < 1 or > 200) throw new ArgumentOutOfRangeException(nameof(limit));
+            return (await _participantService.GetAllAsync())
+                .Where(participant => string.IsNullOrWhiteSpace(search)
+                    || participant.FullName.Contains(search, StringComparison.OrdinalIgnoreCase))
+                .Skip(offset).Take(limit).Select(participant => participant.ToMcpResponse()).ToList();
         }
 
         [McpServerTool(Name = "get_participants_by_house")]
@@ -95,6 +100,41 @@ namespace SportsDay.Web.McpTools
             participant.Notes = notes;
             participant.UpdatedBy = _userContext.UserName;
 
+            await _participantService.UpdateAsync(participant);
+            return participant.ToMcpResponse();
+        }
+
+        [McpServerTool(Name = "change_participant_house")]
+        [Description("Moves a participant to a different house. This does not change the participant tournament.")]
+        public async Task<McpParticipantResponse> ChangeHouseAsync(Guid participantId, int houseId)
+        {
+            var participant = await _participantService.GetByIdAsync(participantId)
+                ?? throw new KeyNotFoundException("Participant not found.");
+            if (participant.Results.Any())
+            {
+                throw new InvalidOperationException("A participant with registrations or results cannot be moved to another house.");
+            }
+            await _authorizationService.RequireHouseManagementAsync(participant.HouseId, "change_participant_house");
+            await _authorizationService.RequireHouseManagementAsync(houseId, "change_participant_house");
+            participant.HouseId = houseId;
+            participant.UpdatedBy = _userContext.UserName;
+            await _participantService.UpdateAsync(participant);
+            return participant.ToMcpResponse();
+        }
+
+        [McpServerTool(Name = "change_participant_tournament")]
+        [Description("Moves a participant to a different tournament and recalculates age and class group. This does not change the participant house. Requires Administrator role.")]
+        public async Task<McpParticipantResponse> ChangeTournamentAsync(Guid participantId, Guid tournamentId)
+        {
+            _authorizationService.RequireAdministrator("change_participant_tournament");
+            var participant = await _participantService.GetByIdAsync(participantId)
+                ?? throw new KeyNotFoundException("Participant not found.");
+            if (participant.Results.Any())
+            {
+                throw new InvalidOperationException("A participant with registrations or results cannot be moved to another tournament.");
+            }
+            participant.TournamentId = tournamentId;
+            participant.UpdatedBy = _userContext.UserName;
             await _participantService.UpdateAsync(participant);
             return participant.ToMcpResponse();
         }

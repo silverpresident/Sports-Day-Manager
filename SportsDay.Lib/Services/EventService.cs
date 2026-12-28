@@ -473,4 +473,65 @@ public class EventService : IEventService
             throw;
         }
     }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<Result>> GetRegistrationsByEventAsync(Guid eventId)
+    {
+        try
+        {
+            return await _context.Results.AsNoTracking()
+                .Include(result => result.Event)
+                .Include(result => result.Participant)
+                .Include(result => result.House)
+                .Where(result => result.EventId == eventId)
+                .OrderBy(result => result.Participant.LastName).ThenBy(result => result.Participant.FirstName)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving registrations for event {EventId}", eventId);
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<IEnumerable<Result>> GetRegistrationsByParticipantAsync(Guid participantId)
+    {
+        try
+        {
+            return await _context.Results.AsNoTracking()
+                .Include(result => result.Event)
+                .Include(result => result.Participant)
+                .Include(result => result.House)
+                .Where(result => result.ParticipantId == participantId)
+                .OrderBy(result => result.Event.EventNumber)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving registrations for participant {ParticipantId}", participantId);
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task DeleteFromTournamentAsync(Guid tournamentId, IEnumerable<Guid> eventIds)
+    {
+        try
+        {
+            var ids = eventIds.Distinct().ToList();
+            var events = await _context.Events.Where(evt => ids.Contains(evt.Id)).ToListAsync();
+            if (events.Count != ids.Count || events.Any(evt => evt.TournamentId != tournamentId))
+            {
+                throw new InvalidOperationException("Every event must exist and belong to the specified tournament.");
+            }
+            _context.Events.RemoveRange(events);
+            await _context.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error deleting selected events from tournament {TournamentId}", tournamentId);
+            throw;
+        }
+    }
 }

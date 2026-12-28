@@ -37,6 +37,15 @@ public class HouseLeaderMcpTools
             .ToList();
     }
 
+    [McpServerTool(Name = "get_house_leader_by_id")]
+    [Description("Gets a house-leader assignment by ID. Requires Administrator role.")]
+    public async Task<McpHouseLeaderResponse?> GetByIdAsync(Guid houseLeaderId)
+    {
+        _authorizationService.RequireAdministrator("get_house_leader_by_id");
+        var leader = await _houseLeaderService.GetByIdAsync(houseLeaderId);
+        return leader?.ToMcpResponse();
+    }
+
     [McpServerTool(Name = "create_house_leader")]
     [Description("Assigns an existing user as the leader of a house. Requires Administrator role.")]
     public async Task<HouseLeader> CreateAsync(int houseId, string userId)

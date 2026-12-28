@@ -115,6 +115,8 @@ builder.Services.AddMcpServer()
     .WithTools<SportsDay.Web.McpTools.EventUpdateMcpTools>()
     .WithTools<SportsDay.Web.McpTools.StandingSummaryMcpTools>()
     .WithTools<SportsDay.Web.McpTools.PointStandingsMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.McpSystemMcpTools>()
+    .WithTools<SportsDay.Web.McpTools.TournamentCloneMcpTools>()
     .WithResources<SportsDay.Web.McpTools.McpDocumentationResource>();
 
 // Register filters

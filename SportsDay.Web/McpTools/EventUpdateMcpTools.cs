@@ -40,6 +40,15 @@ public class EventUpdateMcpTools
             .ToList();
     }
 
+    [McpServerTool(Name = "get_event_update_by_id")]
+    [Description("Gets an event update by ID. Requires Administrator role.")]
+    public async Task<McpEventUpdateResponse?> GetByIdAsync(Guid eventUpdateId)
+    {
+        _authorizationService.RequireAdministrator("get_event_update_by_id");
+        var update = await _eventUpdateService.GetByIdAsync(eventUpdateId);
+        return update?.ToMcpResponse();
+    }
+
     [McpServerTool(Name = "create_event_update")]
     [Description("Creates an update for an event. Requires Administrator role.")]
     public async Task<EventUpdate> CreateAsync(Guid eventId, string message)

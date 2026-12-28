@@ -55,4 +55,49 @@ public class UserMcpTools
             .Select(role => role.Name!)
             .ToListAsync();
     }
+
+    [McpServerTool(Name = "create_user")]
+    [Description("Creates an Identity user and optionally assigns roles. Requires Administrator role.")]
+    public async Task<McpUserViewModel> CreateUserAsync(string email, string password, IEnumerable<string>? roles = null)
+    {
+        _authorizationService.RequireAdministrator("create_user");
+        var user = new IdentityUser { UserName = email, Email = email, EmailConfirmed = true };
+        var result = await _userManager.CreateAsync(user, password);
+        if (!result.Succeeded)
+        {
+            throw new InvalidOperationException(string.Join(" ", result.Errors.Select(error => error.Description)));
+        }
+        var requestedRoles = roles?.Distinct(StringComparer.OrdinalIgnoreCase).ToArray() ?? Array.Empty<string>();
+        if (requestedRoles.Length > 0)
+        {
+            var roleResult = await _userManager.AddToRolesAsync(user, requestedRoles);
+            if (!roleResult.Succeeded)
+            {
+                throw new InvalidOperationException(string.Join(" ", roleResult.Errors.Select(error => error.Description)));
+            }
+        }
+        return new McpUserViewModel { Id = user.Id, UserName = user.UserName, Email = user.Email, Roles = await _userManager.GetRolesAsync(user) };
+    }
+
+    [McpServerTool(Name = "assign_role")]
+    [Description("Assigns a role to an Identity user. Requires Administrator role.")]
+    public async Task<string> AssignRoleAsync(string userId, string role)
+    {
+        _authorizationService.RequireAdministrator("assign_role");
+        var user = await _userManager.FindByIdAsync(userId) ?? throw new KeyNotFoundException("User not found.");
+        var result = await _userManager.AddToRoleAsync(user, role);
+        if (!result.Succeeded) throw new InvalidOperationException(string.Join(" ", result.Errors.Select(error => error.Description)));
+        return $"Role {role} assigned to user {userId}.";
+    }
+
+    [McpServerTool(Name = "remove_role")]
+    [Description("Removes a role from an Identity user. Requires Administrator role.")]
+    public async Task<string> RemoveRoleAsync(string userId, string role)
+    {
+        _authorizationService.RequireAdministrator("remove_role");
+        var user = await _userManager.FindByIdAsync(userId) ?? throw new KeyNotFoundException("User not found.");
+        var result = await _userManager.RemoveFromRoleAsync(user, role);
+        if (!result.Succeeded) throw new InvalidOperationException(string.Join(" ", result.Errors.Select(error => error.Description)));
+        return $"Role {role} removed from user {userId}.";
+    }
 }

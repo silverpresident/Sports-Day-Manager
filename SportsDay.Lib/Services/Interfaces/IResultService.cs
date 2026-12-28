@@ -10,6 +10,15 @@ namespace SportsDay.Lib.Services.Interfaces;
 /// </summary>
 public interface IResultService
 {
+    /// <summary>Creates a scored result for an event participant.</summary>
+    Task<Result> CreateResultAsync(Guid eventId, Guid participantId, int? placement, decimal? speedOrDistance,
+        string? resultLabel, bool isPublished, string createdBy);
+
+    /// <summary>Deletes a result by identifier.</summary>
+    Task DeleteResultAsync(Guid resultId);
+
+    /// <summary>Sets publication for all results in an event.</summary>
+    Task SetEventResultsPublicationAsync(Guid eventId, bool isPublished, string updatedBy);
     /// <summary>
     /// Updates results entered for one event, ranking measured results before applying
     /// points to placement-only results.

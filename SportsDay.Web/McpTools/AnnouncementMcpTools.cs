@@ -37,6 +37,14 @@ public class AnnouncementMcpTools
         return await _announcementService.GetByTournamentIdAsync(tournamentId);
     }
 
+    [McpServerTool(Name = "get_announcement_by_id")]
+    [Description("Gets an announcement by ID. Requires Administrator role.")]
+    public async Task<Announcement?> GetByIdAsync(Guid announcementId)
+    {
+        _authorizationService.RequireAdministrator("get_announcement_by_id");
+        return await _announcementService.GetByIdAsync(announcementId);
+    }
+
     [McpServerTool(Name = "create_announcement")]
     [Description("Creates a tournament announcement. Requires Administrator role.")]
     public async Task<Announcement> CreateAsync(Guid tournamentId, string body, AnnouncementPriority priority,

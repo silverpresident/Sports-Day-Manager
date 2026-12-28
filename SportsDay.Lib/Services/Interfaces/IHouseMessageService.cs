@@ -26,6 +26,9 @@ public interface IHouseMessageService
     /// <summary>Marks a message as read.</summary>
     Task MarkAsReadAsync(Guid id, string updatedBy);
 
+    /// <summary>Marks every active message for a house as read and returns the affected count.</summary>
+    Task<int> MarkAllAsReadAsync(int houseId, string updatedBy);
+
     /// <summary>Soft-deletes a message.</summary>
     Task SoftDeleteAsync(Guid id, string updatedBy);
 }

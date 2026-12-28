@@ -67,5 +67,25 @@ namespace SportsDay.Web.McpTools
             await _houseService.UpdateAsync(house);
             return house;
         }
+
+        [McpServerTool(Name = "create_house")]
+        [Description("Creates a house. Requires Administrator role.")]
+        public async Task<House> CreateHouseAsync(string name, string color, string colorName, string? logoUrl = null)
+        {
+            _authorizationService.RequireAdministrator("create_house");
+            return await _houseService.CreateAsync(new House
+            {
+                Name = name, Color = color, ColorName = colorName, LogoUrl = logoUrl, CreatedBy = _userContext.UserName
+            });
+        }
+
+        [McpServerTool(Name = "delete_house")]
+        [Description("Deletes an empty house. Requires Administrator role.")]
+        public async Task<string> DeleteHouseAsync(int houseId)
+        {
+            _authorizationService.RequireAdministrator("delete_house");
+            await _houseService.DeleteAsync(houseId);
+            return $"House {houseId} deleted.";
+        }
     }
 }

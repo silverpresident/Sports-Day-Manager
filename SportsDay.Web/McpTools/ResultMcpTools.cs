@@ -62,6 +62,51 @@ namespace SportsDay.Web.McpTools
             return await _resultService.GetResultStatisticsAsync();
         }
 
+        [McpServerTool(Name = "get_result_by_id")]
+        [Description("Gets a result by ID.")]
+        public async Task<ResultViewModel?> GetResultByIdAsync(Guid resultId)
+        {
+            return await _resultService.GetResultByIdAsync(resultId);
+        }
+
+        [McpServerTool(Name = "create_result")]
+        [Description("Records a result for an event participant. Requires Administrator role.")]
+        public async Task<McpResultResponse> CreateResultAsync(Guid eventId, Guid participantId, int? placement,
+            decimal? speedOrDistance, bool isPublished, string? resultLabel = null)
+        {
+            _authorizationService.RequireAdministrator("create_result");
+            return (await _resultService.CreateResultAsync(eventId, participantId, placement, speedOrDistance,
+                resultLabel, isPublished, _userContext.UserName)).ToMcpResponse();
+        }
+
+        [McpServerTool(Name = "delete_result")]
+        [Description("Deletes a result by ID. Requires Administrator role.")]
+        public async Task<string> DeleteResultAsync(Guid resultId)
+        {
+            _authorizationService.RequireAdministrator("delete_result");
+            await _resultService.DeleteResultAsync(resultId);
+            return $"Result {resultId} deleted.";
+        }
+
+        [McpServerTool(Name = "publish_event_results")]
+        [Description("Publishes or unpublishes every result for an event. Requires Administrator role.")]
+        public async Task<string> PublishEventResultsAsync(Guid eventId, bool isPublished = true)
+        {
+            _authorizationService.RequireAdministrator("publish_event_results");
+            await _resultService.SetEventResultsPublicationAsync(eventId, isPublished, _userContext.UserName);
+            return $"Results for event {eventId} are {(isPublished ? "published" : "unpublished")}.";
+        }
+
+        [McpServerTool(Name = "score_event")]
+        [Description("Scores multiple existing registrations in one call. Requires Administrator role.")]
+        public async Task<IEnumerable<McpResultResponse>> ScoreEventAsync(Guid eventId, IEnumerable<ResultUpdateRequest> results)
+        {
+            _authorizationService.RequireAdministrator("score_event");
+            return (await _resultService.UpdateEventResultsAsync(eventId, results, _userContext.UserName))
+                .Select(result => result.ToMcpResponse())
+                .ToList();
+        }
+
         [McpServerTool(Name = "update_result")]
         [Description("Updates a result, including placement, measurement, status, and publication. Points are recalculated automatically. Requires Administrator role.")]
         public async Task<McpResultResponse> UpdateResultAsync(
