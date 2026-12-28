@@ -18,7 +18,7 @@ A .NET 10 MVC application for managing St. Jago High School's annual sports day 
 ### Administrative Interface
 - **Tournament Management** - Create, activate, and manage tournaments
 - **Event Templates** - Reusable event library with 150+ pre-configured track and field events
-- **Event Management** - Schedule events, set point systems, track records
+- **Event Management** - Schedule events, set point systems, track records, and progress event statuses through to scoring
 - **Participant Registration** - Register participants with automatic age calculation
 - **Result Entry** - Enter results with automatic point calculation and record detection
 - **Announcements** - Create and manage announcements with priority levels
@@ -278,6 +278,9 @@ Web application with public, admin, and house leader interfaces.
 
 ### Event Templates
 Reusable event configurations that can be imported into tournaments. A SQL script can populate a standard template set. See [`docs/event-templates.md`](docs/event-templates.md) for details.
+
+### Event Statuses
+Event lifecycle states and their use are described in [`docs/event-statuses.md`](docs/event-statuses.md).
 
 ### Age Calculation
 Participant ages are intended to use the tournament's AgeDate. See [`docs/age-calculation.md`](docs/age-calculation.md) for the current implementation caveat.

@@ -84,7 +84,7 @@ public class Event : BaseEntity, IEvent
 
     public DateTime? ScheduledTime { get; set; }
 
-    public EventStatus Status { get; set; } = EventStatus.Scheduled; // Scheduled, InProgress, Completed, Cancelled
+    public EventStatus Status { get; set; } = EventStatus.Scheduled; // Scheduled, InProgress, Completed, Scored, Cancelled
 
     [Display(Name = "Published")]
     public bool IsPublished { get; set; } = false;

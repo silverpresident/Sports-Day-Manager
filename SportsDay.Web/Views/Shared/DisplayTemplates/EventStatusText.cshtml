@@ -11,6 +11,7 @@
         SportsDay.Lib.Enums.EventStatus.Scheduled => "Scheduled",
         SportsDay.Lib.Enums.EventStatus.InProgress => "In Progress",
         SportsDay.Lib.Enums.EventStatus.Completed => "Completed",
+        SportsDay.Lib.Enums.EventStatus.Scored => "Scored",
         SportsDay.Lib.Enums.EventStatus.Cancelled => "Cancelled",
         _ => Model.ToString()
     };
@@ -25,6 +26,7 @@
         SportsDay.Lib.Enums.EventStatus.Scheduled => "text-primary",
         SportsDay.Lib.Enums.EventStatus.InProgress => "text-success",
         SportsDay.Lib.Enums.EventStatus.Completed => "text-dark",
+        SportsDay.Lib.Enums.EventStatus.Scored => "text-warning text-dark",
         SportsDay.Lib.Enums.EventStatus.Cancelled => "text-danger",
         _ => "text-secondary"
     };
@@ -39,6 +41,7 @@
         SportsDay.Lib.Enums.EventStatus.Scheduled => "bi-calendar-check",
         SportsDay.Lib.Enums.EventStatus.InProgress => "bi-play-circle-fill",
         SportsDay.Lib.Enums.EventStatus.Completed => "bi-check-circle-fill",
+        SportsDay.Lib.Enums.EventStatus.Scored => "bi-trophy-fill",
         SportsDay.Lib.Enums.EventStatus.Cancelled => "bi-x-circle-fill",
         _ => "bi-question-circle"
     };
@@ -47,4 +50,4 @@
 <span class="@badgeClass">
     <i class="bi @icon" me-1></i> @displayText
 </span>
- 
+

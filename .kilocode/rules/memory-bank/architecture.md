@@ -169,7 +169,7 @@ Sports Day Manager follows a layered architecture pattern with clear separation 
 - Belongs to a Tournament
 - Has ClassGroupNumber (0 = Open; 1-4 = Classes 1-4), GenderGroup (Boys, Girls, Open)
 - Tracks record, record holder, point system
-- Status: Scheduled, InProgress, Completed, Cancelled
+- Status: Scheduled, InProgress, Completed, Scored, Cancelled
 - Type: Distance or Speed
 
 **EventTemplate** (GUID)

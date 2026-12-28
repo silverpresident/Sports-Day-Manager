@@ -114,7 +114,8 @@ public class DashboardService : IDashboardService
                 {
                     EventCount = viewModel.TotalEvents,
                     CompletedEvents = await _context.Events
-                        .CountAsync(e => e.TournamentId == tournamentId && e.Status == EventStatus.Completed),
+                        .CountAsync(e => e.TournamentId == tournamentId
+                            && (e.Status == EventStatus.Completed || e.Status == EventStatus.Scored)),
                     InProgressEvents = await _context.Events
                         .CountAsync(e => e.TournamentId == tournamentId && e.Status == EventStatus.InProgress),
                     ScheduledEvents = await _context.Events
@@ -246,7 +247,8 @@ public class DashboardService : IDashboardService
                     .CountAsync(e => e.TournamentId == tournamentId);
 
                 viewModel.CompletedEvents = await _context.Events
-                    .CountAsync(e => e.TournamentId == tournamentId && e.Status == EventStatus.Completed);
+                    .CountAsync(e => e.TournamentId == tournamentId
+                        && (e.Status == EventStatus.Completed || e.Status == EventStatus.Scored));
 
                 // Get participant count
                 viewModel.TotalParticipants = await _context.Participants

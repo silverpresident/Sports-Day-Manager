@@ -18,3 +18,4 @@
 - `PointStandingsTriggerService` queues tournament, house, participant, and event point updates; `PointStandingsUpdateWorker` executes them outside request paths and notifies clients through the host-provided notifier. Tournament and house requests are throttled per target for five minutes.
 - Public dashboard leaderboard totals are calculated directly from active-tournament result points, so their display does not depend on persisted `TournamentHouseSummaries` having been rebuilt.
 - OAuth client registrations, authorization-code hashes, rotating refresh-token hashes, and consent decisions are persisted through `IOAuthClientService`; startup seeds configured legacy OAuth clients into `OAuthClients`.
+- `EventStatus.Scored` follows `Completed`; publishing all event results sets `Scored`, unpublishing them restores `Completed`, and dashboard completed-event totals include both states.

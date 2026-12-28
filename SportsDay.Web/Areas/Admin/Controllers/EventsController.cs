@@ -360,7 +360,7 @@ public class EventsController : AdminBaseController
             if (action == "publish")
             {
                 evt.IsPublished = true;
-                evt.Status = EventStatus.Completed;
+                evt.Status = EventStatus.Scored;
                 await _context.SaveChangesAsync();
 
                 // Create event update
@@ -378,7 +378,7 @@ public class EventsController : AdminBaseController
                 // Send real-time update
                 await _hubContext.Clients.All.SendAsync("ReceiveEventUpdate", evt.Name, "Results Published");
 
-                TempData["Success"] = "Results saved and published successfully.";
+                TempData["Success"] = "Results saved, published, and marked as scored successfully.";
             }
             else
             {

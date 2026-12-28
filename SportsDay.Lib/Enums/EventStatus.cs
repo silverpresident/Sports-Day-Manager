@@ -15,5 +15,6 @@ public enum EventStatus
     [Display(Name = "In Progress")]
     InProgress,
     Completed,
+    Scored,
     Cancelled
 }

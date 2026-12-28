@@ -133,7 +133,7 @@ The system can now:
 ### Event Management
 - Import events from 150+ pre-configured templates
 - Create custom events with point systems
-- Track event status (Scheduled, InProgress, Completed, Cancelled)
+- Track event status (Scheduled, InProgress, Completed, Scored, Cancelled)
 - Manage event records with year and notes
 - Support for track and field events across all age classes
 

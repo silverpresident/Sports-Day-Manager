@@ -156,8 +156,8 @@
                                 shouldShow = statusText.includes('Scheduled') || statusText.includes('In Progress');
                                 break;
                             case 'completed':
-                                // Show Completed events
-                                shouldShow = statusText.includes('Completed');
+                                // Show completed and scored events.
+                                shouldShow = statusText.includes('Completed') || statusText.includes('Scored');
                                 break;
                         }
                         

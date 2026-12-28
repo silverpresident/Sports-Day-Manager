@@ -164,7 +164,7 @@
                                                         </button>
                                                     </div>
 
-                                                    @if (evt.Status != EventStatus.Completed && evt.Status != EventStatus.Cancelled)
+                                                    @if (evt.Status != EventStatus.Scored && evt.Status != EventStatus.Cancelled)
                                                     {
                                                         <div class="btn-group">
                                                             @if (evt.Status == EventStatus.Scheduled)
@@ -186,6 +186,17 @@
                                                                     <button type="submit" class="btn btn-sm btn-outline-success"
                                                                             title="Complete event">
                                                                         <i class="bi bi-check-circle"></i>
+                                                                    </button>
+                                                                </form>
+                                                            }
+                                                            else if (evt.Status == EventStatus.Completed)
+                                                            {
+                                                                <form asp-action="UpdateStatus" asp-route-id="@evt.Id" method="post">
+                                                                    @Html.AntiForgeryToken()
+                                                                    <input type="hidden" name="status" value="@EventStatus.Scored" />
+                                                                    <button type="submit" class="btn btn-sm btn-outline-warning"
+                                                                            title="Mark event as scored">
+                                                                        <i class="bi bi-trophy"></i>
                                                                     </button>
                                                                 </form>
                                                             }

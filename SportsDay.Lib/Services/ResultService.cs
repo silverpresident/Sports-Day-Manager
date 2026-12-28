@@ -105,6 +105,7 @@ public class ResultService : IResultService
                 result.UpdatedBy = updatedBy;
             }
             evt.IsPublished = isPublished;
+            evt.Status = isPublished ? EventStatus.Scored : EventStatus.Completed;
             evt.UpdatedAt = DateTime.Now;
             evt.UpdatedBy = updatedBy;
             await _context.SaveChangesAsync();

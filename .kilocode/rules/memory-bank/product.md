@@ -33,7 +33,7 @@ Sports Day Manager is a real-time tournament management system that transforms h
    - Activates the tournament
 
 2. **Competition Phase**
-   - Events progress through statuses: Scheduled → InProgress → Completed
+   - Events progress through statuses: Scheduled → InProgress → Completed → Scored
    - Officials enter results (placement, time/distance)
    - System automatically calculates points based on event's point system
    - Real-time updates broadcast to all connected clients

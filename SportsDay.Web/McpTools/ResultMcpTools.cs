@@ -89,7 +89,7 @@ namespace SportsDay.Web.McpTools
         }
 
         [McpServerTool(Name = "publish_event_results")]
-        [Description("Publishes or unpublishes every result for an event. Requires Administrator role.")]
+        [Description("Publishes or unpublishes every result for an event, marking the event Scored or Completed respectively. Requires Administrator role.")]
         public async Task<string> PublishEventResultsAsync(Guid eventId, bool isPublished = true)
         {
             _authorizationService.RequireAdministrator("publish_event_results");

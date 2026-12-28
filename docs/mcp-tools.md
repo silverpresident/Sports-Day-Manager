@@ -57,7 +57,12 @@ MCP tools call the same service layer as the MVC application. Developer-only gen
 
 `get_eligible_participants_for_event` is an advisory class/division matching aid. Administrators may intentionally register a participant outside those criteria when operational requirements require it; this is expected behaviour and must not be reported as a defect.
 
-`publish_event_results` publishes only scored or explicitly labelled results (DQ, DNF, or DNS). Unscored registration rows remain unpublished. Publishing or unpublishing results also applies the same publication state to the event.
+`publish_event_results` publishes only scored or explicitly labelled results (DQ, DNF, or DNS). Unscored registration rows remain unpublished. Publishing or unpublishing results also applies the same publication state to the event, and changes its status to `Scored` or `Completed` respectively.
+
+| Tool | `isPublished: true` | `isPublished: false` |
+| --- | --- | --- |
+| `publish_event_results` | Publishes scored/labelled results and changes the event to `Scored`. | Unpublishes those results and changes the event to `Completed`. |
+| `set_event_publication` | Changes only event visibility. | Changes only event visibility. |
 
 ## Response shapes
 

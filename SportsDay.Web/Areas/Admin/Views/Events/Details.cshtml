@@ -192,7 +192,7 @@
                         <a asp-action="EnterResults" asp-route-id="@Model.Id" class="btn btn-primary w-100">
                             <i class="bi bi-pencil-square me-2"></i>Enter Results
                         </a>
-                        @if (Model.Status != EventStatus.Completed && Model.Status != EventStatus.Cancelled)
+                        @if (Model.Status != EventStatus.Scored && Model.Status != EventStatus.Cancelled)
                         {
                             @if (Model.Status == EventStatus.Scheduled)
                             {
@@ -211,6 +211,16 @@
                                     <input type="hidden" name="status" value="@EventStatus.Completed" />
                                     <button type="submit" class="btn btn-success w-100">
                                         <i class="bi bi-check-circle me-2"></i>Complete Event
+                                    </button>
+                                </form>
+                            }
+                            else if (Model.Status == EventStatus.Completed)
+                            {
+                                <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="status" value="@EventStatus.Scored" />
+                                    <button type="submit" class="btn btn-warning w-100">
+                                        <i class="bi bi-trophy me-2"></i>Mark Event as Scored
                                     </button>
                                 </form>
                             }
