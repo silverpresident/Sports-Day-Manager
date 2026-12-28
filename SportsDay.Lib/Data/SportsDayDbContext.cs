@@ -24,6 +24,9 @@ public class SportsDayDbContext : IdentityDbContext
     public DbSet<EventUpdate> EventUpdates { get; set; } = null!;
     public DbSet<HouseMessage> HouseMessages { get; set; } = null!;
     public DbSet<TournamentHouseSummary> TournamentHouseSummaries { get; set; } = null!;
+    public DbSet<OAuthClient> OAuthClients { get; set; } = null!;
+    public DbSet<OAuthAuthorizationCode> OAuthAuthorizationCodes { get; set; } = null!;
+    public DbSet<OAuthConsent> OAuthConsents { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -157,6 +160,20 @@ public class SportsDayDbContext : IdentityDbContext
 
         modelBuilder.Entity<HouseMessage>()
             .HasIndex(m => new { m.HouseId, m.IsDeleted, m.IsRead });
+
+        modelBuilder.Entity<OAuthClient>()
+            .HasIndex(client => client.ClientId)
+            .IsUnique();
+
+        modelBuilder.Entity<OAuthAuthorizationCode>()
+            .HasIndex(code => code.CodeHash)
+            .IsUnique();
+
+        modelBuilder.Entity<OAuthAuthorizationCode>()
+            .HasIndex(code => code.ExpiresAt);
+
+        modelBuilder.Entity<OAuthConsent>()
+            .HasIndex(consent => new { consent.UserId, consent.ClientId, consent.DecidedAt });
 
         // Indexes for Query Performance
         modelBuilder.Entity<Participant>()

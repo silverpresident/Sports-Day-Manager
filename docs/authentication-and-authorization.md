@@ -16,11 +16,13 @@ The app also issues JWT access tokens for MCP and `userinfo` access. JWT startup
 
 | Endpoint | Access | Behaviour |
 | --- | --- | --- |
-| `GET /connect/authorize` | Authenticated Identity user | Authorization Code flow only; requires configured client ID, exact registered redirect URI, PKCE `S256`, and allowed scopes. Codes expire after five minutes and are removed on redemption. |
-| `POST /connect/token` | Anonymous | Accepts `authorization_code` plus code verifier, or configured `client_credentials`. Password grant is unsupported. |
+| `GET /connect/authorize` | Authenticated Identity user | Validates a registered client and displays an explicit Allow/Deny consent screen before issuing an authorization code. Requires an exact registered redirect URI and PKCE `S256`. |
+| `POST /connect/authorize` | Authenticated Identity user | Anti-forgery-protected consent decision. Every decision is retained for audit; granted codes are hashed, single-use, and expire after five minutes. |
+| `POST /connect/register` | Anonymous, rate limited | RFC 7591 dynamic client registration for public PKCE clients. Accepts `client_name`, `redirect_uris`, and the `mcp` scope. |
+| `POST /connect/token` | Anonymous | Accepts `authorization_code` plus code verifier, or registered `client_credentials`. Password grant is unsupported. |
 | `GET /connect/userinfo` | JWT bearer token | Returns the current Identity user's identifier, name, email, confirmation state, and roles. |
 
-Authorization-code clients are configured under `OAuth:AuthorizationCode`; service clients are under `OAuth:ClientCredentials`. The service client's secret must be distinct from the JWT signing secret. The sample values in `appsettings.Example.json` are placeholders and must not be deployed.
+OAuth clients, authorization-code hashes, and consent decisions are database-backed. Startup migrates and seeds the legacy `OAuth:AuthorizationCode` and `OAuth:ClientCredentials` settings into the client table when no matching client exists. Dynamic registrations are public clients only (`token_endpoint_auth_method: none`), support the `authorization_code` grant, require PKCE, and allow only HTTPS or loopback HTTP redirect URIs without fragments. A supplied RFC 7591 `client_name` is stored and shown on the consent page. The service client's secret must be distinct from the JWT signing secret.
 
 ## Authorization boundaries
 

@@ -53,6 +53,7 @@ namespace SportsDay.Lib.Data
                     // Seed default admin user
                     await SeedDefaultRolesAsync(scope.ServiceProvider);
                     await SeedDefaultUsersAsync(scope.ServiceProvider);
+                    await SeedConfiguredOAuthClientsAsync(scope.ServiceProvider);
                     logger.LogInformation("Seeding completed");
                 }
                 catch (Exception ex)
@@ -220,6 +221,47 @@ namespace SportsDay.Lib.Data
                     UserDisplayName.CreateDefault(user.UserName, user.Email)));
             }
         }
+
+        private static async Task SeedConfiguredOAuthClientsAsync(IServiceProvider serviceProvider)
+        {
+            var context = serviceProvider.GetRequiredService<SportsDayDbContext>();
+            var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+            var authorizationClientId = configuration["OAuth:AuthorizationCode:ClientId"];
+            var redirectUris = configuration.GetSection("OAuth:AuthorizationCode:RedirectUris").Get<string[]>() ?? [];
+
+            if (!string.IsNullOrWhiteSpace(authorizationClientId) && redirectUris.Length > 0 &&
+                !await context.OAuthClients.AnyAsync(client => client.ClientId == authorizationClientId))
+            {
+                context.OAuthClients.Add(new OAuthClient
+                {
+                    Id = Guid.NewGuid(), ClientId = authorizationClientId, ClientName = authorizationClientId,
+                    RedirectUris = string.Join('\n', redirectUris), AllowedScopes = "mcp", TokenEndpointAuthMethod = "none",
+                    CreatedAt = DateTime.Now, CreatedBy = "configuration"
+                });
+            }
+
+            var serviceClientId = configuration["OAuth:ClientCredentials:ClientId"];
+            var serviceClientSecret = configuration["OAuth:ClientCredentials:ClientSecret"];
+            var serviceUserId = configuration["OAuth:ClientCredentials:UserId"];
+            if (!string.IsNullOrWhiteSpace(serviceClientId) && !string.IsNullOrWhiteSpace(serviceClientSecret) &&
+                !string.IsNullOrWhiteSpace(serviceUserId) && !await context.OAuthClients.AnyAsync(client => client.ClientId == serviceClientId))
+            {
+                context.OAuthClients.Add(new OAuthClient
+                {
+                    Id = Guid.NewGuid(), ClientId = serviceClientId, ClientName = serviceClientId,
+                    RedirectUris = string.Empty, AllowedScopes = configuration["OAuth:ClientCredentials:Scopes"] ?? "mcp",
+                    TokenEndpointAuthMethod = "client_secret_post", ClientSecretHash = HashSecret(serviceClientSecret), ServiceUserId = serviceUserId,
+                    CreatedAt = DateTime.Now, CreatedBy = "configuration"
+                });
+            }
+
+            if (context.ChangeTracker.HasChanges())
+            {
+                await context.SaveChangesAsync();
+            }
+        }
+
+        private static string HashSecret(string secret) => new PasswordHasher<OAuthClient>().HashPassword(new OAuthClient(), secret);
 
     }
 

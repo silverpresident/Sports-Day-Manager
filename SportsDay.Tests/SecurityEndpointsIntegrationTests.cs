@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http;
 using System.Text.RegularExpressions;
+using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -67,6 +69,45 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
         Assert.Contains("/connect/authorize", content);
         Assert.Contains("/connect/token", content);
         Assert.Contains("S256", content);
+        Assert.Contains("registration_endpoint", content);
+    }
+
+    [Fact]
+    public async Task DynamicClientRegistration_PersistsClientNameAndShowsItOnConsentScreen()
+    {
+        var registration = await _client.PostAsync("/connect/register", new StringContent("""
+            { "client_name": "LAP MCP Collection", "redirect_uris": [ "https://oauth.pstmn.io/v1/callback" ], "grant_types": [ "authorization_code" ], "response_types": [ "code" ], "token_endpoint_auth_method": "none", "scope": "mcp" }
+            """, Encoding.UTF8, "application/json"));
+        var registrationDocument = JsonDocument.Parse(await registration.Content.ReadAsStringAsync());
+        var clientId = registrationDocument.RootElement.GetProperty("client_id").GetString();
+
+        Assert.Equal(HttpStatusCode.Created, registration.StatusCode);
+        Assert.False(string.IsNullOrWhiteSpace(clientId));
+
+        await SignInAsAdministratorAsync();
+        var consent = await _client.GetAsync($"/connect/authorize?response_type=code&client_id={Uri.EscapeDataString(clientId!)}&redirect_uri={Uri.EscapeDataString("https://oauth.pstmn.io/v1/callback")}&code_challenge=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO1234567890&code_challenge_method=S256&scope=mcp");
+        var content = await consent.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, consent.StatusCode);
+        Assert.Contains("LAP MCP Collection", content);
+        Assert.Contains("__RequestVerificationToken", content);
+
+        var antiForgeryToken = Regex.Match(content, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
+        var decision = await _client.PostAsync("/connect/authorize", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["response_type"] = "code", ["client_id"] = clientId, ["redirect_uri"] = "https://oauth.pstmn.io/v1/callback",
+            ["code_challenge"] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO1234567890", ["code_challenge_method"] = "S256",
+            ["scope"] = "mcp", ["decision"] = "allow", ["__RequestVerificationToken"] = antiForgeryToken
+        }));
+
+        Assert.Equal(HttpStatusCode.Redirect, decision.StatusCode);
+        Assert.Contains("code=", decision.Headers.Location?.Query);
+
+        using var scope = _factory.Services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<SportsDayDbContext>();
+        Assert.Contains(context.OAuthClients, client => client.ClientId == clientId && client.ClientName == "LAP MCP Collection");
+        Assert.Contains(context.OAuthConsents, consent => consent.ClientId == clientId && consent.IsGranted);
+        Assert.Contains(context.OAuthAuthorizationCodes, code => code.ClientId == clientId && code.RedeemedAt == null);
     }
 
     [Fact]
@@ -252,6 +293,19 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
 
         Assert.False(await userManager.IsInRoleAsync(standardUser, "Administrator"));
         Assert.False(await context.HouseLeaders.AnyAsync(leader => leader.UserId == standardUser.Id));
+    }
+
+    private async Task SignInAsAdministratorAsync()
+    {
+        await SeedAutomatedTestUsersAsync();
+        var loginPage = await _client.GetStringAsync("/Account/Login");
+        var token = Regex.Match(loginPage, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
+        Assert.NotEmpty(token);
+        var response = await _client.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Email"] = "admin@local", ["Password"] = "Admin", ["__RequestVerificationToken"] = token
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
     }
 
     public sealed class TestApplicationFactory : WebApplicationFactory<Program>

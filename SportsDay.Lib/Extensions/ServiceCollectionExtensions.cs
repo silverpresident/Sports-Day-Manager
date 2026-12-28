@@ -30,6 +30,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPointStandingsTriggerService, PointStandingsTriggerService>();
         services.AddSingleton<IPointStandingsUpdateNotifier, PointStandingsUpdateNotifier>();
         services.AddScoped<ITestUserService, TestUserService>();
+        services.AddScoped<IOAuthClientService, OAuthClientService>();
         services.AddSingleton<IParticipantAgeRecalculationQueue, ParticipantAgeRecalculationQueue>();
         services.AddSingleton<IPointStandingsUpdateQueue, PointStandingsUpdateQueue>();
         services.AddHostedService<ParticipantAgeRecalculationWorker>();

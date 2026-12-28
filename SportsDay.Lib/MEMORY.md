@@ -17,3 +17,4 @@
 - `HouseMessageService` manages house-scoped Markdown messages; deletion is soft (`IsDeleted`) and normal reads exclude deleted messages.
 - `PointStandingsTriggerService` queues tournament, house, participant, and event point updates; `PointStandingsUpdateWorker` executes them outside request paths and notifies clients through the host-provided notifier. Tournament and house requests are throttled per target for five minutes.
 - Public dashboard leaderboard totals are calculated directly from active-tournament result points, so their display does not depend on persisted `TournamentHouseSummaries` having been rebuilt.
+- OAuth client registrations, authorization-code hashes, and consent decisions are persisted through `IOAuthClientService`; startup seeds configured legacy OAuth clients into `OAuthClients`.
