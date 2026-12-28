@@ -78,7 +78,7 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
     public async Task DynamicClientRegistration_PersistsClientNameAndShowsItOnConsentScreen()
     {
         var registration = await _client.PostAsync("/connect/register", new StringContent("""
-            { "client_name": "LAP MCP Collection", "redirect_uris": [ "https://oauth.pstmn.io/v1/callback" ], "grant_types": [ "authorization_code", "refresh_token" ], "response_types": [ "code" ], "token_endpoint_auth_method": "none", "scope": "mcp" }
+            { "client_name": "LAP MCP Collection", "redirect_uris": [ "https://oauth.pstmn.io/v1/browser-callback" ], "grant_types": [ "authorization_code", "refresh_token" ], "response_types": [ "code" ], "token_endpoint_auth_method": "none", "scope": "mcp" }
             """, Encoding.UTF8, "application/json"));
         var registrationDocument = JsonDocument.Parse(await registration.Content.ReadAsStringAsync());
         var clientId = registrationDocument.RootElement.GetProperty("client_id").GetString();
@@ -89,7 +89,7 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
         await SignInAsAdministratorAsync();
         const string verifier = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO1234567890";
         var challenge = Convert.ToBase64String(SHA256.HashData(Encoding.ASCII.GetBytes(verifier))).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        var consent = await _client.GetAsync($"/connect/authorize?response_type=code&client_id={Uri.EscapeDataString(clientId!)}&redirect_uri={Uri.EscapeDataString("https://oauth.pstmn.io/v1/callback")}&code_challenge={Uri.EscapeDataString(challenge)}&code_challenge_method=S256&scope=mcp");
+        var consent = await _client.GetAsync($"/connect/authorize?response_type=code&client_id={Uri.EscapeDataString(clientId!)}&redirect_uri={Uri.EscapeDataString("https://oauth.pstmn.io/v1/browser-callback")}&code_challenge={Uri.EscapeDataString(challenge)}&code_challenge_method=S256&scope=mcp");
         var content = await consent.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, consent.StatusCode);
@@ -99,7 +99,7 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
         var antiForgeryToken = Regex.Match(content, "name=\"__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
         var decision = await _client.PostAsync("/connect/authorize", new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["response_type"] = "code", ["client_id"] = clientId, ["redirect_uri"] = "https://oauth.pstmn.io/v1/callback",
+            ["response_type"] = "code", ["client_id"] = clientId, ["redirect_uri"] = "https://oauth.pstmn.io/v1/browser-callback",
             ["code_challenge"] = challenge, ["code_challenge_method"] = "S256",
             ["scope"] = "mcp", ["decision"] = "allow", ["__RequestVerificationToken"] = antiForgeryToken
         }));
@@ -109,7 +109,7 @@ public class SecurityEndpointsIntegrationTests : IClassFixture<SecurityEndpoints
         var code = QueryHelpers.ParseQuery(decision.Headers.Location!.Query)["code"].Single()!;
         var token = await _client.PostAsync("/connect/token", new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["grant_type"] = "authorization_code", ["client_id"] = clientId, ["redirect_uri"] = "https://oauth.pstmn.io/v1/callback",
+            ["grant_type"] = "authorization_code", ["client_id"] = clientId, ["redirect_uri"] = "https://oauth.pstmn.io/v1/browser-callback",
             ["code"] = code, ["code_verifier"] = verifier
         }));
         var tokenDocument = JsonDocument.Parse(await token.Content.ReadAsStringAsync());

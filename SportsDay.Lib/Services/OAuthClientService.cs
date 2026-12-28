@@ -128,11 +128,15 @@ public class OAuthClientService : IOAuthClientService
         {
             var codeHash = Hash(code);
             var grant = await _context.OAuthAuthorizationCodes.AsNoTracking().SingleOrDefaultAsync(item => item.CodeHash == codeHash);
-            if (grant == null || grant.RedeemedAt != null || grant.ExpiresAt <= DateTime.Now ||
-                !string.Equals(grant.ClientId, clientId, StringComparison.Ordinal) ||
-                !string.Equals(grant.RedirectUri, redirectUri, StringComparison.Ordinal) ||
-                !CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(grant.CodeChallenge), Encoding.ASCII.GetBytes(CreateCodeChallenge(codeVerifier))))
+            var isRedeemed = grant?.RedeemedAt != null;
+            var isExpired = grant?.ExpiresAt <= DateTime.Now;
+            var clientMatches = grant != null && string.Equals(grant.ClientId, clientId, StringComparison.Ordinal);
+            var redirectUriMatches = grant != null && string.Equals(grant.RedirectUri, redirectUri, StringComparison.Ordinal);
+            var pkceMatches = grant != null && CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(grant.CodeChallenge), Encoding.ASCII.GetBytes(CreateCodeChallenge(codeVerifier)));
+            if (grant == null || isRedeemed || isExpired || !clientMatches || !redirectUriMatches || !pkceMatches)
             {
+                _logger.LogWarning("OAuth authorization-code redemption rejected for client {ClientId}. CodeFound: {CodeFound}; Redeemed: {IsRedeemed}; Expired: {IsExpired}; ClientMatches: {ClientMatches}; RedirectUriMatches: {RedirectUriMatches}; PkceMatches: {PkceMatches}",
+                    clientId, grant != null, isRedeemed, isExpired, clientMatches, redirectUriMatches, pkceMatches);
                 return null;
             }
 
@@ -140,6 +144,7 @@ public class OAuthClientService : IOAuthClientService
                 item.Id == grant.Id && item.RedeemedAt == null && item.ExpiresAt > DateTime.Now);
             if (redeemableGrant == null)
             {
+                _logger.LogWarning("OAuth authorization-code redemption lost a concurrent redemption attempt for client {ClientId}", clientId);
                 return null;
             }
 
