@@ -1,7 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.EntityFrameworkCore;
-using SportsDay.Lib.Data;
 using SportsDay.Lib.Enums;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
@@ -17,20 +15,23 @@ namespace SportsDay.Web.Areas.Admin.Controllers
     public class TournamentsController : AdminBaseController
     {
         private readonly ITournamentService _tournamentService;
-        private readonly SportsDayDbContext _context;
+        private readonly IResultService _resultService;
+        private readonly IAnnouncementService _announcementService;
         private readonly IHubContext<SportsHub> _hubContext;
         private readonly IDashboardService _dashboardService;
         private readonly ILogger<TournamentsController> _logger;
 
         public TournamentsController(
             ITournamentService tournamentService,
-            SportsDayDbContext context,
+            IResultService resultService,
+            IAnnouncementService announcementService,
             IHubContext<SportsHub> hubContext,
             IDashboardService dashboardService,
             ILogger<TournamentsController> logger)
         {
             _tournamentService = tournamentService;
-            _context = context;
+            _resultService = resultService;
+            _announcementService = announcementService;
             _hubContext = hubContext;
             _dashboardService = dashboardService;
             _logger = logger;
@@ -179,15 +180,9 @@ namespace SportsDay.Web.Areas.Admin.Controllers
             await _tournamentService.EmptySummariesAsync(tournament.Id);
 
             var userName = User.Identity?.Name ?? "System";
-            // Get all houses
-            var houses = await _context.Houses.OrderBy(h => h.Name).ToListAsync();
-
-            // Get all results for this tournament with related data
-            var results = await _context.Results
-                .Include(r => r.House)
-                .Include(r => r.Event)
-                .Where(r => r.TournamentId == id && r.Placement.HasValue)
-                .ToListAsync();
+            var results = (await _resultService.GetByTournamentIdAsync(id))
+                .Where(result => result.Placement.HasValue)
+                .ToList();
 
             if (!results.Any())
             {
@@ -303,8 +298,7 @@ namespace SportsDay.Web.Areas.Admin.Controllers
                 CreatedAt = DateTime.Now
             };
 
-            _context.Announcements.Add(announcement);
-            await _context.SaveChangesAsync();
+            await _announcementService.CreateAsync(announcement);
 
             // Send real-time update
             await _hubContext.Clients.All.SendAsync("ReceiveAnnouncement");

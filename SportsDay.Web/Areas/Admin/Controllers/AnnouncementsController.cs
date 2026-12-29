@@ -1,10 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.EntityFrameworkCore;
-using SportsDay.Lib.Data;
 using SportsDay.Lib.Models;
-using SportsDay.Lib.Services;
 using SportsDay.Web.Hubs;
 using SportsDay.Lib.Enums;
 using SportsDay.Lib.Services.Interfaces;
@@ -16,24 +13,27 @@ namespace SportsDay.Web.Areas.Admin.Controllers;
 //[Authorize(Roles = "Administrator")]
 public class AnnouncementsController : AdminBaseController
 {
-    private readonly SportsDayDbContext _context;
     private readonly ITournamentService _tournamentService;
+    private readonly IAnnouncementService _announcementService;
     private readonly IHubContext<SportsHub> _hubContext;
     private readonly IAnnouncementMarkdownRenderer _markdownRenderer;
     private readonly IDashboardService _dashboardService;
+    private readonly ILogger<AnnouncementsController> _logger;
 
     public AnnouncementsController(
-        SportsDayDbContext context, 
         ITournamentService tournamentService,
+        IAnnouncementService announcementService,
         IHubContext<SportsHub> hubContext,
         IAnnouncementMarkdownRenderer markdownRenderer,
-        IDashboardService dashboardService)
+        IDashboardService dashboardService,
+        ILogger<AnnouncementsController> logger)
     {
-        _context = context;
         _tournamentService = tournamentService;
+        _announcementService = announcementService;
         _hubContext = hubContext;
         _markdownRenderer = markdownRenderer;
         _dashboardService = dashboardService;
+        _logger = logger;
     }
 
     public async Task<IActionResult> Index()
@@ -45,10 +45,7 @@ public class AnnouncementsController : AdminBaseController
             return RedirectToAction("Index", "Tournaments", new { area = "Admin" });
         }
 
-        var announcements = await _context.Announcements
-            .Where(a => a.TournamentId == activeTournament.Id)
-            .OrderByDescending(a => a.CreatedAt)
-            .ToListAsync();
+        var announcements = await _announcementService.GetByTournamentIdAsync(activeTournament.Id);
 
         ViewBag.ActiveTournament = activeTournament;
         return View(announcements);
@@ -78,11 +75,8 @@ public class AnnouncementsController : AdminBaseController
     {
         if (ModelState.IsValid)
         {
-            announcement.Id = Guid.NewGuid();
-            announcement.CreatedBy = "system";
-            announcement.CreatedAt = DateTime.UtcNow;
-            _context.Announcements.Add(announcement);
-            await _context.SaveChangesAsync();
+            announcement.CreatedBy = User.Identity?.Name ?? "system";
+            await _announcementService.CreateAsync(announcement);
             _dashboardService.InvalidateCache();
 
             // Send real-time update
@@ -95,7 +89,7 @@ public class AnnouncementsController : AdminBaseController
 
     public async Task<IActionResult> Edit(Guid id)
     {
-        var announcement = await _context.Announcements.FindAsync(id);
+        var announcement = await _announcementService.GetByIdAsync(id);
         if (announcement == null)
         {
             return NotFound();
@@ -117,10 +111,8 @@ public class AnnouncementsController : AdminBaseController
         {
             try
             {
-                announcement.UpdatedBy = "system";
-                announcement.UpdatedAt = DateTime.UtcNow;
-                _context.Update(announcement);
-                await _context.SaveChangesAsync();
+                announcement.UpdatedBy = User.Identity?.Name ?? "system";
+                await _announcementService.UpdateAsync(announcement);
                 _dashboardService.InvalidateCache();
 
                 // Send real-time update
@@ -128,13 +120,14 @@ public class AnnouncementsController : AdminBaseController
 
                 return RedirectToAction(nameof(Index));
             }
-            catch (DbUpdateConcurrencyException)
+            catch (KeyNotFoundException)
             {
-                if (!await _context.Announcements.AnyAsync(a => a.Id == id))
-                {
-                    return NotFound();
-                }
-                throw;
+                return NotFound();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating announcement {AnnouncementId}", id);
+                ModelState.AddModelError(string.Empty, "An error occurred while updating the announcement.");
             }
         }
         return View(announcement);
@@ -144,14 +137,12 @@ public class AnnouncementsController : AdminBaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var announcement = await _context.Announcements.FindAsync(id);
-        if (announcement == null)
+        if (await _announcementService.GetByIdAsync(id) == null)
         {
             return NotFound();
         }
 
-        _context.Announcements.Remove(announcement);
-        await _context.SaveChangesAsync();
+        await _announcementService.DeleteAsync(id);
         _dashboardService.InvalidateCache();
 
         // Send real-time update
@@ -164,14 +155,15 @@ public class AnnouncementsController : AdminBaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ToggleStatus(Guid id)
     {
-        var announcement = await _context.Announcements.FindAsync(id);
+        var announcement = await _announcementService.GetByIdAsync(id);
         if (announcement == null)
         {
             return NotFound();
         }
 
         announcement.IsEnabled = !announcement.IsEnabled;
-        await _context.SaveChangesAsync();
+        announcement.UpdatedBy = User.Identity?.Name ?? "system";
+        await _announcementService.UpdateAsync(announcement);
         _dashboardService.InvalidateCache();
 
         // Send real-time update

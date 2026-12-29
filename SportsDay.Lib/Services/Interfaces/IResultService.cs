@@ -10,6 +10,12 @@ namespace SportsDay.Lib.Services.Interfaces;
 /// </summary>
 public interface IResultService
 {
+    /// <summary>Gets results for a tournament with their display relationships.</summary>
+    Task<IEnumerable<Result>> GetByTournamentIdAsync(Guid tournamentId);
+
+    /// <summary>Gets a result with its display relationships.</summary>
+    Task<Result?> GetByIdWithDetailsAsync(Guid resultId);
+
     /// <summary>Creates a scored result for an event participant.</summary>
     Task<Result> CreateResultAsync(Guid eventId, Guid participantId, int? placement, decimal? speedOrDistance,
         string? resultLabel, bool isPublished, string createdBy);

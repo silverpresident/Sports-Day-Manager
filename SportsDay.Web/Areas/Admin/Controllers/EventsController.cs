@@ -3,9 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
-using SportsDay.Lib.Data;
 using SportsDay.Lib.Models;
-using SportsDay.Lib.Services;
 using SportsDay.Web.Hubs;
 using SportsDay.Lib.Enums;
 using SportsDay.Lib.Services.Interfaces;
@@ -19,30 +17,30 @@ namespace SportsDay.Web.Areas.Admin.Controllers;
 //[Authorize(Roles = "Administrator")]
 public class EventsController : AdminBaseController
 {
-    private readonly SportsDayDbContext _context;
     private readonly ITournamentService _tournamentService;
     private readonly IEventService _eventService;
     private readonly IParticipantService _participantService;
     private readonly IResultService _resultService;
+    private readonly IEventUpdateService _eventUpdateService;
     private readonly IHubContext<SportsHub> _hubContext;
     private readonly ILogger<EventsController> _logger;
     private readonly IDashboardService _dashboardService;
 
     public EventsController(
-        SportsDayDbContext context,
         ITournamentService tournamentService,
         IEventService eventService,
         IParticipantService participantService,
         IResultService resultService,
+        IEventUpdateService eventUpdateService,
         IHubContext<SportsHub> hubContext,
         ILogger<EventsController> logger,
         IDashboardService dashboardService)
     {
-        _context = context;
         _tournamentService = tournamentService;
         _eventService = eventService;
         _participantService = participantService;
         _resultService = resultService;
+        _eventUpdateService = eventUpdateService;
         _hubContext = hubContext;
         _logger = logger;
         _dashboardService = dashboardService;
@@ -251,8 +249,7 @@ public class EventsController : AdminBaseController
                 CreatedAt = DateTime.Now,
                 CreatedBy = evt.UpdatedBy
             };
-            _context.EventUpdates.Add(update);
-            await _context.SaveChangesAsync();
+            await _eventUpdateService.CreateAsync(update);
 
             await _hubContext.Clients.All.SendAsync("ReceiveEventUpdate", evt.Name, status.ToString());
             _logger.LogInformation("Event {EventId} status changed to {Status} by {User}", id, status, evt.UpdatedBy);
@@ -359,9 +356,7 @@ public class EventsController : AdminBaseController
             // If action is publish, mark event as published and create event update
             if (action == "publish")
             {
-                evt.IsPublished = true;
-                evt.Status = EventStatus.Scored;
-                await _context.SaveChangesAsync();
+                await _resultService.SetEventResultsPublicationAsync(id, true, updatedBy);
 
                 // Create event update
                 var update = new EventUpdate
@@ -372,8 +367,7 @@ public class EventsController : AdminBaseController
                     Message = $"Results published for {evt.Name}",
                     CreatedAt = DateTime.Now
                 };
-                _context.EventUpdates.Add(update);
-                await _context.SaveChangesAsync();
+                await _eventUpdateService.CreateAsync(update);
 
                 // Send real-time update
                 await _hubContext.Clients.All.SendAsync("ReceiveEventUpdate", evt.Name, "Results Published");

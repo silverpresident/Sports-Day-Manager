@@ -2,10 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.EntityFrameworkCore;
-using SportsDay.Lib.Data;
 using SportsDay.Lib.Models;
-using SportsDay.Lib.Services;
 using SportsDay.Web.Hubs;
 using SportsDay.Lib.Enums;
 using SportsDay.Lib.Services.Interfaces;
@@ -16,21 +13,30 @@ namespace SportsDay.Web.Areas.Admin.Controllers;
 //[Authorize(Roles = "Administrator")]
 public class ResultsController : AdminBaseController
 {
-    private readonly SportsDayDbContext _context;
     private readonly ITournamentService _tournamentService;
+    private readonly IEventService _eventService;
+    private readonly IParticipantService _participantService;
+    private readonly IHouseService _houseService;
+    private readonly IResultService _resultService;
     private readonly IHubContext<SportsHub> _hubContext;
     private readonly ILogger<ResultsController> _logger;
     private readonly IDashboardService _dashboardService;
 
     public ResultsController(
-        SportsDayDbContext context, 
         ITournamentService tournamentService,
+        IEventService eventService,
+        IParticipantService participantService,
+        IHouseService houseService,
+        IResultService resultService,
         IHubContext<SportsHub> hubContext,
         ILogger<ResultsController> logger,
         IDashboardService dashboardService)
     {
-        _context = context;
         _tournamentService = tournamentService;
+        _eventService = eventService;
+        _participantService = participantService;
+        _houseService = houseService;
+        _resultService = resultService;
         _hubContext = hubContext;
         _logger = logger;
         _dashboardService = dashboardService;
@@ -45,15 +51,7 @@ public class ResultsController : AdminBaseController
             return RedirectToAction("Index", "Tournaments", new { area = "Admin" });
         }
 
-        var results = await _context.Results
-            .Include(r => r.Event)
-            .Include(r => r.Participant)
-            .Include(r => r.House)
-            .Where(r => r.TournamentId == activeTournament.Id)
-            .OrderByDescending(r => r.Event.ScheduledTime)
-            .ThenBy(r => r.Event.Name)
-            .ThenBy(r => r.Placement)
-            .ToListAsync();
+        var results = await _resultService.GetByTournamentIdAsync(activeTournament.Id);
 
         ViewBag.ActiveTournament = activeTournament;
         return View(results);
@@ -71,7 +69,7 @@ public class ResultsController : AdminBaseController
             }
 
             await PopulateViewBagAsync(activeTournament.Id);
-            var hasEvents = await _context.Events.AnyAsync(e => e.TournamentId == activeTournament.Id);
+            var hasEvents = (await _eventService.GetByTournamentIdAsync(activeTournament.Id)).Any();
             if (!hasEvents)
             {
                 TempData["Info"] = "Create and start an event before recording results.";
@@ -92,97 +90,20 @@ public class ResultsController : AdminBaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Result result)
     {
-        //todo use the service insead of the context
         if (ModelState.IsValid)
         {
-            var evt = await _context.Events.FindAsync(result.EventId);
-            if (evt == null)
-            {
-                return NotFound();
-            }
-
-            result.Id = Guid.NewGuid();
-            result.CreatedBy = User.Identity?.Name ?? "system";
-            result.CreatedAt = DateTime.Now;
-
-            var recordHolder = await _context.Participants.FindAsync(result.ParticipantId);
-
-            // Handle special result statuses (DQ, DNF, DNS)
-            if (!string.IsNullOrEmpty(result.ResultLabel))
-            {
-                // For DQ, DNF, DNS - no points awarded, clear placement and speed/distance
-                result.Points = 0;
-                result.Placement = null;
-                result.SpeedOrDistance = null;
-                result.IsNewRecord = false;
-                
-                // Set IsDisqualified flag for DQ
-                if (result.ResultLabel == "DQ")
-                {
-                    result.IsDisqualified = true;
-                }
-            }
-            else
-            {
-                // Normal result - check for records and calculate points
-                result.IsDisqualified = false;
-                
-                // Check if this is a new record
-                if (evt.Type == EventType.Distance && result.SpeedOrDistance > (evt.Record ?? 0m))
-                {
-                    result.IsNewRecord = true;
-                    evt.Record = result.SpeedOrDistance;
-                    evt.RecordHolder = recordHolder?.FullName;
-                }
-                else if (evt.Type == EventType.Speed && result.SpeedOrDistance < (evt.Record ?? decimal.MaxValue))
-                {
-                    result.IsNewRecord = true;
-                    evt.Record = result.SpeedOrDistance;
-                    evt.RecordHolder = recordHolder?.FullName;
-                }
-
-                // Calculate points based on placement
-                if (result.Placement.HasValue)
-                {
-                    var points = evt.PointSystem.Split(',')
-                        .Select(int.Parse)
-                        .ToList();
-                    
-                    result.Points = result.Placement.Value <= points.Count
-                        ? points[result.Placement.Value - 1]
-                        : 0;
-                }
-            }
-
-            _context.Results.Add(result);
-            await _context.SaveChangesAsync();
-
-            // Create event update
-            var updateMessage = !string.IsNullOrEmpty(result.ResultLabel)
-                ? $"{recordHolder?.FullName} - {result.ResultLabel} in {evt.Name}"
-                : result.IsNewRecord
-                    ? $"New record set in {evt.Name}!"
-                    : $"New result recorded for {evt.Name}";
-
-            var update = new EventUpdate
-            {
-                Id = Guid.NewGuid(),
-                EventId = evt.Id,
-                TournamentId = evt.TournamentId,
-                Message = updateMessage,
-                CreatedAt = DateTime.Now
-            };
-            _context.EventUpdates.Add(update);
-            await _context.SaveChangesAsync();
+            var createdResult = await _resultService.CreateResultAsync(
+                result.EventId, result.ParticipantId, result.Placement, result.SpeedOrDistance,
+                result.ResultLabel, result.IsPublished, User.Identity?.Name ?? "system");
             _dashboardService.InvalidateCache();
 
             // Send real-time updates
-            var resultDisplay = !string.IsNullOrEmpty(result.ResultLabel)
-                ? result.ResultLabel
-                : (result.Placement?.ToString() ?? result.SpeedOrDistance?.ToString());
+            var resultDisplay = !string.IsNullOrEmpty(createdResult.ResultLabel)
+                ? createdResult.ResultLabel
+                : (createdResult.Placement?.ToString() ?? createdResult.SpeedOrDistance?.ToString());
             
-            await _hubContext.Clients.All.SendAsync("ReceiveResult", evt.Name,
-                recordHolder?.FullName,
+            await _hubContext.Clients.All.SendAsync("ReceiveResult", createdResult.Event.Name,
+                createdResult.Participant?.FullName,
                 resultDisplay);
 
             TempData["Success"] = "Result recorded successfully.";
@@ -195,11 +116,7 @@ public class ResultsController : AdminBaseController
 
     public async Task<IActionResult> Edit(Guid id)
     {
-        var result = await _context.Results
-            .Include(r => r.Event)
-            .Include(r => r.Participant)
-            .Include(r => r.House)
-            .FirstOrDefaultAsync(r => r.Id == id);
+        var result = await _resultService.GetByIdWithDetailsAsync(id);
 
         if (result == null)
         {
@@ -223,74 +140,26 @@ public class ResultsController : AdminBaseController
         {
             try
             {
-                var evt = await _context.Events.FindAsync(result.EventId);
-                if (evt == null)
-                {
-                    return NotFound();
-                }
-
-                // Handle special result statuses (DQ, DNF, DNS)
-                if (!string.IsNullOrEmpty(result.ResultLabel))
-                {
-                    // For DQ, DNF, DNS - no points awarded, clear placement and speed/distance
-                    result.Points = 0;
-                    result.Placement = null;
-                    result.SpeedOrDistance = null;
-                    result.IsNewRecord = false;
-                    
-                    // Set IsDisqualified flag for DQ
-                    if (result.ResultLabel == "DQ")
-                    {
-                        result.IsDisqualified = true;
-                    }
-                }
-                else
-                {
-                    // Normal result - calculate points based on placement
-                    result.IsDisqualified = false;
-                    
-                    if (result.Placement.HasValue)
-                    {
-                        var points = evt.PointSystem.Split(',')
-                            .Select(int.Parse)
-                            .ToList();
-                        
-                        result.Points = result.Placement.Value <= points.Count
-                            ? points[result.Placement.Value - 1]
-                            : 0;
-                    }
-                    else
-                    {
-                        result.Points = 0;
-                    }
-                }
-
-                result.UpdatedBy = User.Identity?.Name ?? "system";
-                result.UpdatedAt = DateTime.Now;
-                _context.Update(result);
-                await _context.SaveChangesAsync();
+                var updatedResult = await _resultService.UpdateResultAsync(
+                    id, result.ParticipantId, result.HouseId, result.Placement, result.SpeedOrDistance,
+                    result.ResultLabel, result.IsPublished, User.Identity?.Name ?? "system");
                 _dashboardService.InvalidateCache();
 
                 // Send real-time update
-                var resultParticipant = await _context.Participants.FindAsync(result.ParticipantId);
-                var resultDisplay = !string.IsNullOrEmpty(result.ResultLabel)
-                    ? result.ResultLabel
-                    : (result.Placement?.ToString() ?? result.SpeedOrDistance?.ToString());
+                var resultDisplay = !string.IsNullOrEmpty(updatedResult.ResultLabel)
+                    ? updatedResult.ResultLabel
+                    : (updatedResult.Placement?.ToString() ?? updatedResult.SpeedOrDistance?.ToString());
                 
-                await _hubContext.Clients.All.SendAsync("ReceiveResult", evt.Name,
-                    resultParticipant?.FullName,
+                await _hubContext.Clients.All.SendAsync("ReceiveResult", updatedResult.Event.Name,
+                    updatedResult.Participant?.FullName,
                     resultDisplay);
 
                 TempData["Success"] = "Result updated successfully.";
                 return RedirectToAction(nameof(Index));
             }
-            catch (DbUpdateConcurrencyException)
+            catch (KeyNotFoundException)
             {
-                if (!await _context.Results.AnyAsync(r => r.Id == id))
-                {
-                    return NotFound();
-                }
-                throw;
+                return NotFound();
             }
         }
 
@@ -302,14 +171,14 @@ public class ResultsController : AdminBaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var result = await _context.Results.FindAsync(id);
-        if (result == null)
+        try
+        {
+            await _resultService.DeleteResultAsync(id);
+        }
+        catch (KeyNotFoundException)
         {
             return NotFound();
         }
-
-        _context.Results.Remove(result);
-        await _context.SaveChangesAsync();
         _dashboardService.InvalidateCache();
         return RedirectToAction(nameof(Index));
     }
@@ -317,27 +186,24 @@ public class ResultsController : AdminBaseController
     private async Task PopulateViewBagAsync(Guid tournamentId)
     {
         // Get events for active tournament
-        var events = await _context.Events
-            .Where(e => e.TournamentId == tournamentId && e.Status == EventStatus.InProgress)
+        var events = (await _eventService.GetByTournamentIdAsync(tournamentId))
+            .Where(e => e.Status == EventStatus.InProgress)
             .OrderBy(e => e.GenderGroup)
             .ThenBy(e => e.Name)
-            .ToListAsync();
+            .ToList();
 
         ViewBag.Events = new SelectList(events, "Id", "Name");
 
         // Get participants
-        var participants = await _context.Participants
-            .Include(p => p.House)
+        var participants = (await _participantService.GetByTournamentIdAsync(tournamentId))
             .OrderBy(p => p.LastName)
             .ThenBy(p => p.FirstName)
-            .ToListAsync();
+            .ToList();
 
         ViewBag.Participants = new SelectList(participants, "Id", "FullName", null, "House.Name");
 
         // Get houses
-        var houses = await _context.Houses
-            .OrderBy(h => h.Name)
-            .ToListAsync();
+        var houses = await _houseService.GetAllAsync();
 
         ViewBag.Houses = new SelectList(houses, "Id", "Name");
     }

@@ -28,6 +28,48 @@ public class ResultService : IResultService
     }
 
     /// <inheritdoc />
+    public async Task<IEnumerable<Models.Result>> GetByTournamentIdAsync(Guid tournamentId)
+    {
+        try
+        {
+            return await _context.Results
+                .Include(result => result.Event)
+                .Include(result => result.Participant)
+                .Include(result => result.House)
+                .Where(result => result.TournamentId == tournamentId)
+                .OrderByDescending(result => result.Event.ScheduledTime)
+                .ThenBy(result => result.Event.Name)
+                .ThenBy(result => result.Placement)
+                .AsNoTracking()
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving results for tournament {TournamentId}", tournamentId);
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<Models.Result?> GetByIdWithDetailsAsync(Guid resultId)
+    {
+        try
+        {
+            return await _context.Results
+                .Include(result => result.Event)
+                .Include(result => result.Participant)
+                .Include(result => result.House)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(result => result.Id == resultId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving result {ResultId}", resultId);
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
     public async Task<Models.Result> CreateResultAsync(Guid eventId, Guid participantId, int? placement,
         decimal? speedOrDistance, string? resultLabel, bool isPublished, string createdBy)
     {
@@ -794,7 +836,8 @@ public class ResultService : IResultService
         }
 
         result.IsNewRecord = true;
-        evt.Record = result.SpeedOrDistance;
-        evt.RecordHolder = result.Participant?.FullName;
+        //evt.Record = result.SpeedOrDistance;
+        //evt.RecordHolder = result.Participant?.FullName;
+        //DO NOT change Event data; Event data holds info coming in
     }
 }
