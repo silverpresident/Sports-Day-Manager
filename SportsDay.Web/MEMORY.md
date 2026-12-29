@@ -40,4 +40,4 @@
 - MCP supports core scoring (`create_result`, `score_event`, `delete_result`), registration inspection, explicit participant house/tournament moves, role management, import rollback by returned event IDs, and annual tournament cloning. Tournament deletion remains intentionally unavailable.
 - MCP `publish_event_results` sets the event to `Scored` when publishing and to `Completed` when unpublishing; `set_event_publication` remains status-neutral.
 - The public Results summary shows scored/completed event progress; completed includes both `Completed` and `Scored` event statuses.
-- Public house member event participation is served by `HouseController.Participation` at `/House/Participation/{id}`.
+- Public house member event participation is served by `HouseController.Participation` at `/House/Participation/{id}`; active-tournament event results are served by `HouseController.Results` at `/House/Results/{id}`.

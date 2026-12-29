@@ -122,10 +122,10 @@ usable without authentication.
 
 - [ ] Events list shows active-tournament events with schedule/status and links to details.
 - [ ] Event details show event data/results; previous/next navigation works at both ends of the sequence.
-- [ ] Houses list shows every house; house details show active-tournament standings/results and link to participants/participation.
+- [ ] Houses list shows every house; house details show active-tournament standings and link to participants, participation, and results.
 - [ ] Public house-leader names use approved display names only; user IDs, usernames, and email addresses are never displayed.
 - [ ] With no scored results, overall/division standings show no ranking rather than every house as first; scored ties use the intended shared-rank presentation.
-- [ ] House participant and participation pages show only the selected house, use the active tournament, agree with dashboard athlete counts, and link to correct house/event details.
+- [ ] House participant, participation, and result pages show only the selected house, use the active tournament, agree with dashboard athlete counts, and link to correct house/event details.
 - [ ] Results and records lists support every supplied filter and reset, report accurate summary counts, and link to details.
 - [ ] Result detail links correctly to its house and event; record details link to the correct event.
 - [ ] Announcement list displays enabled announcements in expected priority/order; details open the selected item.

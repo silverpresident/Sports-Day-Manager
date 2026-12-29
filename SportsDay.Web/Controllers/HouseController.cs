@@ -11,16 +11,19 @@ public class HouseController : Controller
         private readonly ITournamentService _tournamentService;
         private readonly IHouseService _houseService;
         private readonly IParticipantService _participantService;
+        private readonly IResultService _resultService;
         private readonly ILogger<HouseController> _logger;
 
         public HouseController(
             IHouseService houseService,
             IParticipantService participantService,
+            IResultService resultService,
             ILogger<HouseController> logger,
             ITournamentService tournamentService)
         {
             _houseService = houseService;
             _participantService = participantService;
+            _resultService = resultService;
             _logger = logger;
             _tournamentService = tournamentService;
         }
@@ -81,6 +84,43 @@ public class HouseController : Controller
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error retrieving house members for house {HouseId}", id);
+                return View("Error");
+            }
+        }
+
+        /// <summary>
+        /// Displays active-tournament event results for the selected house.
+        /// </summary>
+        /// <param name="id">The house identifier.</param>
+        /// <returns>The house event results view.</returns>
+        public async Task<IActionResult> Results(int id)
+        {
+            try
+            {
+                var house = await _houseService.GetByIdAsync(id);
+                if (house == null)
+                {
+                    _logger.LogWarning("House not found with ID: {HouseId}", id);
+                    return NotFound();
+                }
+
+                var results = await _resultService.GetResultsByHouseAsync(id);
+                var model = new HouseEventResultsViewModel
+                {
+                    House = house,
+                    ActiveTournament = await _tournamentService.GetActiveTournamentAsync(),
+                    Results = results
+                        .OrderBy(result => result.EventNumber)
+                        .ThenBy(result => result.Placement)
+                        .ToList()
+                };
+
+                _logger.LogInformation("Loaded event results for {HouseName} (ID: {HouseId})", house.Name, id);
+                return View(model);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error retrieving event results for house {HouseId}", id);
                 return View("Error");
             }
         }

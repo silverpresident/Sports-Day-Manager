@@ -31,6 +31,12 @@
             <a asp-action="Details" asp-route-id="@Model.House.Id" class="btn btn-outline-success">
                 <i class="bi bi-house me-1"></i>House Details
             </a>
+            <a asp-action="Participants" asp-route-id="@Model.House.Id" class="btn btn-outline-success">
+                <i class="bi bi-people me-1"></i>View Members
+            </a>
+            <a asp-action="Results" asp-route-id="@Model.House.Id" class="btn btn-outline-success">
+                <i class="bi bi-list-ol me-1"></i>View Results
+            </a>
             <a asp-action="Index" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left me-1"></i>Back to Houses
             </a>
