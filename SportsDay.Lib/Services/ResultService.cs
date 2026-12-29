@@ -657,7 +657,7 @@ public class ResultService : IResultService
             .Include(r => r.Participant)
             .Include(r => r.House)
             .Include(r => r.Tournament)
-            .Where(r => r.TournamentId == activeTournament.Id && r.Placement.HasValue)
+            .Where(r => r.TournamentId == activeTournament.Id)
             .AsNoTracking();
 
         if (division.HasValue)
