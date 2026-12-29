@@ -17,14 +17,16 @@ namespace SportsDay.Lib.Migrations
                 nullable: true);
 
             migrationBuilder.Sql("""
-                WITH NumberedParticipants AS
+                ;WITH NumberedParticipants AS
                 (
                     SELECT Id,
                            ROW_NUMBER() OVER (PARTITION BY TournamentId ORDER BY CreatedAt, Id) AS NextParticipantNumber
                     FROM Participants
                 )
-                UPDATE NumberedParticipants
-                SET ParticipantNumber = NextParticipantNumber;
+                UPDATE Participants
+                SET ParticipantNumber = NumberedParticipants.NextParticipantNumber
+                FROM Participants
+                INNER JOIN NumberedParticipants ON NumberedParticipants.Id = Participants.Id;
                 """);
 
             migrationBuilder.AlterColumn<int>(
