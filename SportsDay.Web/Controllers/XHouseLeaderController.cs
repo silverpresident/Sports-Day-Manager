@@ -2,8 +2,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using SportsDay.Lib.Data;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
 
@@ -13,18 +11,24 @@ namespace SportsDay.Web.Controllers;
 public class XHouseLeaderController : Controller
 {
     private readonly IHouseLeaderService _houseLeaderService;
-    private readonly SportsDayDbContext _context;
+    private readonly IHouseService _houseService;
+    private readonly IParticipantService _participantService;
+    private readonly ITournamentService _tournamentService;
     private readonly UserManager<IdentityUser> _userManager;
     private readonly ILogger<XHouseLeaderController> _logger;
 
     public XHouseLeaderController(
         IHouseLeaderService houseLeaderService,
-        SportsDayDbContext context,
+        IHouseService houseService,
+        IParticipantService participantService,
+        ITournamentService tournamentService,
         UserManager<IdentityUser> userManager,
         ILogger<XHouseLeaderController> logger)
     {
         _houseLeaderService = houseLeaderService;
-        _context = context;
+        _houseService = houseService;
+        _participantService = participantService;
+        _tournamentService = tournamentService;
         _userManager = userManager;
         _logger = logger;
     }
@@ -47,7 +51,7 @@ public class XHouseLeaderController : Controller
         }
 
         ViewBag.Houses = new SelectList(
-            await _context.Houses.OrderBy(h => h.Name).ToListAsync(),
+            await _houseService.GetAllAsync(),
             "Id",
             "Name"
         );
@@ -77,7 +81,7 @@ public class XHouseLeaderController : Controller
             }
 
             // Verify house exists
-            var house = await _context.Houses.FindAsync(houseId);
+            var house = await _houseService.GetByIdAsync(houseId);
             if (house == null)
             {
                 TempData["Error"] = "Selected house not found.";
@@ -104,7 +108,7 @@ public class XHouseLeaderController : Controller
             TempData["Error"] = "An error occurred while registering. Please try again.";
 
             ViewBag.Houses = new SelectList(
-                await _context.Houses.OrderBy(h => h.Name).ToListAsync(),
+                await _houseService.GetAllAsync(),
                 "Id",
                 "Name"
             );
@@ -130,8 +134,7 @@ public class XHouseLeaderController : Controller
         }
 
         // Get active tournament
-        var activeTournament = await _context.Tournaments
-            .FirstOrDefaultAsync(t => t.IsActive);
+        var activeTournament = await _tournamentService.GetActiveTournamentAsync();
 
         if (activeTournament == null)
         {
@@ -141,13 +144,8 @@ public class XHouseLeaderController : Controller
         }
 
         // Get participants for this house in the active tournament
-        var participants = await _context.Participants
-            .Include(p => p.House)
-            .Include(p => p.Results)
-            .Where(p => p.HouseId == houseLeader.HouseId && p.TournamentId == activeTournament.Id)
-            .OrderBy(p => p.LastName)
-            .ThenBy(p => p.FirstName)
-            .ToListAsync();
+        var participants = await _participantService.GetByTournamentAndHouseAsync(
+            activeTournament.Id, houseLeader.HouseId);
 
         ViewBag.HouseLeader = houseLeader;
         ViewBag.ActiveTournament = activeTournament;

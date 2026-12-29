@@ -1,7 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.EntityFrameworkCore;
-using SportsDay.Lib.Data;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
 
@@ -11,17 +9,17 @@ namespace SportsDay.Web.Controllers;
 public class UpdateController : Controller
 {
     private readonly ILogger<UpdateController> _logger;
-    private readonly SportsDayDbContext _context;
     private readonly ITournamentService _tournamentService;
+    private readonly IEventUpdateService _eventUpdateService;
 
     public UpdateController(
         ILogger<UpdateController> logger,
-        SportsDayDbContext context,
-        ITournamentService tournamentService)
+        ITournamentService tournamentService,
+        IEventUpdateService eventUpdateService)
     {
         _logger = logger;
-        _context = context;
         _tournamentService = tournamentService;
+        _eventUpdateService = eventUpdateService;
     }
 
     public async Task<IActionResult> Index()
@@ -34,12 +32,7 @@ public class UpdateController : Controller
             return View();
         }
 
-        var updates = await _context.EventUpdates
-            .Include(u => u.Event)
-            .Include(u => u.Tournament)
-            .Where(u => u.TournamentId == activeTournament.Id)
-            .OrderByDescending(u => u.CreatedAt)
-            .ToListAsync();
+        var updates = await _eventUpdateService.GetByTournamentIdAsync(activeTournament.Id);
 
         ViewBag.ActiveTournament = activeTournament;
         ViewBag.Updates = updates;
@@ -55,12 +48,7 @@ public class UpdateController : Controller
             return PartialView("_UpdateStreamPartial", new List<EventUpdate>());
         }
 
-        var updates = await _context.EventUpdates
-            .Include(u => u.Event)
-            .Include(u => u.Tournament)
-            .Where(u => u.TournamentId == activeTournament.Id)
-            .OrderByDescending(u => u.CreatedAt)
-            .ToListAsync();
+        var updates = await _eventUpdateService.GetByTournamentIdAsync(activeTournament.Id);
 
         return PartialView("_UpdateStreamPartial", updates);
     }

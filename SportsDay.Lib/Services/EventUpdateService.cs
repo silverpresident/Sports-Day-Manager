@@ -28,6 +28,7 @@ public class EventUpdateService : IEventUpdateService
         {
             return await _context.EventUpdates.AsNoTracking()
                 .Include(update => update.Event)
+                .Include(update => update.Tournament)
                 .Where(update => update.TournamentId == tournamentId)
                 .OrderByDescending(update => update.CreatedAt)
                 .ToListAsync();

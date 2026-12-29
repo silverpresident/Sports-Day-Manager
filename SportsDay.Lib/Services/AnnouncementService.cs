@@ -39,6 +39,26 @@ public class AnnouncementService : IAnnouncementService
     }
 
     /// <inheritdoc />
+    public async Task<IEnumerable<Announcement>> GetActiveByTournamentIdAsync(Guid tournamentId, DateTime now)
+    {
+        try
+        {
+            return await _context.Announcements.AsNoTracking()
+                .Where(announcement => announcement.TournamentId == tournamentId
+                    && announcement.IsEnabled
+                    && (!announcement.ExpiresAt.HasValue || announcement.ExpiresAt > now))
+                .OrderByDescending(announcement => announcement.Priority)
+                .ThenByDescending(announcement => announcement.CreatedAt)
+                .ToListAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving active announcements for tournament {TournamentId}", tournamentId);
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
     public async Task<Announcement?> GetByIdAsync(Guid id)
     {
         try
@@ -48,6 +68,23 @@ public class AnnouncementService : IAnnouncementService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving announcement {AnnouncementId}", id);
+            throw;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<Announcement?> GetByIdWithTournamentAsync(Guid id)
+    {
+        try
+        {
+            return await _context.Announcements
+                .Include(announcement => announcement.Tournament)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(announcement => announcement.Id == id);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving announcement {AnnouncementId} with tournament", id);
             throw;
         }
     }

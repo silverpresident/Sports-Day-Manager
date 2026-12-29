@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using SportsDay.Lib.Data;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
 
@@ -11,17 +9,17 @@ namespace SportsDay.Web.Controllers;
 [AllowAnonymous]
 public class AnnouncementController : Controller
 {
-    private readonly SportsDayDbContext _context;
     private readonly ITournamentService _tournamentService;
+    private readonly IAnnouncementService _announcementService;
     private readonly ILogger<AnnouncementController> _logger;
 
     public AnnouncementController(
-        SportsDayDbContext context,
         ITournamentService tournamentService,
+        IAnnouncementService announcementService,
         ILogger<AnnouncementController> logger)
     {
-        _context = context;
         _tournamentService = tournamentService;
+        _announcementService = announcementService;
         _logger = logger;
     }
 
@@ -42,16 +40,11 @@ public class AnnouncementController : Controller
                 return View(new List<Announcement>());
             }
 
-            var announcements = await _context.Announcements
-                .Where(a => a.TournamentId == activeTournament.Id && a.IsEnabled)
-                .Where(a => !a.ExpiresAt.HasValue || a.ExpiresAt > DateTime.Now)
-                .OrderByDescending(a => a.Priority)
-                .ThenByDescending(a => a.CreatedAt)
-                .AsNoTracking()
-                .ToListAsync();
+            var announcements = await _announcementService.GetActiveByTournamentIdAsync(
+                activeTournament.Id, DateTime.Now);
 
             ViewBag.ActiveTournament = activeTournament;
-            _logger.LogInformation("Loaded {Count} announcements", announcements.Count);
+            _logger.LogInformation("Loaded {Count} announcements", announcements.Count());
 
             return View(announcements);
         }
@@ -72,10 +65,7 @@ public class AnnouncementController : Controller
         {
             _logger.LogInformation("Loading announcement details for {Id}", id);
 
-            var announcement = await _context.Announcements
-                .Include(a => a.Tournament)
-                .AsNoTracking()
-                .FirstOrDefaultAsync(a => a.Id == id);
+            var announcement = await _announcementService.GetByIdWithTournamentAsync(id);
 
             if (announcement == null)
             {

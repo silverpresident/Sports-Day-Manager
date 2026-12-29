@@ -2,8 +2,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using SportsDay.Lib.Data;
 using SportsDay.Lib.Enums;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
@@ -15,20 +13,20 @@ public class ParticipantController : Controller
 {
     private readonly IParticipantService _participantService;
     private readonly IHouseLeaderService _houseLeaderService;
-    private readonly SportsDayDbContext _context;
+    private readonly ITournamentService _tournamentService;
     private readonly UserManager<IdentityUser> _userManager;
     private readonly ILogger<ParticipantController> _logger;
 
     public ParticipantController(
         IParticipantService participantService,
         IHouseLeaderService houseLeaderService,
-        SportsDayDbContext context,
+        ITournamentService tournamentService,
         UserManager<IdentityUser> userManager,
         ILogger<ParticipantController> logger)
     {
         _participantService = participantService;
         _houseLeaderService = houseLeaderService;
-        _context = context;
+        _tournamentService = tournamentService;
         _userManager = userManager;
         _logger = logger;
     }
@@ -51,8 +49,7 @@ public class ParticipantController : Controller
         }
 
         // Get active tournament
-        var activeTournament = await _context.Tournaments
-            .FirstOrDefaultAsync(t => t.IsActive);
+        var activeTournament = await _tournamentService.GetActiveTournamentAsync();
 
         if (activeTournament == null)
         {
@@ -95,7 +92,7 @@ public class ParticipantController : Controller
             }
 
             // Verify tournament is active
-            var tournament = await _context.Tournaments.FindAsync(participant.TournamentId);
+            var tournament = await _tournamentService.GetTournamentByIdAsync(participant.TournamentId);
             if (tournament == null || !tournament.IsActive)
             {
                 TempData["Error"] = "The tournament is not active.";
@@ -117,7 +114,7 @@ public class ParticipantController : Controller
             TempData["Error"] = "An error occurred while registering the participant. Please try again.";
 
             var houseLeader = await _houseLeaderService.GetByUserIdAsync(userId);
-            var activeTournament = await _context.Tournaments.FirstOrDefaultAsync(t => t.IsActive);
+            var activeTournament = await _tournamentService.GetActiveTournamentAsync();
 
             ViewBag.HouseLeader = houseLeader;
             ViewBag.ActiveTournament = activeTournament;
