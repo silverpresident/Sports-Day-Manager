@@ -18,7 +18,9 @@
                                 <dt class="col-sm-3">House</dt>
                                 <dd class="col-sm-9">@Model.House.Name</dd>
                                 <dt class="col-sm-3">Gender</dt>
-                                <dd class="col-sm-9">@Model.Participant.GenderGroup</dd>
+                                <dd class="col-sm-9">
+                                     @Html.DisplayFor(model => Model.Participant.GenderGroup, "DivisionType")
+                                </dd>
                                 <dt class="col-sm-3">Class</dt>
                                 <dd class="col-sm-9">@Model.Participant.ClassGroupLabel</dd>
                                 <dt class="col-sm-3">Age</dt>
@@ -55,8 +57,15 @@
                                     {
                                         <tr>
                                             <td>@result.Event.EventNumber</td>
-                                            <td>@result.Event.Name</td>
-                                            <td>@result.Event.GenderGroup</td>
+                                            <td>
+                                                <a asp-controller="Events" asp-action="Details" asp-route-id="@result.Event.Id" 
+                                                       class="btn btn-link" title="View Event">
+                                                    @result.Event.Name
+                                                </a>
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(model => result.Event.GenderGroup, "DivisionTypeText")
+                                            </td>
                                             <td>@result.Event.ClassGroupLabel</td>
                                             <td>@(result.Placement?.ToString() ?? "—")</td>
                                             <td><span class="badge bg-success">@result.Points pts</span></td>
@@ -76,7 +85,8 @@
                     {
                         <div class="alert alert-secondary">This participant has not been assigned to any events.</div>
                     }
-
+                    
+                    <a asp-action="AssignEvent" asp-route-id="@Model.Participant.Id" class="btn btn-outline-success"  title="Assign to event"><i class="bi bi-calendar-plus me-2"></i>Add Event</a>
                     <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-2"></i>Back to Participants</a>
                 </div>
             </div>

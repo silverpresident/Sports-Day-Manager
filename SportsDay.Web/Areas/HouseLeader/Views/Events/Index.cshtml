@@ -49,31 +49,16 @@
                                                 <strong>@eventVm.Event.Name</strong>
                                             </td>
                                             <td>
-                                                @Html.DisplayNameFor(model => eventVm.Event.GenderGroup, "DivisionTypeText")
+                                                @Html.DisplayFor(model => eventVm.Event.GenderGroup, "DivisionTypeText")
                                             </td>
                                             <td>
-                                                <span class="badge bg-info">@eventVm.Event.ClassGroupLabel</span>
+                                                @eventVm.Event.ClassGroupLabel
                                             </td>
-                                            <td>@eventVm.Event.Category</td>
                                             <td>
-                                                @switch (eventVm.Event.Status)
-                                                {
-                                                    case EventStatus.Scheduled:
-                                                        <span class="badge bg-secondary">Scheduled</span>
-                                                        break;
-                                                    case EventStatus.InProgress:
-                                                        <span class="badge bg-warning text-dark">In Progress</span>
-                                                        break;
-                                                    case EventStatus.Completed:
-                                                        <span class="badge bg-success">Completed</span>
-                                                        break;
-                                                    case EventStatus.Scored:
-                                                        <span class="badge bg-warning text-dark">Scored</span>
-                                                        break;
-                                                    case EventStatus.Cancelled:
-                                                        <span class="badge bg-dark">Cancelled</span>
-                                                        break;
-                                                }
+                                                @Html.DisplayFor(model => eventVm.Event.Category, "EventCategory")
+                                            </td>
+                                            <td>
+                                                @Html.DisplayFor(model => eventVm.Event.Status, "EventStatus")
                                             </td>
                                             <td>
                                                 @if (eventVm.HouseParticipantCount > 0)
@@ -88,13 +73,13 @@
                                                 {
                                                     <small class="text-muted">/ @eventVm.Event.MaxParticipantsPerHouse max per house</small>
                                                 }
-                                                else if (eventVm.Event.ParticipantLimit > 0)
-                                                {
-                                                    <small class="text-muted">/ @eventVm.Event.ParticipantLimit total max</small>
-                                                }
                                             </td>
                                             <td>
                                                 <span class="badge bg-secondary">@eventVm.TotalParticipantCount</span>
+                                                @if (eventVm.Event.ParticipantLimit > 0)
+                                                {
+                                                    <small class="text-muted">/ @eventVm.Event.ParticipantLimit total max</small>
+                                                }
                                             </td>
                                             <td>
                                                 <div class="btn-group btn-group-sm" role="group">

@@ -1,0 +1,14 @@
+@model string?
+
+@{
+    var icon = Model?.ToLower() switch
+    {
+        "track" => "bi-signpost-split text-info",
+        "field" => "bi-bullseye text-primary",
+        _ => "bi-tag"
+    };
+}
+
+<span>
+    <i class="bi @icon"></i> @Model?.ToString()
+</span>

@@ -52,18 +52,7 @@
                                                 <strong>@participant.FullName</strong>
                                             </td>
                                             <td>
-                                                @if (participant.GenderGroup == DivisionType.Boys)
-                                                {
-                                                    <span class="badge bg-primary">Boys</span>
-                                                }
-                                                else if (participant.GenderGroup == DivisionType.Girls)
-                                                {
-                                                    <span class="badge bg-danger">Girls</span>
-                                                }
-                                                else
-                                                {
-                                                    <span class="badge bg-secondary">@participant.GenderGroup</span>
-                                                }
+                                                @Html.DisplayFor(model => participant.GenderGroup, "DivisionTypeText")
                                             </td>
                                             <td>
                                                 <span class="badge bg-info">@participant.ClassGroupLabel</span>
