@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
@@ -31,6 +32,7 @@ public class Result : BaseEntity
     public bool IsPublished { get; set; } = false;
 
     [MaxLength(10)]
+    [Description("null or status 'DQ', 'DNS', 'DNF'")]
     public string? ResultLabel { get; set; }
 
     [Required]

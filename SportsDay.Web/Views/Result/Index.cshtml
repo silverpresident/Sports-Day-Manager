@@ -69,7 +69,7 @@
 
     <!-- Summary Cards -->
     <div class="row mb-4">
-        <div class="col-md-3">
+        <div class="col-md">
             <div class="card border-success">
                 <div class="card-body text-center">
                     <i class="bi bi-list-check fs-1 text-success mb-2"></i>
@@ -78,7 +78,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-md">
             <div class="card border-warning">
                 <div class="card-body text-center">
                     <i class="bi bi-trophy-fill fs-1 text-warning mb-2"></i>
@@ -87,7 +87,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-md">
             <div class="card border-danger">
                 <div class="card-body text-center">
                     <i class="bi bi-star-fill fs-1 text-danger mb-2"></i>
@@ -96,12 +96,21 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-md">
             <div class="card border-primary">
                 <div class="card-body text-center">
                     <i class="bi bi-calculator fs-1 text-primary mb-2"></i>
                     <h3 class="mb-0">@Model.TotalPoints</h3>
                     <small class="text-muted">Total Points</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <i class="bi bi-clipboard2-check fs-1 text-success mb-2"></i>
+                    <h3 class="mb-0">@Model.ScoredEventCount / @Model.CompletedEventCount</h3>
+                    <small class="text-muted">Events Scored / Completed</small>
                 </div>
             </div>
         </div>

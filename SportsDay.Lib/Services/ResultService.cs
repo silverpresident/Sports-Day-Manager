@@ -48,9 +48,14 @@ public class ResultService : IResultService
 
             var result = new Models.Result
             {
-                Id = Guid.NewGuid(), EventId = eventId, ParticipantId = participantId, HouseId = participant.HouseId,
-                TournamentId = evt.TournamentId, Placement = placement, SpeedOrDistance = speedOrDistance,
-                ResultLabel = string.IsNullOrWhiteSpace(resultLabel) ? null : resultLabel, IsPublished = isPublished,
+                Id = Guid.NewGuid(), 
+                EventId = eventId, 
+                ParticipantId = participantId, 
+                HouseId = participant.HouseId,
+                TournamentId = evt.TournamentId, Placement = placement, 
+                SpeedOrDistance = speedOrDistance,
+                ResultLabel = string.IsNullOrWhiteSpace(resultLabel) ? null : resultLabel.ToUpperInvariant(), 
+                IsPublished = isPublished,
                 CreatedAt = DateTime.Now, CreatedBy = createdBy
             };
             if (result.ResultLabel != null)
@@ -149,7 +154,7 @@ public class ResultService : IResultService
                 {
                     result.Points = 0;
                     result.Placement = null;
-                    result.SpeedOrDistance = null;
+                    //result.SpeedOrDistance = null; // keep measurement even if DQ
                     result.IsNewRecord = false;
                     result.IsDisqualified = result.ResultLabel == "DQ";
                 }
@@ -231,7 +236,7 @@ public class ResultService : IResultService
             {
                 result.Points = 0;
                 result.Placement = null;
-                result.SpeedOrDistance = null;
+                //result.SpeedOrDistance = null; //keep even if
                 result.IsNewRecord = false;
                 result.IsDisqualified = result.ResultLabel == "DQ";
             }
@@ -276,6 +281,15 @@ public class ResultService : IResultService
             var houseStandings = activeTournament == null
                 ? Enumerable.Empty<HouseStandingViewModel>()
                 : await GetHouseStandingsAsync(activeTournament.Id);
+            var scoredEventCount = activeTournament == null
+                ? 0
+                : await _context.Events.CountAsync(evt =>
+                    evt.TournamentId == activeTournament.Id && evt.Status == EventStatus.Scored);
+            var completedEventCount = activeTournament == null
+                ? 0
+                : await _context.Events.CountAsync(evt =>
+                    evt.TournamentId == activeTournament.Id
+                    && (evt.Status == EventStatus.Completed || evt.Status == EventStatus.Scored));
 
             return new ResultsIndexViewModel
             {
@@ -289,7 +303,9 @@ public class ResultService : IResultService
                 SelectedCategory = category,
                 SelectedHouseId = houseId,
                 SelectedEventId = eventId,
-                ActiveTournamentName = activeTournament?.Name
+                ActiveTournamentName = activeTournament?.Name,
+                ScoredEventCount = scoredEventCount,
+                CompletedEventCount = completedEventCount
             };
         }
         catch (Exception ex)

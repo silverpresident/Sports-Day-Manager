@@ -92,6 +92,7 @@ public class ResultsController : AdminBaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Result result)
     {
+        //todo use the service insead of the context
         if (ModelState.IsValid)
         {
             var evt = await _context.Events.FindAsync(result.EventId);

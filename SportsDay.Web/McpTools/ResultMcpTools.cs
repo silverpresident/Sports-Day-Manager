@@ -72,7 +72,8 @@ namespace SportsDay.Web.McpTools
         [McpServerTool(Name = "create_result")]
         [Description("Records a result for an event participant. Requires Administrator role.")]
         public async Task<McpResultResponse> CreateResultAsync(Guid eventId, Guid participantId, int? placement,
-            decimal? speedOrDistance, bool isPublished, string? resultLabel = null)
+            decimal? speedOrDistance, bool isPublished, 
+            [Description("Null or status 'DQ' for disqualified, 'DNS' for did not start, 'DNF'  for did not finish")] string? resultLabel = null)
         {
             _authorizationService.RequireAdministrator("create_result");
             return (await _resultService.CreateResultAsync(eventId, participantId, placement, speedOrDistance,
@@ -116,6 +117,7 @@ namespace SportsDay.Web.McpTools
             int? placement,
             decimal? speedOrDistance,
             bool isPublished,
+            [Description("Null or status 'DQ' for disqualified, 'DNS' for did not start, 'DNF'  for did not finish")] 
             string? resultLabel = null)
         {
             _authorizationService.RequireAdministrator("update_result");

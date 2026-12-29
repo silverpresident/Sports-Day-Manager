@@ -260,6 +260,16 @@ public class ResultsIndexViewModel
     public string? ActiveTournamentName { get; set; }
 
     /// <summary>
+    /// Number of completed events whose results have been scored.
+    /// </summary>
+    public int ScoredEventCount { get; set; }
+
+    /// <summary>
+    /// Number of completed events, including events whose results have been scored.
+    /// </summary>
+    public int CompletedEventCount { get; set; }
+
+    /// <summary>
     /// Total count of results.
     /// </summary>
     public int TotalResultCount => Results.Count();

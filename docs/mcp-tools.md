@@ -44,6 +44,11 @@ The names below are the MCP names exposed by the server, rather than C# method n
 | Dashboards | `get_admin_dashboard_summary`, `get_public_dashboard_summary` |
 | System | `whoami`, `get_server_info` |
 
+## Tool parameters
+
+- ResultLabel (for create_result and update_result) Null or status 'DQ' for disqualified, 'DNS' for did not start, 'DNF'  for did not finish";
+
+
 ## Tool authorization
 
 - Administrator-only: tournament creation, updates, and activation; all-event and all-template reads; event and template creation, updates, deletion, status changes, and imports; house and house-leader management; user/role inspection; announcement, event-update, class-group, and house-message creation/update/deletion; standings rebuilds and queued standings updates; and result updates.

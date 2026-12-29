@@ -39,3 +39,4 @@
 - MCP participant, event-detail, event-update, house-leader, result-update, standings-refresh, and dashboard tools return flat MCP response models. Do not return EF entities with navigation properties from MCP tools because relationship fix-up creates circular serialization graphs.
 - MCP supports core scoring (`create_result`, `score_event`, `delete_result`), registration inspection, explicit participant house/tournament moves, role management, import rollback by returned event IDs, and annual tournament cloning. Tournament deletion remains intentionally unavailable.
 - MCP `publish_event_results` sets the event to `Scored` when publishing and to `Completed` when unpublishing; `set_event_publication` remains status-neutral.
+- The public Results summary shows scored/completed event progress; completed includes both `Completed` and `Scored` event statuses.

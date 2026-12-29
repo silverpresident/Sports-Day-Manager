@@ -69,10 +69,15 @@
                             foreach (var evt in Model)
                             {
                                 <tr>
-                                    <td>@evt.Name
-                                        <span>(# @evt.EventNumber)</span>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@evt.Id" class="btn btn-sm btn-outline-success btn-action me-2" aria-label="View event details">
+                                            @evt.Name
+                                            <span>(#@evt.EventNumber)</span>
+                                        </a>
                                     </td>
-                                    <td>@evt.Division</td>
+                                    <td>
+                                        Html.DisplayFor(modelItem => evt.Division, "DivisionTypeText");
+                                    </td>
                                     <td>
                                         @evt.ClassGroupLabel
                                     </td>
