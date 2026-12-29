@@ -49,18 +49,7 @@
                                                 <strong>@eventVm.Event.Name</strong>
                                             </td>
                                             <td>
-                                                @if (eventVm.Event.GenderGroup == DivisionType.Boys)
-                                                {
-                                                    <span class="badge bg-primary">Boys</span>
-                                                }
-                                                else if (eventVm.Event.GenderGroup == DivisionType.Girls)
-                                                {
-                                                    <span class="badge bg-danger">Girls</span>
-                                                }
-                                                else
-                                                {
-                                                    <span class="badge bg-secondary">@eventVm.Event.GenderGroup</span>
-                                                }
+                                                @Html.DisplayNameFor(model => eventVm.Event.GenderGroup, "DivisionTypeText")
                                             </td>
                                             <td>
                                                 <span class="badge bg-info">@eventVm.Event.ClassGroupLabel</span>
