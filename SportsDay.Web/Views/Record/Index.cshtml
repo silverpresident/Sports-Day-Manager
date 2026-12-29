@@ -177,7 +177,7 @@
                                         <span class="badge bg-warning text-dark ms-1">NEW</span>
                                     </td>
                                     <td>
-                                        Html.DisplayFor(modelItem => record.Division, "DivisionTypeText");
+                                        @Html.DisplayFor(modelItem => record.Division, "DivisionTypeText")
                                     </td>
                                     <td>
                                         @record.ClassGroupLabel
@@ -257,7 +257,7 @@
                                         <strong>@record.EventName</strong>
                                     </td>
                                     <td>
-                                        Html.DisplayFor(modelItem => record.Division, "DivisionTypeText");
+                                        @Html.DisplayFor(modelItem => record.Division, "DivisionTypeText")
                                     </td>
                                     <td>
                                         @record.ClassGroupLabel

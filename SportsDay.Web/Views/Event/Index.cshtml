@@ -73,10 +73,10 @@
                                         <a asp-action="Details" asp-route-id="@evt.Id" class="text-decoration-none me-2" aria-label="View event details">
                                             @evt.Name
                                         </a>
-                                            <span>(#@evt.EventNumber)</span>
+                                        <span>(#@evt.EventNumber)</span>
                                     </td>
                                     <td>
-                                        @Html.DisplayFor(modelItem => evt.Division, "DivisionTypeText");
+                                        @Html.DisplayFor(modelItem => evt.Division, "DivisionTypeText")
                                     </td>
                                     <td>
                                         @evt.ClassGroupLabel
