@@ -178,18 +178,7 @@
                                         <span class="badge bg-warning text-dark ms-1">NEW</span>
                                     </td>
                                     <td>
-                                        @{
-                                            var (divIcon, divClass) = record.Division switch
-                                            {
-                                                DivisionType.Boys => ("bi-gender-male", "text-primary"),
-                                                DivisionType.Girls => ("bi-gender-female", "text-danger"),
-                                                DivisionType.Open => ("bi-gender-ambiguous", "text-success"),
-                                                _ => ("bi-question-circle", "text-secondary")
-                                            };
-                                        }
-                                        <span class="@divClass">
-                                            <i class="bi @divIcon me-1"></i>@record.Division
-                                        </span>
+                                        Html.DisplayFor(modelItem => record.Division, "DivisionTypeText");
                                     </td>
                                     <td>
                                         @record.ClassGroupLabel
@@ -269,18 +258,7 @@
                                         <strong>@record.EventName</strong>
                                     </td>
                                     <td>
-                                        @{
-                                            var (existDivIcon, existDivClass) = record.Division switch
-                                            {
-                                                DivisionType.Boys => ("bi-gender-male", "text-primary"),
-                                                DivisionType.Girls => ("bi-gender-female", "text-danger"),
-                                                DivisionType.Open => ("bi-gender-ambiguous", "text-success"),
-                                                _ => ("bi-question-circle", "text-secondary")
-                                            };
-                                        }
-                                        <span class="@existDivClass">
-                                            <i class="bi @existDivIcon me-1"></i>@record.Division
-                                        </span>
+                                        Html.DisplayFor(modelItem => record.Division, "DivisionTypeText");
                                     </td>
                                     <td>
                                         @record.ClassGroupLabel

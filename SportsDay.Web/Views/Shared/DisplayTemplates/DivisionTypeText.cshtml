@@ -1,0 +1,23 @@
+@model SportsDay.Lib.Enums.DivisionType
+
+@{
+    var badgeClass = Model switch
+    {
+        SportsDay.Lib.Enums.DivisionType.Boys => "text-primary",
+        SportsDay.Lib.Enums.DivisionType.Girls => "text-danger",
+        SportsDay.Lib.Enums.DivisionType.Open => "text-success",
+        _ => "bg-secondary"
+    };
+
+    var icon = Model switch
+    {
+        SportsDay.Lib.Enums.DivisionType.Boys => "bi-gender-male",
+        SportsDay.Lib.Enums.DivisionType.Girls => "bi-gender-female",
+        SportsDay.Lib.Enums.DivisionType.Open => "bi-people-fill", //bi-gender-ambiguous
+        _ => "bi-people-fill"
+    };
+}
+
+<span class="@badgeClass">
+    <i class="bi @icon me-1"></i> @Model.ToString()
+</span>
