@@ -44,6 +44,10 @@ The names below are the MCP names exposed by the server, rather than C# method n
 | Dashboards | `get_admin_dashboard_summary`, `get_public_dashboard_summary` |
 | System | `whoami`, `get_server_info` |
 
+## Prompt catalogue
+
+`create_point_standings_announcement` prepares a Markdown announcement from live active-tournament data. It instructs the MCP client to obtain the active tournament, current event statuses, and house rankings; report both the `Scored` event count and the completed-event count (the combined `Completed` and `Scored` statuses); and list ranked house point totals. The prompt produces a draft for review and only directs the client to call the administrator-only `create_announcement` tool after the user explicitly approves publication. It accepts optional additional instructions for the announcement wording, audience, or publication.
+
 ## Tool parameters
 
 - ResultLabel (for create_result and update_result) Null or status 'DQ' for disqualified, 'DNS' for did not start, 'DNF'  for did not finish";

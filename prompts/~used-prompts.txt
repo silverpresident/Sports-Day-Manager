@@ -201,3 +201,5 @@ Add a ParticipantNumber to the Participant entity.
 The number should be assigned by the system when the Participant is added as the next number in a sequence within the tournament.
 also display the participantNumber at relevant points in the app.
 ===
+Create an MCP prompt to generate an point standings announcement 
+Some thing along the lines of "Create an announcement with current point standings. Include the number of events scored and number completed in the anouncements"
