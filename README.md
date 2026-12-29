@@ -28,9 +28,9 @@ A .NET 10 MVC application for managing St. Jago High School's annual sports day 
 
 ### House Leader Portal
 - **Self-Registration** - Users can register as house leaders
-- **Participant Management** - Add, edit, and delete house participants
+- **Participant Management** - Add and edit house participants; delete only participants not assigned to events
 - **Event Registration** - Register participants to events with eligibility checking
-- **Dashboard** - House overview with statistics and quick actions
+- **Dashboard** - House overview with statistics, quick actions, and linked instructions
 - **Messages** - View and acknowledge messages for the selected house
 
 ### Technical Features

@@ -106,6 +106,14 @@ public class DashboardController : HouseLeaderBaseController
         return View(viewModel);
     }
 
+    /// <summary>
+    /// Displays guidance for managing a house during the active tournament.
+    /// </summary>
+    public IActionResult Instructions()
+    {
+        return View();
+    }
+
     #region House Selection
 
     /// <summary>

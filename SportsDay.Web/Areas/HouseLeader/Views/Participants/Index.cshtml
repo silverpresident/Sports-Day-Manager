@@ -86,10 +86,20 @@
                                                        class="btn btn-outline-success" title="Assign to event">
                                                         <i class="bi bi-calendar-plus"></i>
                                                     </a>
-                                                    <a asp-action="Delete" asp-route-id="@participant.Id" 
-                                                       class="btn btn-outline-danger" title="Delete">
-                                                        <i class="bi bi-trash"></i>
-                                                    </a>
+                                                    @if (participant.Results.Any())
+                                                    {
+                                                        <button type="button" class="btn btn-outline-danger" disabled
+                                                                title="Remove the participant from all events before deleting">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <a asp-action="Delete" asp-route-id="@participant.Id"
+                                                           class="btn btn-outline-danger" title="Delete">
+                                                            <i class="bi bi-trash"></i>
+                                                        </a>
+                                                    }
                                                 </div>
                                             </td>
                                         </tr>

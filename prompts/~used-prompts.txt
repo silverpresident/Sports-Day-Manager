@@ -191,3 +191,8 @@ For each trigger it should
 ===
 In the public HouseController
 - Rename the "Results" action to "Participation". Update the links.
+- Create a new action called "Results" which list event result for the selected house. Add the link to the index, detail and other relvant pages.
+===
+In the HouseLeader area
+- In the participant controller, prevent deleting athlete who are assigned to events.
+- Create an instruction page for house leader, place a link to it on the dashboard

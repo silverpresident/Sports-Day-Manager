@@ -14,6 +14,7 @@ The House Leader Area is a dedicated section of the Sports Day Manager applicati
 ### 2. Dashboard
 - Overview of house statistics (participants, points, events entered)
 - Quick access to common actions
+- Linked instructions covering participant, event-registration, and message workflows
 - Recent participants list
 - Active tournament information
 
@@ -26,7 +27,7 @@ The House Leader Area is a dedicated section of the Sports Day Manager applicati
   - Date of birth and age group
   - Optional notes
 - **Edit Participant**: Update participant information
-- **Delete Participant**: Remove participants (with confirmation)
+- **Delete Participant**: Remove participants without event assignments (with confirmation). Assigned participants must be unregistered from every event first.
 
 ### 4. Event Management
 - **View Events**: List all events in the active tournament with:
@@ -48,6 +49,7 @@ All House Leader area URLs are prefixed with `/HouseLeader/`:
 | URL | Description |
 |-----|-------------|
 | `/HouseLeader/Dashboard` | Main dashboard |
+| `/HouseLeader/Dashboard/Instructions` | House leader instructions |
 | `/HouseLeader/Dashboard/Register` | Register as house leader |
 | `/HouseLeader/Dashboard/Unregister` | Unregister as house leader |
 | `/HouseLeader/Participants` | List participants |
@@ -66,6 +68,7 @@ The House Leader area requires authentication. The base controller currently app
 
 ### DashboardController
 - `Index()` - Main dashboard with house overview
+- `Instructions()` - Guidance for participant, event-registration, and message workflows
 - `Register()` - GET/POST for house leader registration
 - `Unregister()` - GET/POST for house leader unregistration
 
@@ -116,6 +119,7 @@ The House Leader area uses a dedicated layout (`_HouseLeaderLayout.cshtml`) with
 4. **Event Eligibility**: Participants can only be registered for events matching their gender and class
 5. **Participant Limits**: Events may have limits on participants per house
 6. **Result Protection**: Participants with recorded results cannot be unregistered from events
+7. **Deletion Protection**: Participants assigned to events cannot be deleted until every event assignment is removed
 
 ## Security Considerations
 

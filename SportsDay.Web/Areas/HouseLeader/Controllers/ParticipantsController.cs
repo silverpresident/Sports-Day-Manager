@@ -305,6 +305,12 @@ public class ParticipantsController : HouseLeaderBaseController
             return RedirectToAction(nameof(Index));
         }
 
+        if (participant.Results.Any())
+        {
+            TempData["Error"] = "Participants assigned to events cannot be deleted. Remove their event assignments first.";
+            return RedirectToAction(nameof(Index));
+        }
+
         ViewBag.House = selectedHouse;
         return View(participant);
     }
@@ -338,6 +344,12 @@ public class ParticipantsController : HouseLeaderBaseController
             if (participant.HouseId != selectedHouse.Id)
             {
                 TempData["Error"] = "You can only delete participants from your own house.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (participant.Results.Any())
+            {
+                TempData["Error"] = "Participants assigned to events cannot be deleted. Remove their event assignments first.";
                 return RedirectToAction(nameof(Index));
             }
 
