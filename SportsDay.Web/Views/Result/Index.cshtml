@@ -264,11 +264,10 @@
                                                 Name = result.HouseName
                                             };
                                         }
-                                        @Html.DisplayFor(modelItem => House, "House") 
-                                    
+                                        @Html.DisplayFor(modelItem => House, "House")
                                     </td>
                                     <td>
-                                        <a asp-controller="Event" asp-action="Details" asp-route-id="@result.EventId" class="btn btn-sm btn-outline-success btn-action me-2" aria-label="View event details">
+                                        <a asp-controller="Event" asp-action="Details" asp-route-id="@result.EventId" class="text-decoration-none me-2" aria-label="View event details">
                                         <strong>@result.EventName</strong>
                                         @if (result.EventNumber.HasValue)
                                         {

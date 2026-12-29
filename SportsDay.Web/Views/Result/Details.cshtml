@@ -1,5 +1,6 @@
 @model SportsDay.Lib.ViewModels.ResultViewModel
 @using SportsDay.Lib.Enums
+@using SportsDay.Lib.ViewModels
 @{
     ViewData["Title"] = $"Result - {Model.ParticipantName}";
 }
@@ -241,9 +242,15 @@
                                 <div>
                                     <h4 class="mb-1">@Model.ParticipantName</h4>
                                     <p class="text-muted mb-0">
-                                        <span class="badge" style="background-color: @Model.HouseColor; color: white;">
-                                            <i class="bi bi-house-fill me-1"></i>@Model.HouseName
-                                        </span>
+                                        
+                                       @{
+                                            var House = new ResultHouseModel()
+                                            {
+                                                Color = Model.HouseColor,
+                                                Name = Model.HouseName
+                                            };
+                                        }
+                                        @Html.DisplayFor(modelItem => House, "House")
                                     </p>
                                 </div>
                             </div>
