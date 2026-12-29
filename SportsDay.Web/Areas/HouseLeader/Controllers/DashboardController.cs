@@ -3,8 +3,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.EntityFrameworkCore;
-using SportsDay.Lib.Data;
 using SportsDay.Lib.Enums;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
@@ -27,7 +25,7 @@ public class DashboardController : HouseLeaderBaseController
     private readonly IEventService _eventService;
     private readonly IHouseMessageService _houseMessageService;
     private readonly ITournamentService _tournamentService;
-    private readonly SportsDayDbContext _context;
+    private readonly IResultService _resultService;
     private readonly UserManager<IdentityUser> _userManager;
     private readonly SignInManager<IdentityUser> _signInManager;
     private readonly ILogger<DashboardController> _logger;
@@ -40,7 +38,7 @@ public class DashboardController : HouseLeaderBaseController
         IEventService eventService,
         IHouseMessageService houseMessageService,
         ITournamentService tournamentService,
-        SportsDayDbContext context,
+        IResultService resultService,
         UserManager<IdentityUser> userManager,
         SignInManager<IdentityUser> signInManager,
         ILogger<DashboardController> logger)
@@ -51,7 +49,7 @@ public class DashboardController : HouseLeaderBaseController
         _eventService = eventService;
         _houseMessageService = houseMessageService;
         _tournamentService = tournamentService;
-        _context = context;
+        _resultService = resultService;
         _userManager = userManager;
         _signInManager = signInManager;
         _logger = logger;
@@ -98,11 +96,11 @@ public class DashboardController : HouseLeaderBaseController
 
             var events = await _eventService.GetByTournamentIdAsync(activeTournament.Id);
             viewModel.TotalEvents = events.Count();
-            viewModel.EventsWithParticipants = await _context.Results
-                .Where(r => r.TournamentId == activeTournament.Id && r.HouseId == houseId)
-                .Select(r => r.EventId)
+            viewModel.EventsWithParticipants = (await _resultService.GetByTournamentIdAsync(activeTournament.Id))
+                .Where(result => result.HouseId == houseId)
+                .Select(result => result.EventId)
                 .Distinct()
-                .CountAsync();
+                .Count();
         }
 
         return View(viewModel);

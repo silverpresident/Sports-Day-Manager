@@ -1,7 +1,5 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using SportsDay.Lib.Data;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
 using SportsDay.Lib.ViewModels;
@@ -20,7 +18,6 @@ public class EventsController : HouseLeaderBaseController
     private readonly IParticipantService _participantService;
     private readonly IEventService _eventService;
     private readonly ITournamentService _tournamentService;
-    private readonly SportsDayDbContext _context;
     private readonly UserManager<IdentityUser> _userManager;
     private readonly ILogger<EventsController> _logger;
 
@@ -30,7 +27,6 @@ public class EventsController : HouseLeaderBaseController
         IParticipantService participantService,
         IEventService eventService,
         ITournamentService tournamentService,
-        SportsDayDbContext context,
         UserManager<IdentityUser> userManager,
         ILogger<EventsController> logger)
     {
@@ -39,7 +35,6 @@ public class EventsController : HouseLeaderBaseController
         _participantService = participantService;
         _eventService = eventService;
         _tournamentService = tournamentService;
-        _context = context;
         _userManager = userManager;
         _logger = logger;
     }
@@ -64,23 +59,17 @@ public class EventsController : HouseLeaderBaseController
 
         foreach (var evt in events.OrderBy(e => e.EventNumber))
         {
-            // Get participants registered for this event from this house
-            var houseParticipants = await _context.Results
-                .Include(r => r.Participant)
-                .Where(r => r.EventId == evt.Id && r.HouseId == selectedHouse.Id)
-                .Select(r => r.Participant)
-                .ToListAsync();
-
-            // Get total participants for this event
-            var totalParticipants = await _context.Results
-                .Where(r => r.EventId == evt.Id)
-                .CountAsync();
+            var registrations = await _eventService.GetRegistrationsByEventAsync(evt.Id);
+            var houseParticipants = registrations
+                .Where(result => result.HouseId == selectedHouse.Id)
+                .Select(result => result.Participant)
+                .ToList();
 
             eventViewModels.Add(new HouseLeaderEventViewModel
             {
                 Event = evt,
                 HouseParticipantCount = houseParticipants.Count,
-                TotalParticipantCount = totalParticipants,
+                TotalParticipantCount = registrations.Count(),
                 HouseParticipants = houseParticipants
             });
         }
@@ -110,23 +99,17 @@ public class EventsController : HouseLeaderBaseController
             return RedirectToAction(nameof(Index));
         }
 
-        // Get participants registered for this event from this house
-        var houseParticipants = await _context.Results
-            .Include(r => r.Participant)
-            .Where(r => r.EventId == evt.Id && r.HouseId == selectedHouse.Id)
-            .Select(r => r.Participant)
-            .ToListAsync();
-
-        // Get total participants for this event
-        var totalParticipants = await _context.Results
-            .Where(r => r.EventId == evt.Id)
-            .CountAsync();
+        var registrations = await _eventService.GetRegistrationsByEventAsync(evt.Id);
+        var houseParticipants = registrations
+            .Where(result => result.HouseId == selectedHouse.Id)
+            .Select(result => result.Participant)
+            .ToList();
 
         var eventViewModel = new HouseLeaderEventViewModel
         {
             Event = evt,
             HouseParticipantCount = houseParticipants.Count,
-            TotalParticipantCount = totalParticipants,
+            TotalParticipantCount = registrations.Count(),
             HouseParticipants = houseParticipants
         };
 
@@ -161,10 +144,10 @@ public class EventsController : HouseLeaderBaseController
             activeTournament.Id, selectedHouse.Id);
 
         // Get participants already registered for this event
-        var registeredParticipantIds = await _context.Results
-            .Where(r => r.EventId == evt.Id && r.HouseId == selectedHouse.Id)
-            .Select(r => r.ParticipantId)
-            .ToListAsync();
+        var registeredParticipantIds = (await _eventService.GetRegistrationsByEventAsync(evt.Id))
+            .Where(result => result.HouseId == selectedHouse.Id)
+            .Select(result => result.ParticipantId)
+            .ToList();
 
         // Filter to eligible participants (matching gender and class)
         var eligibleParticipants = allHouseParticipants
@@ -237,9 +220,8 @@ public class EventsController : HouseLeaderBaseController
                 return RedirectToAction(nameof(RegisterParticipant), new { id });
             }
 
-            // Check if participant is already registered
-            var existingResult = await _context.Results
-                .FirstOrDefaultAsync(r => r.EventId == id && r.ParticipantId == participantId);
+            var registrations = await _eventService.GetRegistrationsByEventAsync(id);
+            var existingResult = registrations.FirstOrDefault(result => result.ParticipantId == participantId);
 
             if (existingResult != null)
             {
@@ -250,9 +232,7 @@ public class EventsController : HouseLeaderBaseController
             // Check participant limit
             if (evt.ParticipantLimit > 0)
             {
-                var currentCount = await _context.Results
-                    .Where(r => r.EventId == id && r.HouseId == selectedHouse.Id)
-                    .CountAsync();
+                var currentCount = registrations.Count(result => result.HouseId == selectedHouse.Id);
 
                 if (currentCount >= evt.ParticipantLimit)
                 {
@@ -261,20 +241,7 @@ public class EventsController : HouseLeaderBaseController
                 }
             }
 
-            // Create a result entry (registration)
-            var result = new Result
-            {
-                Id = Guid.NewGuid(),
-                EventId = id,
-                ParticipantId = participantId,
-                HouseId = selectedHouse.Id,
-                TournamentId = evt.TournamentId,
-                CreatedBy = userId!,
-                CreatedAt = DateTime.Now
-            };
-
-            _context.Results.Add(result);
-            await _context.SaveChangesAsync();
+            await _eventService.AddParticipantToEventAsync(id, participantId, userId ?? "system");
 
             TempData["Success"] = $"{participant.FullName} has been registered for {evt.Name}.";
             _logger.LogInformation("House leader {UserId} registered participant {ParticipantId} for event {EventId}",
@@ -308,10 +275,8 @@ public class EventsController : HouseLeaderBaseController
             var selectedHouse = await GetSelectedHouseAsync();
             if (selectedHouse == null) return RedirectToAction("Select", "Dashboard");
 
-            var result = await _context.Results
-                .Include(r => r.Participant)
-                .Include(r => r.Event)
-                .FirstOrDefaultAsync(r => r.EventId == eventId && r.ParticipantId == participantId);
+            var result = (await _eventService.GetRegistrationsByEventAsync(eventId))
+                .FirstOrDefault(registration => registration.ParticipantId == participantId);
 
             if (result == null)
             {
@@ -336,8 +301,7 @@ public class EventsController : HouseLeaderBaseController
             var participantName = result.Participant?.FullName;
             var eventName = result.Event?.Name;
 
-            _context.Results.Remove(result);
-            await _context.SaveChangesAsync();
+            await _eventService.RemoveParticipantFromEventAsync(eventId, participantId);
 
             TempData["Success"] = $"{participantName} has been unregistered from {eventName}.";
             _logger.LogInformation("House leader {UserId} unregistered participant {ParticipantId} from event {EventId}",

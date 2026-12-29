@@ -1,7 +1,7 @@
 Add a IsDisqualified field to the result model. 
 Add a IsPublished  field to the result model. 
 Add a ResultLabel to the result model string (10)
-ResultLabel will store a place label "1st", "2nd" or status "DQ", "DNS", "DNF"
+ResultLabel will store (a place label "1st", "2nd" or) status "DQ", "DNS", "DNF"
 Update the services and generate the sql to do the update.
 also update section of the events view in the admin area, the houseleader area and public area which display results to show the resultlabel
 update the public results view to show the resultlabel.
