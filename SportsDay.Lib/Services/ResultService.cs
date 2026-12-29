@@ -374,7 +374,7 @@ public class ResultService : IResultService
                 .Include(r => r.Participant)
                 .Include(r => r.House)
                 .Include(r => r.Tournament)
-                .Where(r => r.TournamentId == activeTournament.Id && r.Placement.HasValue)
+                .Where(r => r.TournamentId == activeTournament.Id)
                 .OrderByDescending(r => r.CreatedAt)
                 .AsNoTracking()
                 .ToListAsync();
@@ -435,7 +435,7 @@ public class ResultService : IResultService
                 .Include(r => r.Participant)
                 .Include(r => r.House)
                 .Include(r => r.Tournament)
-                .Where(r => r.TournamentId == activeTournament.Id && r.EventId == eventId && r.Placement.HasValue)
+                .Where(r => r.TournamentId == activeTournament.Id && r.EventId == eventId)
                 .OrderBy(r => r.Placement)
                 .AsNoTracking()
                 .ToListAsync();

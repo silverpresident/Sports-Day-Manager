@@ -455,7 +455,7 @@ public class EventService : IEventService
             }
 
             // Only allow removal if no results have been recorded
-            if (result.Placement.HasValue || result.SpeedOrDistance.HasValue)
+            if (result.Placement.HasValue || result.SpeedOrDistance.HasValue || result.ResultLabel != null)
             {
                 throw new InvalidOperationException("Cannot remove participant with recorded results");
             }
