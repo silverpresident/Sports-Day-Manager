@@ -62,7 +62,7 @@ public class HouseController : Controller
             }
         }
 
-        public async Task<IActionResult> Results(int id)
+        public async Task<IActionResult> Participation(int id)
         {
             try
             {

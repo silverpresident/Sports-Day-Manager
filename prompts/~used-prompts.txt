@@ -188,3 +188,6 @@ For each trigger it should
 - be done in the background
 - have a UI at an appropriate place on the admin dashboard 
 - and should also have an MCP tool call
+===
+In the public HouseController
+- Rename the "Results" action to "Participation". Update the links.

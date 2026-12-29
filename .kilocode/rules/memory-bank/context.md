@@ -67,9 +67,9 @@ The MCP implementation exposes domain-specific tools for tournaments, events, pa
   - **HouseDetailsViewModel** - House info, leaders, rankings, leaderboard, event results
   - **HouseResultsViewModel** - Members with event participation, filtering, statistics
   - **HouseParticipantsViewModel** - Simple participant list
-- Public HouseController with four actions: Index, Details, Results, Participants
+- Public HouseController with four actions: Index, Details, Participation, Participants
 - **House Details** (`/House/Details/{id}`) - Comprehensive house overview
-- **House Results** (`/House/Results/{id}`) - Expandable accordion for event participation
+- **House Participation** (`/House/Participation/{id}`) - Expandable accordion for event participation
 - **House Participants** (`/House/Participants/{id}`) - Simple table listing
 
 ### House Leader Area
