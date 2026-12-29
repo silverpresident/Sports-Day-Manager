@@ -196,3 +196,8 @@ In the public HouseController
 In the HouseLeader area
 - In the participant controller, prevent deleting athlete who are assigned to events.
 - Create an instruction page for house leader, place a link to it on the dashboard
+===
+Add a ParticipantNumber to the Participant entity.
+The number should be assigned by the system when the Participant is added as the next number in a sequence within the tournament.
+also display the participantNumber at relevant points in the app.
+===

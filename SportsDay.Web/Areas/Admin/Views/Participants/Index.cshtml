@@ -74,6 +74,7 @@
                     <table class="table table-hover">
                         <thead>
                             <tr>
+                                <th>Number</th>
                                 <th>Name</th>
                                 <th>House</th>
                                 <th>Tournament</th>
@@ -88,6 +89,7 @@
                             @foreach (var participant in Model)
                             {
                                 <tr>
+                                    <td>@participant.ParticipantNumber</td>
                                     <td>
                                         <strong>@participant.FullName</strong>
                                     </td>

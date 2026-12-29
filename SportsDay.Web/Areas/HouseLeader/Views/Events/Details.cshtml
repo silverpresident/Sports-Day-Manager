@@ -90,6 +90,7 @@
                             <table class="table table-striped">
                                 <thead class="table-dark">
                                     <tr>
+                                        <th>Number</th>
                                         <th>Name</th>
                                         <th>Gender</th>
                                         <th>Class</th>
@@ -100,6 +101,7 @@
                                     @foreach (var participant in Model.HouseParticipants)
                                     {
                                         <tr>
+                                            <td>@participant.ParticipantNumber</td>
                                             <td>
                                                 <strong>@participant.FullName</strong>
                                                 @if (Model.Event.ClassGroupNumber != 0 && participant.ClassGroupNumber != Model.Event.ClassGroupNumber)

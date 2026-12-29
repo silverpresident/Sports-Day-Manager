@@ -159,6 +159,7 @@
                         <table class="table table-hover mb-0">
                             <thead>
                                 <tr>
+                                    <th>Number</th>
                                     <th>Name</th>
                                     <th>Gender</th>
                                     <th>Class</th>
@@ -170,6 +171,7 @@
                                     foreach (var participant in Model.Participants.OrderBy(p => p.LastName))
                                     {
                                         <tr>
+                                            <td>@participant.ParticipantNumber</td>
                                             <td>@participant.FullName</td>
                                             <td>@participant.GenderGroup</td>
                                             <td>

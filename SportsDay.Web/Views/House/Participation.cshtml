@@ -101,7 +101,7 @@
                                             <span class="badge me-2 @(participant.Division == DivisionType.Boys ? "bg-primary" : participant.Division == DivisionType.Girls ? "bg-danger" : "bg-success")">
                                                 @participant.Division
                                             </span>
-                                            <strong>@participant.FullName</strong>
+                                            <strong>#@participant.ParticipantNumber — @participant.FullName</strong>
                                             <span class="text-muted ms-2">
                                                 (@participant.ClassGroupLabel)
                                             </span>
@@ -118,6 +118,9 @@
                                     <div class="row mb-3">
                                         <div class="col-md-6">
                                             <dl class="row mb-0">
+                                                <dt class="col-sm-4">Participant Number</dt>
+                                                <dd class="col-sm-8">@participant.ParticipantNumber</dd>
+
                                                 <dt class="col-sm-4">Division</dt>
                                                 <dd class="col-sm-8">
                                                     <i class="bi @(participant.Division == DivisionType.Boys ? "bi-gender-male text-primary" : participant.Division == DivisionType.Girls ? "bi-gender-female text-danger" : "bi-people text-success") me-1"></i>

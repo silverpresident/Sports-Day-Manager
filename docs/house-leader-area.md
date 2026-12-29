@@ -21,6 +21,7 @@ The House Leader Area is a dedicated section of the Sports Day Manager applicati
 ### 3. Participant Management
 - **View Participants**: List all participants registered for the house in the active tournament
 - **Add Participant**: Register new participants with details:
+  - System-assigned tournament participant number
   - First and last name
   - Gender (Boys/Girls)
   - Class (Open, Class 1-4)
@@ -116,10 +117,11 @@ The House Leader area uses a dedicated layout (`_HouseLeaderLayout.cshtml`) with
 1. **House selection**: The interface supports selecting a house, and administrators can select any house. The data model does not currently enforce a one-house-per-user database constraint.
 2. **House Restriction**: House leaders can only manage participants from their own house
 3. **Tournament Restriction**: Participants are registered for the active tournament only
-4. **Event Eligibility**: Participants can only be registered for events matching their gender and class
-5. **Participant Limits**: Events may have limits on participants per house
-6. **Result Protection**: Participants with recorded results cannot be unregistered from events
-7. **Deletion Protection**: Participants assigned to events cannot be deleted until every event assignment is removed
+4. **Participant Numbering**: The system assigns the next participant number in the active tournament. Numbers are unique within a tournament and cannot be edited.
+5. **Event Eligibility**: Participants can only be registered for events matching their gender and class
+6. **Participant Limits**: Events may have limits on participants per house
+7. **Result Protection**: Participants with recorded results cannot be unregistered from events
+8. **Deletion Protection**: Participants assigned to events cannot be deleted until every event assignment is removed
 
 ## Security Considerations
 

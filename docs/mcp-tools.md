@@ -53,7 +53,7 @@ The names below are the MCP names exposed by the server, rather than C# method n
 
 - Administrator-only: tournament creation, updates, and activation; all-event and all-template reads; event and template creation, updates, deletion, status changes, and imports; house and house-leader management; user/role inspection; announcement, event-update, class-group, and house-message creation/update/deletion; standings rebuilds and queued standings updates; and result updates.
 - House-message reads and `mark_house_message_read` require an administrator or HouseLeader ownership of the message's house.
-- House-owned mutations: participant creation, updates, deletion, and event registration/removal require an administrator or a HouseLeader assignment for the participant's house. Participant updates recalculate age and class group from the date of birth and tournament age date.
+- House-owned mutations: participant creation, updates, deletion, and event registration/removal require an administrator or a HouseLeader assignment for the participant's house. Participant creation assigns the next `ParticipantNumber` within its tournament; participant updates recalculate age and class group from the date of birth and tournament age date.
 - The other catalogue entries are authenticated reads. In particular, participant and result reads are not house-scoped by the current implementation.
 
 MCP tools call the same service layer as the MVC application. Developer-only generation and cleanup actions remain intentionally unavailable outside DEBUG builds.
@@ -71,4 +71,4 @@ MCP tools call the same service layer as the MVC application. Developer-only gen
 
 ## Response shapes
 
-MCP responses for participant, event-detail, event-update, house-leader, result-update, standings-refresh, and dashboard tools are flat protocol models. They expose related item IDs and display names where applicable, rather than Entity Framework navigation graphs; clients must use the corresponding lookup tools for further detail.
+MCP responses for participant, event-detail, event-update, house-leader, result-update, standings-refresh, and dashboard tools are flat protocol models. Participant responses include the system-assigned tournament-scoped `ParticipantNumber`. They expose related item IDs and display names where applicable, rather than Entity Framework navigation graphs; clients must use the corresponding lookup tools for further detail.

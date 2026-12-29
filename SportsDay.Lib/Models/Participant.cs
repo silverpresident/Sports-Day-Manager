@@ -33,6 +33,11 @@ public class Participant : BaseEntity
     [ValidateNever]
     public Tournament? Tournament { get; set; }
 
+    /// <summary>
+    /// Gets or sets the system-assigned sequential number for this participant within its tournament.
+    /// </summary>
+    public int ParticipantNumber { get; set; }
+
     public int Points { get; set; }
 
     [StringLength(500)]

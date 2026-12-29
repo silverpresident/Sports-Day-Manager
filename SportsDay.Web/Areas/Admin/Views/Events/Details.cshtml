@@ -164,7 +164,7 @@
                                     <option value="">Select Participant</option>
                                     @foreach (var participant in (IEnumerable<SportsDay.Lib.Models.Participant>)ViewBag.EligibleParticipants)
                                     {
-                                        <option value="@participant.Id">@participant.FullName (@participant.House?.Name)</option>
+                                        <option value="@participant.Id">#@participant.ParticipantNumber — @participant.FullName (@participant.House?.Name)</option>
                                     }
                                 </select>
                                 <button type="submit" class="btn btn-info">

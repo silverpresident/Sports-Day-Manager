@@ -187,6 +187,10 @@ public class SportsDayDbContext : IdentityDbContext
         modelBuilder.Entity<Participant>()
             .HasIndex(p => new { p.TournamentId, p.HouseId });
 
+        modelBuilder.Entity<Participant>()
+            .HasIndex(p => new { p.TournamentId, p.ParticipantNumber })
+            .IsUnique();
+
         modelBuilder.Entity<Event>()
             .HasIndex(e => new { e.TournamentId, e.EventNumber });
 

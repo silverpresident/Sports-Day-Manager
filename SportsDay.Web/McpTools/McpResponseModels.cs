@@ -19,6 +19,8 @@ public sealed class McpParticipantResponse
     public string? HouseName { get; init; }
     /// <summary>Participant's tournament identifier.</summary>
     public Guid TournamentId { get; init; }
+    /// <summary>System-assigned number within the tournament.</summary>
+    public int ParticipantNumber { get; init; }
     /// <summary>Participant's division.</summary>
     public DivisionType GenderGroup { get; init; }
     /// <summary>Participant date of birth.</summary>
@@ -196,6 +198,7 @@ public static class McpResponseMapper
     {
         Id = participant.Id, FirstName = participant.FirstName, LastName = participant.LastName,
         HouseId = participant.HouseId, HouseName = participant.House?.Name, TournamentId = participant.TournamentId,
+        ParticipantNumber = participant.ParticipantNumber,
         GenderGroup = participant.GenderGroup, DateOfBirth = participant.DateOfBirth, AgeInYears = participant.AgeInYears,
         ClassGroupNumber = participant.ClassGroupNumber, ClassGroupLabel = participant.ClassGroupLabel, Notes = participant.Notes
     };

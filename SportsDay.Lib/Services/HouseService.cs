@@ -353,6 +353,7 @@ public class HouseService : IHouseService
                 .Select(p => new HouseParticipantResultViewModel
                 {
                     ParticipantId = p.Id,
+                    ParticipantNumber = p.ParticipantNumber,
                     FullName = p.FullName,
                     FirstName = p.FirstName,
                     LastName = p.LastName,

@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 using SportsDay.Lib.Data;
 using SportsDay.Lib.Models;
 using SportsDay.Lib.Services.Interfaces;
+using System.Data;
 
 namespace SportsDay.Lib.Services;
 
@@ -120,17 +122,28 @@ public class ParticipantService : IParticipantService
 
     public async Task<Participant> CreateAsync(Participant participant)
     {
+        IDbContextTransaction? transaction = null;
         try
         {
+            if (_context.Database.IsRelational())
+            {
+                transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            }
+
             participant.CreatedAt = DateTime.Now;
             
             await AssignAgeClassificationAsync(participant);
+            participant.ParticipantNumber = await GetNextParticipantNumberAsync(participant.TournamentId);
 
             _context.Participants.Add(participant);
             await _context.SaveChangesAsync();
+            if (transaction != null)
+            {
+                await transaction.CommitAsync();
+            }
 
-            _logger.LogInformation("Participant {FullName} created for tournament {TournamentId} and house {HouseId} with age {Age} and class group {ClassGroup}",
-                participant.FullName, participant.TournamentId, participant.HouseId, participant.AgeInYears, participant.ClassGroupLabel);
+            _logger.LogInformation("Participant {FullName} created as number {ParticipantNumber} for tournament {TournamentId} and house {HouseId} with age {Age} and class group {ClassGroup}",
+                participant.FullName, participant.ParticipantNumber, participant.TournamentId, participant.HouseId, participant.AgeInYears, participant.ClassGroupLabel);
 
             return participant;
         }
@@ -139,13 +152,31 @@ public class ParticipantService : IParticipantService
             _logger.LogError(ex, "Error creating participant {FullName}", participant.FullName);
             throw;
         }
+        finally
+        {
+            if (transaction != null)
+            {
+                await transaction.DisposeAsync();
+            }
+        }
     }
 
     public async Task UpdateAsync(Participant participant)
     {
         try
         {
+            var existingParticipant = await _context.Participants
+                .AsNoTracking()
+                .Where(existing => existing.Id == participant.Id)
+                .Select(existing => new { existing.TournamentId, existing.ParticipantNumber })
+                .SingleOrDefaultAsync()
+                ?? throw new InvalidOperationException($"Participant {participant.Id} not found");
+
             participant.UpdatedAt = DateTime.Now;
+
+            participant.ParticipantNumber = existingParticipant.TournamentId == participant.TournamentId
+                ? existingParticipant.ParticipantNumber
+                : await GetNextParticipantNumberAsync(participant.TournamentId);
             
             await AssignAgeClassificationAsync(participant);
 
@@ -274,5 +305,19 @@ public class ParticipantService : IParticipantService
 
         participant.ClassGroupNumber = classGroup.ClassGroupNumber;
         participant.AgeGroup = classGroup.Name;
+    }
+
+    /// <summary>
+    /// Gets the next available participant number for a tournament.
+    /// </summary>
+    private async Task<int> GetNextParticipantNumberAsync(Guid tournamentId)
+    {
+        var highestParticipantNumber = await _context.Participants
+            .Where(participant => participant.TournamentId == tournamentId)
+            .OrderByDescending(participant => participant.ParticipantNumber)
+            .Select(participant => participant.ParticipantNumber)
+            .FirstOrDefaultAsync();
+
+        return highestParticipantNumber + 1;
     }
 }

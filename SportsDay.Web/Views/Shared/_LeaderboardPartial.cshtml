@@ -60,7 +60,7 @@
                                         <div>
                                             @Html.DisplayFor(modelItem => participant.House, "House") 
                                         
-                                            @participant.FullName
+                                            #@participant.ParticipantNumber — @participant.FullName
                                         </div>
                                         <span class="badge bg-success">@participant.Points pts</span>
                                     </div>

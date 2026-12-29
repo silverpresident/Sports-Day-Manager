@@ -59,6 +59,9 @@
                     <thead>
                         <tr>
                             <th scope="col">
+                                <i class="bi bi-hash me-1"></i>Number
+                            </th>
+                            <th scope="col">
                                 <i class="bi bi-person me-1"></i>Name
                             </th>
                             <th scope="col">
@@ -78,6 +81,7 @@
                             foreach (var participant in Model.Participants)
                             {
                                 <tr>
+                                    <td>@participant.ParticipantNumber</td>
                                     <td>@participant.FullName</td>
                                     <td>
                                     @Html.DisplayFor(modelItem => participant.GenderGroup, "DivisionType") 

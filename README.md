@@ -313,6 +313,7 @@ Age-based classification system with automatic participant assignment. See [`doc
 1. Navigate to Admin > Participants > Create
 2. Fill in participant details
 3. Age is automatically calculated from date of birth
+4. The system assigns the next participant number for that tournament; it is not editable and restarts at 1 for each tournament.
 
 **As House Leader:**
 1. Navigate to House Leader Portal
